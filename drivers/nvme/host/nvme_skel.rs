@@ -45,7 +45,7 @@ use kernel::{
     io::Io,
     pci,
     prelude::*,
-    sync::barrier::{dma_mb, Full, Write},
+    sync::barrier::{dma_mb, Full, Read, Write},
     time::{delay::fsleep, Delta, Instant, Monotonic},
 };
 
@@ -401,6 +401,12 @@ impl NvmeSkel<'_> {
             status = raw;
             (raw & 1 != 0) == want_phase
         }, ADMIN_TIMEOUT_MS)?;
+
+        // The phase bit publishes the CQE and the identify payload that follows
+        // it; weakly ordered CPUs may hoist those loads above the phase test.
+        // The C transport takes the same barrier after nvme_cqe_pending()
+        // (drivers/nvme/host/pci.c:1625-1632).
+        dma_mb(Read);
 
         self.cq_head = self.cq_head.wrapping_add(1);
         let hdbl = self.cq0_hdbl()?;
