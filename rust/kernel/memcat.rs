@@ -39,7 +39,7 @@ unsafe fn count(p: *const *mut c_void) -> usize {
 /// behavior here exactly as in the former C implementation, which dereferenced
 /// `*p` without checking the array pointer.
 #[no_mangle]
-pub unsafe extern "C" fn __memcat_p_rs(
+pub unsafe extern "C" fn __memcat_p(
     a: *mut *mut c_void,
     b: *mut *mut c_void,
 ) -> *mut *mut c_void {
@@ -126,7 +126,7 @@ mod tests {
         assert!(in1.push_within_capacity(ptr::null_mut()).is_ok());
 
         // SAFETY: both arrays are non-NULL and NULL-terminated, as required.
-        let out = unsafe { __memcat_p_rs(in0.as_mut_ptr(), in1.as_mut_ptr()) };
+        let out = unsafe { __memcat_p(in0.as_mut_ptr(), in1.as_mut_ptr()) };
         assert!(!out.is_null());
 
         // Check the slot bound before the load so a missing terminator fails the

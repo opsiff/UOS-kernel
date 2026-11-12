@@ -198,7 +198,7 @@ static const struct config_item_type stp_policy_type;
 static const struct config_item_type stp_policy_node_type;
 
 #if IS_ENABLED(CONFIG_STM_POLICY_ATTRS)
-void **__memcat_p_rs(void **a, void **b);
+void **__memcat_p(void **a, void **b);
 
 const struct config_item_type *
 get_policy_node_type(struct configfs_attribute **attrs)
@@ -212,7 +212,7 @@ get_policy_node_type(struct configfs_attribute **attrs)
 		return NULL;
 
 	merged = (struct configfs_attribute **)
-		 __memcat_p_rs((void **)stp_policy_node_attrs,
+		 __memcat_p((void **)stp_policy_node_attrs,
 			       (void **)attrs);
 	if (!merged) {
 		kfree(type);
