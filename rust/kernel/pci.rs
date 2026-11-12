@@ -493,9 +493,9 @@ impl<'a> Device<device::Core<'a>> {
     /// Pair with [`Device::enable_device_mem`]: every successful enable must be
     /// matched by exactly one call here, on both the probe failure path and
     /// remove. Call it after the driver has quiesced the device and released
-    /// its IRQ and queue resources, following the C pattern
-    /// (`drivers/nvme/host/pci.c:3287`); DMA and BAR teardown come afterwards,
-    /// since they do not touch the device's memory decoding.
+    /// its IRQ and queue resources, following the C pattern in
+    /// `nvme_dev_disable()` (`drivers/nvme/host/pci.c`); DMA and BAR teardown come
+    /// afterwards, since they do not touch the device's memory decoding.
     ///
     /// This is deliberately explicit, not RAII: it does not pair itself with
     /// [`Device::enable_device_mem`], and the caller must call it exactly once

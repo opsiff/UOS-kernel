@@ -13,11 +13,11 @@
 //! there is no typed declaration helper yet. Also missing: `this_cpu_*` operations beyond the
 //! u32/u64 types implemented below.
 //!
-//! One constraint from `percpu-defs.h:60-66` applies here too: the symbol must be globally
-//! unique, which a Rust static already is.
+//! One constraint from `DEFINE_PER_CPU_SECTION()` in `include/linux/percpu-defs.h`
+//! applies here too: the symbol must be globally unique, which a Rust static already is.
 //!
 //! `PER_CPU_ATTRIBUTES` is different: on LoongArch it is `model("extreme")`
-//! (`arch/loongarch/include/asm/percpu.h:15-21`, only for `MODULE && CONFIG_AS_HAS_EXPLICIT_RELOCS
+//! in `arch/loongarch/include/asm/percpu.h` (only for `MODULE && CONFIG_AS_HAS_EXPLICIT_RELOCS
 //! && CONFIG_64BIT`), which changes how the address of a per-CPU variable is formed. A Rust
 //! static cannot express it and the compiler would not warn, so `define_percpu!` refuses to
 //! expand on that architecture altogether -- stricter than C (which still allows the built-in
@@ -27,7 +27,7 @@ use crate::types::NotThreadSafe;
 use core::cell::UnsafeCell;
 use core::marker::PhantomData;
 
-/// Defines a per-CPU variable, like `DEFINE_PER_CPU()` (`percpu-defs.h:108`).
+/// Defines a per-CPU variable, like `DEFINE_PER_CPU()` in `include/linux/percpu-defs.h`.
 ///
 /// The variable is placed in the `.data..percpu` section by the compiler, which is what makes the
 /// kernel give every CPU its own copy.
@@ -71,7 +71,8 @@ impl<T> PerCpu<T> {
         Self(UnsafeCell::new(value))
     }
 
-    /// Returns a pointer to the copy of the given CPU, like `per_cpu_ptr()` (`percpu-defs.h:232`).
+    /// Returns a pointer to the copy of the given CPU, like `per_cpu_ptr()` in
+    /// `include/linux/percpu-defs.h`.
     ///
     /// # Safety
     ///

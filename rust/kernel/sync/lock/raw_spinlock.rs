@@ -6,7 +6,7 @@
 //! never turns the latter into a sleeping lock, so it is the only one usable where sleeping is
 //! forbidden (NMI, scheduler internals).
 //!
-//! C API: `include/linux/spinlock.h:217-296`.
+//! C API: the `raw_spin_*()` family in `include/linux/spinlock.h`.
 //!
 //! [`SpinLock`]: super::spinlock::SpinLock
 
@@ -25,7 +25,7 @@ macro_rules! new_raw_spinlock {
 }
 pub use new_raw_spinlock;
 
-/// A raw spinlock (`raw_spin_lock()` / `raw_spin_unlock()`, `spinlock.h:219`).
+/// A raw spinlock (`raw_spin_lock()` / `raw_spin_unlock()` in `include/linux/spinlock.h`).
 pub type RawSpinLock<T> = Lock<T, RawSpinLockBackend>;
 
 /// A kernel `raw_spinlock_t` lock backend.
@@ -100,7 +100,7 @@ macro_rules! new_raw_spinlock_irqsave {
 pub use new_raw_spinlock_irqsave;
 
 /// A raw spinlock using `raw_spin_lock_irqsave()` / `raw_spin_unlock_irqrestore()`
-/// (`spinlock.h:243` / `:283`).
+/// (in `include/linux/spinlock.h`).
 ///
 /// Unlike [`SpinLockIrq`], this saves and restores the caller's interrupt state instead of using
 /// the nested interrupt-disable mechanism.
@@ -217,7 +217,8 @@ macro_rules! new_raw_spinlock_bh {
 }
 pub use new_raw_spinlock_bh;
 
-/// A raw spinlock using `raw_spin_lock_bh()` / `raw_spin_unlock_bh()` (`spinlock.h:278`).
+/// A raw spinlock using `raw_spin_lock_bh()` / `raw_spin_unlock_bh()`
+/// (in `include/linux/spinlock.h`).
 pub type RawSpinLockBh<T> = Lock<T, RawSpinLockBhBackend>;
 
 /// A kernel `raw_spinlock_t` lock backend using `raw_spin_lock_bh()`.
