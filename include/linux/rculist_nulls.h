@@ -220,8 +220,9 @@ static inline void hlist_nulls_replace_init_rcu(struct hlist_nulls_node *old,
  *
  * The barrier() is needed to make sure compiler doesn't cache first element [1],
  * as this loop can be restarted [2]
- * [1] Documentation/memory-barriers.txt around line 1533
- * [2] Documentation/RCU/rculist_nulls.rst around line 146
+ * [1] Documentation/memory-barriers.txt, section "COMPILER BARRIER"
+ * [2] Documentation/RCU/rculist_nulls.rst, section
+ *     "Avoiding extra smp_rmb()"
  */
 #define hlist_nulls_for_each_entry_rcu(tpos, pos, head, member)			\
 	for (({barrier();}),							\
