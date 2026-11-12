@@ -367,8 +367,8 @@ impl NvmeSkel<'_> {
     fn submit_identify(&mut self, id: &Coherent<[u8]>, cns: u32, nsid: u32) -> Result {
         let slot = self.sq_tail as usize % regs::ADMIN_QDEPTH as usize;
 
-        // SAFETY: the queue holds ADMIN_QDEPTH commands, sq_tail never exceeds
-        // that, and the device does not read the entry before the doorbell.
+        // SAFETY: the slot is taken modulo ADMIN_QDEPTH, so it is always in
+        // bounds, and the device does not read the entry before the doorbell.
         let cmd = unsafe { &mut self.asq.as_mut()[slot * CMD_SIZE..][..CMD_SIZE] };
         cmd.fill(0);
         cmd[0..4].copy_from_slice(&NVME_ADMIN_IDENTIFY.to_le_bytes());
