@@ -35,7 +35,7 @@ __rust_helper struct page *rust_helper_page_folio(struct page *page)
 	return (struct page *)_compound_head(page);
 }
 
-/* The type lives in the top byte of page_type; see page-flags.h:935,943. */
+/* The type lives in the top byte of page_type; see page_type_has_type(). */
 __rust_helper bool rust_helper_page_has_type(const struct page *page)
 {
 	return page_has_type(page);
@@ -123,10 +123,10 @@ __rust_helper int rust_helper_ptc_file_dec(void *data)
 }
 
 /*
- * Both guards from __page_table_check_pte_clear() (mm/page_table_check.c:150-156)
- * must live on the C side: pte_user_accessible_page() needs the arch pte accessors
- * and &init_mm, neither of which is usable from Rust without re-deriving the
- * semantics the C hook already relies on.
+ * Both guards from __page_table_check_pte_clear() must live on the C side:
+ * pte_user_accessible_page() needs the arch pte accessors and &init_mm,
+ * neither of which is usable from Rust without re-deriving the semantics the
+ * C hook already relies on.
  */
 __rust_helper bool rust_helper_page_table_check_should_check(struct mm_struct *mm,
 							     unsigned long addr,
