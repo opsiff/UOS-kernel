@@ -23,7 +23,7 @@ use core::ptr::NonNull;
 /// Value returned by [`Shrinker::scan_objects`] when no further progress can be
 /// made, e.g. because reclaim would deadlock on a lock the caller holds.
 ///
-/// C: SHRINK_STOP, include/linux/shrinker.h:58.
+/// C: `SHRINK_STOP` in `include/linux/shrinker.h`.
 pub const SHRINK_STOP: usize = !0;
 
 /// Value returned by [`Shrinker::count_objects`] when the cache is empty.
@@ -31,7 +31,7 @@ pub const SHRINK_STOP: usize = !0;
 /// Returning 0 instead means "unknown or not worth shrinking right now", which
 /// makes reclaim defer work rather than skip the cache.
 ///
-/// C: SHRINK_EMPTY, include/linux/shrinker.h:59.
+/// C: `SHRINK_EMPTY` in `include/linux/shrinker.h`.
 pub const SHRINK_EMPTY: usize = !0 - 1;
 
 // Keep the constants above in sync with the C macros. bindgen represents both
@@ -41,17 +41,17 @@ const _: () = assert!(SHRINK_EMPTY == bindings::SHRINK_EMPTY as usize);
 
 /// The shrinker is NUMA aware: the callbacks receive a useful nid.
 ///
-/// C: SHRINKER_NUMA_AWARE, include/linux/shrinker.h:126.
+/// C: `SHRINKER_NUMA_AWARE` in `include/linux/shrinker.h`.
 pub const SHRINKER_NUMA_AWARE: u32 = bindings::SHRINKER_NUMA_AWARE;
 
 /// The shrinker is memcg aware and is charged per memory cgroup.
 ///
-/// C: SHRINKER_MEMCG_AWARE, include/linux/shrinker.h:127.
+/// C: `SHRINKER_MEMCG_AWARE` in `include/linux/shrinker.h`.
 pub const SHRINKER_MEMCG_AWARE: u32 = bindings::SHRINKER_MEMCG_AWARE;
 
 /// The shrinker manages objects that are not accounted as slab.
 ///
-/// C: SHRINKER_NONSLAB, include/linux/shrinker.h:132.
+/// C: `SHRINKER_NONSLAB` in `include/linux/shrinker.h`.
 pub const SHRINKER_NONSLAB: u32 = bindings::SHRINKER_NONSLAB;
 
 /// Reclaim context passed to a [`Shrinker`].
@@ -91,10 +91,10 @@ impl<'a> ShrinkControl<'a> {
     /// How many objects the shrinker reports as scanned.
     ///
     /// The core resets it to nr_to_scan before each scan_objects() call
-    /// (mm/shrinker.c:444) and uses what is left behind to account deferred
-    /// work, so a shrinker that scans fewer objects than requested must update
-    /// it. It is *not* initialised before count_objects(); a value read there
-    /// is left over from the previous scan.
+    /// (in `do_shrink_slab()` in `mm/shrinker.c`) and uses what is left behind
+    /// to account deferred work, so a shrinker that scans fewer objects than
+    /// requested must update it. It is *not* initialised before count_objects();
+    /// a value read there is left over from the previous scan.
     pub fn nr_scanned(&self) -> usize {
         self.inner.nr_scanned
     }
@@ -104,7 +104,7 @@ impl<'a> ShrinkControl<'a> {
     /// # Contract
     ///
     /// `do_shrink_slab()` subtracts this from its remaining scan budget
-    /// (`total_scan -= shrinkctl->nr_scanned`, mm/shrinker.c:451) and keeps
+    /// (`total_scan -= shrinkctl->nr_scanned` in `mm/shrinker.c`) and keeps
     /// calling `scan_objects()` until that budget is spent. Returning 0 freed
     /// therefore **must not** be paired with `nr_scanned == 0`: the budget
     /// would never shrink and reclaim would spin. Two correct patterns:
@@ -118,11 +118,11 @@ impl<'a> ShrinkControl<'a> {
     /// Reporting the number of *freed* objects is only correct when every
     /// examined object was in fact freed, and it then **must** return
     /// [`SHRINK_STOP`] when `freed == 0` (cf. `sc->nr_scanned = num_freed`
-    /// followed by `return num_freed ?: SHRINK_STOP`,
-    /// drivers/gpu/drm/ttm/ttm_pool.c:1316-1318).
+    /// followed by `return num_freed ?: SHRINK_STOP` in
+    /// `ttm_pool_shrinker_scan()` (`drivers/gpu/drm/ttm/ttm_pool.c`).
     ///
     /// Not calling this is equivalent to passing `nr_to_scan`, which is what
-    /// `do_shrink_slab()` pre-loads (mm/shrinker.c:444); passing the number
+    /// `do_shrink_slab()` pre-loads (in `mm/shrinker.c`); passing the number
     /// of objects *freed* instead makes reclaim spin whenever that number
     /// is 0.
     ///
@@ -205,9 +205,9 @@ unsafe extern "C" fn scan_objects_shim<T: Shrinker>(
 /// debugfs counters call `count_objects()` directly *without* taking that
 /// reference. There the quiescing is done by debugfs itself: opening a
 /// counter takes the debugfs active reference in the core's
-/// `full_proxy_open()` (`fs/debugfs/file.c:441`, via
+/// `full_proxy_open_regular()` (`fs/debugfs/file.c`, via
 /// `__debugfs_file_get()`), and teardown goes through
-/// `shrinker_debugfs_remove()` (`mm/shrinker_debug.c:241`) which calls
+/// `shrinker_debugfs_remove()` (`mm/shrinker_debug.c`) which calls
 /// `debugfs_remove_recursive()`.
 ///
 /// `seeks` and `batch` are inherited from the C defaults (2 and

@@ -29,7 +29,7 @@ unsafe fn anon_or_bug(page: *mut bindings::page) -> bool {
 
 /// Applies `f` to the page_ext payload of `pgcnt` consecutive pages from `page`.
 ///
-/// C counterpart: `for_each_page_ext()` (mm/page_table_check.c:78, :113, :139),
+/// C counterpart: `for_each_page_ext()` in `include/linux/page_ext.h`,
 /// which walks the pfn range starting at `page`.
 ///
 /// # Safety
@@ -59,7 +59,7 @@ unsafe fn for_each_ptc<F: FnMut(*mut core::ffi::c_void)>(
 
 /// Verifies entries are being removed.
 ///
-/// C counterpart: `page_table_check_clear()` (mm/page_table_check.c:65).
+/// C counterpart: `page_table_check_clear()` in `mm/page_table_check.c`.
 ///
 /// # Safety
 ///
@@ -96,7 +96,7 @@ pub unsafe fn clear(pfn: usize, pgcnt: usize) {
 
 /// Verifies entries are being installed.
 ///
-/// C counterpart: `page_table_check_set()` (mm/page_table_check.c:99).
+/// C counterpart: `page_table_check_set()` in `mm/page_table_check.c`.
 ///
 /// # Safety
 ///
@@ -133,7 +133,7 @@ pub unsafe fn set(pfn: usize, pgcnt: usize, rw: bool) {
 
 /// Verifies counters are zero before allocation/free.
 ///
-/// C counterpart: `__page_table_check_zero()` (mm/page_table_check.c:131).
+/// C counterpart: `__page_table_check_zero()` in `mm/page_table_check.c`.
 ///
 /// # Safety
 ///
@@ -142,7 +142,7 @@ pub unsafe fn zero(page: *mut bindings::page, order: u32) {
     // SAFETY: forwarded from the caller.
     let _ = unsafe { anon_or_bug(page) };
     // The C hook checks every page of the block: `1 << order` in
-    // __page_table_check_zero() (mm/page_table_check.c:139). Checking only the
+    // `__page_table_check_zero()` (in `mm/page_table_check.c`). Checking only the
     // head page leaves a stale count on a tail page undetected.
     // SAFETY: forwarded from the caller; `page` heads `1 << order` pages.
     unsafe {
@@ -164,8 +164,9 @@ pub extern "C" fn __page_table_check_pte_clear_rs(
 ) {
     // SAFETY: called from the C hook with the pte lock held.
     //
-    // The two guards that C applies before calling page_table_check_clear()
-    // (mm/page_table_check.c:150-156) are mirrored by the helper below:
+    // The two guards that `__page_table_check_pte_clear()` in
+    // `mm/page_table_check.c` applies before calling page_table_check_clear()
+    // are mirrored by the helper below:
     //   if (&init_mm == mm) return;
     //   if (pte_user_accessible_page(mm, addr, pte) && !pte_special(pte))
     // Skipping them makes every clear() call account a page that was never
@@ -182,10 +183,10 @@ pub extern "C" fn __page_table_check_pte_clear_rs(
 
 /// C hook replacement for `page_table_check_set()` (batch, keeps `pgcnt`).
 ///
-/// `pgcnt` is `unsigned int` in include/linux/page_table_check.h:31, so the
-/// extern signature must be 32-bit: on a big-endian 64-bit target the upper half
-/// of the register is otherwise undefined and `for_each_ptc()` walks off the
-/// block.
+/// `pgcnt` is `unsigned int` in `__page_table_check_set_rs()`
+/// (`include/linux/page_table_check.h`), so the extern signature must be 32-bit:
+/// on a big-endian 64-bit target the upper half of the register is otherwise
+/// undefined and `for_each_ptc()` walks off the block.
 #[no_mangle]
 pub extern "C" fn __page_table_check_set_rs(pfn: usize, pgcnt: u32, rw: bool) {
     // SAFETY: called from the C hook after it validated the pte range.

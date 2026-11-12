@@ -83,9 +83,9 @@ impl<'a> BorrowedFolio<'a> {
     /// the transition (zone lock, slab lock) or a reference pinning the folio.
     pub unsafe fn kind(&self) -> FolioKind {
         let ptr = self.as_ptr();
-        // The type is the top byte of `page_type` (page-flags.h:935,943);
-        // `page_has_type()` (page-flags.h:927) also folds the mapcount
-        // overflow case, so never decode the field here.
+        // The type is the top byte of `page_type` (`FOLIO_TYPE_OPS()` in
+        // `include/linux/page-flags.h`); `page_has_type()` in the same header also
+        // folds the mapcount overflow case, so never decode the field here.
         // SAFETY: `self` holds a valid head page.
         if !unsafe { bindings::page_has_type(ptr) } {
             // SAFETY: same memory viewed as a folio; head page only.
