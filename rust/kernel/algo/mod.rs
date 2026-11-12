@@ -24,19 +24,20 @@
 //! The heapsort keeps the C algorithm's word-at-a-time swap and picks its chunk
 //! type the same way `lib/sort.c` does (`#ifdef CONFIG_64BIT`), so 32-bit targets
 //! would take the two-32-bit-transfers path rather than being excluded. Rust
-//! itself is per-arch 64-bit only today (`arch/x86/Kconfig:302` selects
-//! `HAVE_RUST` only `if X86_64`), but nothing here depends on that.
+//! support is opt-in per architecture (`HAVE_RUST`), and none of this code
+//! depends on which architectures enable it.
 //!
 //! # Terminal blocker: export license granularity
 //!
 //! Rust does export symbols automatically -- `rust/exports.c` emits them from
 //! the `rust_exports` section at link time -- but every one of them goes out as
 //! `EXPORT_SYMBOL_GPL`, and that is deliberate rather than a missing feature
-//! (`rust/exports.c:11`, `rust/macros/lib.rs:257`). The four sort entry points
-//! are exported with plain `EXPORT_SYMBOL()` (`lib/sort.c:28`, `:36`, `:43`,
-//! `:50`). Turning them GPL-only is a license-visible change that belongs to
-//! upstream, not to an implementation move, so the exports stay in C and the
-//! `extern "C"` facade in `kernel::sort` stays with them.
+//! (`EXPORT_SYMBOL_RUST_GPL` in `rust/exports.c`; see the `export` macro in
+//! `rust/macros/lib.rs`). The four sort entry points are exported with plain
+//! `EXPORT_SYMBOL()` in `lib/sort.c`. Turning them GPL-only is a license-visible
+//! change that belongs to upstream, not to an implementation move, so the
+//! exports stay in C and the `extern "C"` facade in `kernel::sort` stays with
+//! them.
 //!
 //! # Removal path
 //!

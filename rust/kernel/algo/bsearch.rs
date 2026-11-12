@@ -2,8 +2,8 @@
 
 //! Binary search over sorted slices.
 //!
-//! Counterpart of C's `bsearch()` (`include/linux/bsearch.h:30`,
-//! `lib/bsearch.c:31`).
+//! Counterpart of C's `bsearch()`, declared in `include/linux/bsearch.h` and
+//! implemented in `lib/bsearch.c`.
 //!
 //! # Why this is not a wrapper
 //!
@@ -13,7 +13,7 @@
 //! has (including interrupt context). The search itself is index arithmetic
 //! with no kernel-specific behaviour, so it runs on top of
 //! [`slice::binary_search_by()`], which halves the same way
-//! (`__inline_bsearch()`, `include/linux/bsearch.h:8`).
+//! (`__inline_bsearch()` in `include/linux/bsearch.h`).
 //!
 //! # Difference from the C API
 //!

@@ -2,8 +2,8 @@
 
 //! Least common multiple.
 //!
-//! Counterparts of C's `lcm()` and `lcm_not_zero()` (`lib/math/lcm.c:8` and
-//! `:17`, declared in `include/linux/lcm.h`).
+//! Counterparts of C's `lcm()` and `lcm_not_zero()` in `lib/math/lcm.c`,
+//! declared in `include/linux/lcm.h`.
 //!
 //! Both are arithmetic around `gcd()`, so they are implemented here and take the
 //! gcd from [`crate::algo::gcd`]. One source of truth for the gcd semantics
@@ -27,7 +27,7 @@ use super::gcd;
 
 /// Returns the least common multiple of `a` and `b`, or `0` if either is `0`.
 ///
-/// Counterpart of C's `lcm()` (`lib/math/lcm.c:8`).
+/// Counterpart of C's `lcm()` in `lib/math/lcm.c`.
 ///
 /// # Examples
 ///
@@ -47,7 +47,7 @@ pub fn lcm(a: usize, b: usize) -> usize {
 
 /// Like [`lcm`], but returns the non-zero argument instead of `0`.
 ///
-/// Counterpart of C's `lcm_not_zero()` (`lib/math/lcm.c:17`), whose tail is
+/// Counterpart of C's `lcm_not_zero()` in `lib/math/lcm.c`, whose tail is
 /// `return (b ? : a);`.
 #[inline]
 pub fn lcm_not_zero(a: usize, b: usize) -> usize {

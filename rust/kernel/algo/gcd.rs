@@ -2,8 +2,8 @@
 
 //! Greatest common divisor.
 //!
-//! Counterpart of C's `gcd()` (`lib/math/gcd.c:50`, declared in
-//! `include/linux/gcd.h:10`). This is an implementation, not a wrapper: the
+//! Counterpart of C's `gcd()` in `lib/math/gcd.c`, declared in
+//! `include/linux/gcd.h`. This is an implementation, not a wrapper: the
 //! binary GCD from C is transcribed here, so the C function no longer has to
 //! exist for Rust callers.
 //!
@@ -14,19 +14,20 @@
 //!
 //! # The static branch in C is a performance choice, not a semantic one
 //!
-//! `lib/math/gcd.c:58` picks `binary_gcd()` when `efficient_ffs_key` is true and
+//! `lib/math/gcd.c` picks `binary_gcd()` when `efficient_ffs_key` is true and
 //! falls back to the even/odd loop otherwise. The key is only ever disabled by
-//! `arch/riscv/kernel/setup.c:368` on cores with a slow `__ffs`; **both paths
-//! compute the same function**, so always taking the binary path -- as done here
-//! -- changes speed on those cores, never results. (`u*::trailing_zeros()`
-//! lowers to `tzcnt`/`bsf`, the same instruction `__ffs()` compiles to.)
+//! `setup_arch()` in `arch/riscv/kernel/setup.c` on cores with a slow `__ffs`;
+//! **both paths compute the same function**, so always taking the binary path
+//! -- as done here -- changes speed on those cores, never results.
+//! (`u*::trailing_zeros()` lowers to `tzcnt`/`bsf`, the same instruction
+//! `__ffs()` compiles to.)
 //!
 //! # Removal path
 //!
 //! `lib/math/gcd.c` can be deleted once its last C caller migrates -- 83 C call
 //! sites plus `lib/math/lcm.c` at the time of writing, tracked in
 //! `transition-symbols.md`. Unlike the other helpers in this directory the
-//! export is not a blocker: `gcd` is `EXPORT_SYMBOL_GPL` (`lib/math/gcd.c:88`),
+//! export is not a blocker: `gcd` is `EXPORT_SYMBOL_GPL` in `lib/math/gcd.c`,
 //! which is exactly what `rust/exports.c` emits for Rust symbols automatically.
 //!
 //! `efficient_ffs_key` itself is still declared in `include/linux/gcd.h` and
@@ -34,7 +35,7 @@
 
 /// Returns the greatest common divisor of `a` and `b`.
 ///
-/// Counterpart of C's `gcd()` (`lib/math/gcd.c:50`). Returns `0` when both
+/// Counterpart of C's `gcd()` in `lib/math/gcd.c`. Returns `0` when both
 /// arguments are `0`, and the non-zero argument when exactly one of them is `0`.
 ///
 /// # Examples

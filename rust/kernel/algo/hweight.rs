@@ -2,9 +2,10 @@
 
 //! Hamming weight (population count).
 //!
-//! Counterparts of C's `hweight8/16/32/64()` and `hweight_long()`
-//! (`include/asm-generic/bitops/const_hweight.h:26`), and of the software
-//! fallbacks `__sw_hweight*()` in `lib/hweight.c`.
+//! Counterparts of C's `hweight8/16/32/64()` in
+//! `include/asm-generic/bitops/const_hweight.h`, `hweight_long()` in
+//! `include/linux/bitops.h`, and the software fallbacks `__sw_hweight*()` in
+//! `lib/hweight.c`.
 //!
 //! # Why these are intrinsics and not wrappers
 //!
