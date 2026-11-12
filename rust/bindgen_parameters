@@ -45,6 +45,12 @@
 # nor Rust currently understand, and which Clang currently declares to be unstable.
 --blocklist-function __list_.*_report
 
+# With CONFIG_DEBUG_SPINLOCK, __raw_spin_lock_init() gains the `inner` argument.
+# rust/helpers/spinlock.c adapts both spellings, but a directly exposed C symbol
+# shadows the helper of the same name (see rust/bindings/lib.rs), so keep it out
+# of the bindings and let the helper be the only definition.
+--blocklist-function __raw_spin_lock_init
+
 # These constants are sometimes not recognized by bindgen depending on config.
 # We use const helpers to aid bindgen, to avoid conflicts when constants are
 # recognized, block generation of the non-helper constants.

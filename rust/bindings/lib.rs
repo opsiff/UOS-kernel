@@ -105,8 +105,11 @@ pub const __ARCH_SPIN_LOCK_UNLOCKED: arch_spinlock_t = {
     #[allow(unused_mut)]
     let mut lock: arch_spinlock_t = unsafe { core::mem::zeroed() };
 
-    #[cfg(not(CONFIG_SMP))]
-    #[cfg(CONFIG_DEBUG_SPINLOCK)]
+    // !SMP selects linux/spinlock_types_up.h (spinlock_types_raw.h:7-11);
+    // with DEBUG_SPINLOCK that type's unlocked value is `slock = 1`
+    // (spinlock_types_up.h:15-21). Under SMP the arch type has no `slock`
+    // (qspinlock, s390), so the access stays inside this cfg.
+    #[cfg(all(not(CONFIG_SMP), CONFIG_DEBUG_SPINLOCK))]
     {
         lock.slock = 1;
     }
