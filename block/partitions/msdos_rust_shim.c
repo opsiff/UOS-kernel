@@ -64,7 +64,7 @@ int msdos_partition_rust(struct parsed_partitions *state)
 	 */
 
 	/*
-	 * Reproduce the pp_buf text of msdos.c:661-676 exactly: the extended
+	 * Reproduce the pp_buf text of msdos_partition() exactly: the extended
 	 * partition is followed by " <", its logicals, then " >", and the whole
 	 * line ends with a newline. Getting this wrong glues the next printk onto
 	 * the partition list.

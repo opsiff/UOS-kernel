@@ -312,8 +312,9 @@ pub fn parse<R: SectorReader>(
 	}
 
 	// A protective MBR belongs to GPT; leave it for the EFI parser. When the
-	// EFI parser is compiled out there is nothing to hand the disk to, and C
-	// keeps scanning the MBR in that case (msdos.c:621-630).
+	// EFI parser is compiled out there is nothing to hand the disk to, and
+	// `msdos_partition()` keeps scanning the MBR: its protective-MBR check
+	// sits behind `#ifdef CONFIG_EFI_PARTITION`.
 	if efi_partition {
 		for i in 0..4 {
 			if sys_ind(slot(data, i)) == 0xee {
@@ -349,7 +350,8 @@ pub fn parse<R: SectorReader>(
 		}
 
 		let flags = if sys_ind(e) == LINUX_RAID { ADDPART_FLAG_RAID } else { 0 };
-		// msdos.c:670-673 prints these tags right after the partition name.
+		// `msdos_partition()` appends these tags right after the
+		// partition name.
 		let tag = match sys_ind(e) {
 			DM6_PARTITION => TAG_DM,
 			EZD_PARTITION => TAG_EZD,
