@@ -128,7 +128,8 @@ fn is_aligned(base: *const c_void, size: usize, align: u8) -> bool {
     let _ = base;
 
     // Only the architectures without cheap unaligned access need to look at
-    // the base address (lib/sort.c:36).
+    // the base address (see `is_aligned()` in `lib/sort.c` and its
+    // `#ifndef CONFIG_HAVE_EFFICIENT_UNALIGNED_ACCESS` guard).
     #[cfg(CONFIG_HAVE_EFFICIENT_UNALIGNED_ACCESS)]
     let base_lsbits = 0u8;
     #[cfg(not(CONFIG_HAVE_EFFICIENT_UNALIGNED_ACCESS))]
