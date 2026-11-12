@@ -387,8 +387,8 @@ impl<T: BinaryWriter + BinaryReader + Sync> BinaryReadWriteFile<T> for T {
 }
 
 // ---------------------------------------------------------------------------
-// Traversal. C: fs/seq_file.c:58 seq_open(), :353 seq_release(),
-// include/linux/seq_file.h:31 struct seq_operations, :38 SEQ_SKIP.
+// Traversal. C: `seq_open()` / `seq_release()` in `fs/seq_file.c`,
+// `struct seq_operations` / `SEQ_SKIP` in `include/linux/seq_file.h`.
 // ---------------------------------------------------------------------------
 
 /// Outcome of [`SeqFileOps::show`] for a single record.
@@ -400,8 +400,9 @@ pub enum SeqShow {
     Skip,
 }
 
-/// C: `include/linux/seq_file.h:38`. Deliberately a literal: the value is part of the
-/// seq_file ABI and is kept private so callers cannot return a magic number by accident.
+/// C: `SEQ_SKIP` in `include/linux/seq_file.h`. Deliberately a literal: the value
+/// is part of the seq_file ABI and is kept private so callers cannot return a magic
+/// number by accident.
 const SEQ_SKIP: c_int = 1;
 
 /// A seq file whose per-open state lives in `seq_file::private`.
@@ -428,8 +429,9 @@ pub trait SeqFileOps {
     ///
     /// `pos` is the position the traversal stopped at; `None` means `start()`
     /// or `next()` ended it with `NULL` (end of file) or an error (`ERR_PTR`).
-    /// C passes those values to `stop()` unchanged (`fs/seq_file.c:243,252,281`),
-    /// so `None` is not a position and must not be used to index records.
+    /// C passes those values to `stop()` unchanged (`seq_read_iter()` in
+    /// `fs/seq_file.c`), so `None` is not a position and must not be used to
+    /// index records.
     fn stop(&self, _ctx: &mut Self::Ctx, _pos: Option<u64>) {}
 
     /// Emit the record at `pos`.
@@ -544,7 +546,7 @@ unsafe extern "C" fn ctx_stop<T: SeqFileOps + Sync>(m: *mut bindings::seq_file, 
     // SAFETY: `data` points at the `T` behind i_private, which outlives the file.
     let data = unsafe { &*h.data };
     // `seq_read_iter()` hands `stop()` whatever `start()`/`next()` returned:
-    // NULL at EOF or an `ERR_PTR` after an error (fs/seq_file.c:243,252,281).
+    // NULL at EOF or an `ERR_PTR` after an error (`fs/seq_file.c`).
     // Neither is a position, so report them as `None` rather than letting
     // `cookie_pos()` fabricate `u64::MAX` or another huge value.
     let pos = match from_err_ptr(v) {
