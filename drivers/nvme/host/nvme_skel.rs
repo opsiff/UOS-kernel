@@ -85,7 +85,8 @@ mod regs {
     pub(super) const CC_IOCQES: u32 = bindings::NVME_CC_IOCQES as u32;
 
     /// CC.MPS: host memory page size as a power of two, offset from 4 KiB
-    /// (nvme.h:236). Assuming 4 KiB silently breaks on 16 KiB-page arches.
+    /// (see `NVME_CC_MPS_SHIFT` in `include/linux/nvme.h`); assuming 4 KiB
+    /// breaks on 16 KiB-page arches.
     pub(super) const CC_MPS: u32 =
         ((bindings::PAGE_SHIFT - 12) as u32) << (bindings::NVME_CC_MPS_SHIFT as u32);
     const _: () = assert!(bindings::PAGE_SHIFT >= 12);
