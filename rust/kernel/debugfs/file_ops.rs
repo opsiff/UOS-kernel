@@ -399,8 +399,8 @@ pub enum SeqShow {
     Skip,
 }
 
-/// C: `include/linux/seq_file.h:38`. Matched here rather than hard-coding the value, and kept
-/// private so callers cannot return a magic number by accident.
+/// C: `include/linux/seq_file.h:38`. Deliberately a literal: the value is part of the
+/// seq_file ABI and is kept private so callers cannot return a magic number by accident.
 const SEQ_SKIP: c_int = 1;
 
 /// A seq file whose per-open state lives in `seq_file::private`.
