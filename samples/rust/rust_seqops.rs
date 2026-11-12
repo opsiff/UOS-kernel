@@ -88,6 +88,18 @@ impl SeqFileOps for Ops {
         Ok((next < ctx.0.len() as u64).then_some(next))
     }
 
+    fn stop(&self, ctx: &mut Self::Ctx, pos: Option<u64>) {
+        // At EOF seq_file calls stop() with a NULL iterator value, which the
+        // wrapper reports as None; a real position must still be in range.
+        match pos {
+            None => pr_info!("rust_seqops: stop at EOF\n"),
+            Some(pos) if pos as usize >= ctx.0.len() => {
+                pr_err!("rust_seqops: stop with out-of-range position {}\n", pos)
+            }
+            Some(_) => {}
+        }
+    }
+
     fn show(&self, ctx: &mut Self::Ctx, seq: &SeqFile, pos: u64) -> Result<SeqShow> {
         let idx = ctx.0[pos as usize];
         let node = &TREE[idx as usize];

@@ -11,6 +11,7 @@ use super::{
 use crate::{
     alloc::{flags::GFP_KERNEL, KBox},
     debugfs::callback_adapters::Adapter,
+    error::from_err_ptr,
     fmt,
     fs::file,
     prelude::*,
@@ -422,8 +423,14 @@ pub trait SeqFileOps {
     /// Record following `pos`, or `None` when the file is exhausted.
     fn next(&self, ctx: &mut Self::Ctx, pos: u64) -> Result<Option<u64>>;
 
-    /// Called once for every record `show` was invoked on.
-    fn stop(&self, _ctx: &mut Self::Ctx, _pos: u64) {}
+    /// Called once for every traversal over `pos`, whether or not a record was
+    /// emitted.
+    ///
+    /// `pos` is the position the traversal stopped at; `None` means `start()`
+    /// or `next()` ended it with `NULL` (end of file) or an error (`ERR_PTR`).
+    /// C passes those values to `stop()` unchanged (`fs/seq_file.c:243,252,281`),
+    /// so `None` is not a position and must not be used to index records.
+    fn stop(&self, _ctx: &mut Self::Ctx, _pos: Option<u64>) {}
 
     /// Emit the record at `pos`.
     fn show(&self, ctx: &mut Self::Ctx, seq: &SeqFile, pos: u64) -> Result<SeqShow>;
@@ -536,7 +543,15 @@ unsafe extern "C" fn ctx_stop<T: SeqFileOps + Sync>(m: *mut bindings::seq_file, 
     };
     // SAFETY: `data` points at the `T` behind i_private, which outlives the file.
     let data = unsafe { &*h.data };
-    data.stop(&mut h.ctx, unsafe { cookie_pos(v) });
+    // `seq_read_iter()` hands `stop()` whatever `start()`/`next()` returned:
+    // NULL at EOF or an `ERR_PTR` after an error (fs/seq_file.c:243,252,281).
+    // Neither is a position, so report them as `None` rather than letting
+    // `cookie_pos()` fabricate `u64::MAX` or another huge value.
+    let pos = match from_err_ptr(v) {
+        Ok(v) if !v.is_null() => Some(unsafe { cookie_pos(v) }),
+        _ => None,
+    };
+    data.stop(&mut h.ctx, pos);
 }
 
 /// # Safety
