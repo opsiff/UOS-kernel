@@ -10,7 +10,7 @@
 //! | --- | --- | --- |
 //! | `sort` | `sort_r()` in `lib/sort.c` | Rust owns the algorithm; `kernel::sort` is the C-ABI facade |
 //! | [`bsearch`] | `bsearch()` in `lib/bsearch.c` | Rust implementation |
-//! | [`gcd`] | `gcd()` in `lib/math/gcd.c` | wrapper over C |
+//! | [`gcd`] | `gcd()` in `lib/math/gcd.c` | pure Rust implementation (C copy removed) |
 //! | [`int_sqrt`] | `int_sqrt()` in `lib/math/int_sqrt.c` | Rust implementation |
 //! | [`lcm`] | `lcm()` / `lcm_not_zero()` in `lib/math/lcm.c` | Rust implementation over [`gcd`] |
 //! | [`hweight`] | `hweightN()` in `include/asm-generic/bitops/const_hweight.h` | intrinsic |

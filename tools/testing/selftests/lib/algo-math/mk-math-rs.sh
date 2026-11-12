@@ -3,7 +3,7 @@
 #
 # Generate math_rs.rs, the user-space copy of the Rust int_sqrt()/lcm(), from
 # the tree sources. They cannot be used unmodified: lcm.rs refers to
-# crate::algo::gcd, which inside the kernel is a wrapper over C's gcd().
+# crate::algo::gcd, which inside the kernel is a pure Rust implementation.
 # Here that same C gcd() is the reference implementation from math_c_orig.c, so
 # the composition under test matches the kernel exactly.
 #

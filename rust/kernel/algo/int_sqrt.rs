@@ -42,7 +42,7 @@
 //! (`:70`) are exported with plain `EXPORT_SYMBOL()`, i.e. non-GPL. Rust can
 //! only emit `EXPORT_SYMBOL_GPL` (`rust/exports.c:11`), so those two lines have
 //! to stay in C. Once the last C caller migrates, `lib/math/int_sqrt.c` shrinks
-//! to an export stub holding the two `EXPORT_SYMBOL()` lines -- the same
+//! to the C implementation still present in `lib/math/int_sqrt.c` -- the same
 //! boundary that keeps `lib/sort.c` alive.
 //!
 //! Note that the same directory splits both ways: `lib/math/gcd.c:88` and

@@ -11,10 +11,10 @@ Transitional: goes away together with the C halves of `lib/math/gcd.c`,
 
 | C (reference) | Rust (under test) |
 | --- | --- |
-| `int_sqrt()` — `lib/math/int_sqrt.c:20` | `rust/kernel/algo/int_sqrt.rs` |
-| `lcm()` — `lib/math/lcm.c:8` | `rust/kernel/algo/lcm.rs` |
-| `lcm_not_zero()` — `lib/math/lcm.c:17` | `rust/kernel/algo/lcm.rs` |
-| `gcd()` — `lib/math/gcd.c:50` | unchanged: `rust/kernel/algo/gcd.rs` wraps this same C function |
+| `int_sqrt()` - `lib/math/int_sqrt.c:20` | `rust/kernel/algo/int_sqrt.rs` |
+| `lcm()` - `lib/math/lcm.c:8` | `rust/kernel/algo/lcm.rs` |
+| `lcm_not_zero()` - `lib/math/lcm.c:17` | `rust/kernel/algo/lcm.rs` |
+| `gcd()` - `lib/math/gcd.c:50` | unchanged: `rust/kernel/algo/gcd.rs` is a pure Rust implementation, not a wrapper |
 
 The C side is **not retyped**: `mk-math-c.sh` extracts the function bodies from
 the kernel sources themselves, so the reference cannot drift away from what is
