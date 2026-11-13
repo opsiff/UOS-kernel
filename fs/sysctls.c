@@ -7,6 +7,16 @@
 #include <linux/init.h>
 #include <linux/sysctl.h>
 
+#ifdef CONFIG_RUST
+
+/*
+ * fs/sysctls.rs owns the two entries and the early_initcall that registers
+ * them. This file builds to an empty object on purpose, so that the unit is
+ * registered exactly once; the C table below is used when CONFIG_RUST=n.
+ */
+
+#else /* !CONFIG_RUST */
+
 static const struct ctl_table fs_shared_sysctls[] = {
 	{
 		.procname	= "overflowuid",
@@ -35,3 +45,5 @@ static int __init init_fs_sysctls(void)
 }
 
 early_initcall(init_fs_sysctls);
+
+#endif /* CONFIG_RUST */

@@ -103,6 +103,7 @@
 #include "string.c"
 #include "srcu.c"
 #include "sync.c"
+#include "sysctl.c"
 #include "task.c"
 #include "time.c"
 #include "uaccess.c"

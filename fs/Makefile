@@ -47,6 +47,15 @@ obj-$(CONFIG_NFS_COMMON)	+= nfs_common/
 obj-$(CONFIG_COREDUMP)		+= coredump.o
 obj-$(CONFIG_SYSCTL)		+= drop_caches.o sysctls.o
 
+# fs/sysctls.rs is the CONFIG_RUST=y half of the unit; fs/sysctls.c then builds
+# to an empty object. It is built as sysctls_rust.o because kbuild picks the C
+# rule for a sysctls.o that has both a .c and a .rs source next to it.
+ifeq ($(CONFIG_RUST),y)
+obj-$(CONFIG_SYSCTL)		+= sysctls_rust.o
+$(obj)/sysctls_rust.o: $(src)/sysctls.rs FORCE
+	+$(call if_changed_rule,rustc_o_rs)
+endif
+
 obj-$(CONFIG_FHANDLE)		+= fhandle.o
 obj-y				+= iomap/
 
