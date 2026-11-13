@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0
 
-//! Entry point for the C side's STM policy attribute merge.
+//! Rust half of `__memcat_p()`. The exported C symbol lives in lib/memcat_p.c,
+//! which forwards here when CONFIG_RUST is enabled.
 
 use core::ffi::c_void;
 use core::ptr;
@@ -29,20 +30,20 @@ unsafe fn count(p: *const *mut c_void) -> usize {
 /// the allocation fails.
 ///
 /// The allocation is `(count(a) + count(b) + 1) * size_of::<*mut c_void>()`
-/// bytes from `Kmalloc`, i.e. the same memory the former C implementation's
+/// bytes from `Kmalloc`, i.e. the same memory the C implementation's
 /// `kmalloc_array()` returned; it is meant to be released by C with `kfree()`.
 ///
 /// # Safety
 ///
 /// `a` and `b` must be non-NULL and point to NULL-terminated arrays. Their
 /// elements are copied, never dereferenced. A NULL `a` or `b` is undefined
-/// behavior here exactly as in the former C implementation, which dereferenced
+/// behavior here exactly as in the C implementation, which dereferences
 /// `*p` without checking the array pointer.
-#[no_mangle]
-pub unsafe extern "C" fn __memcat_p(
-    a: *mut *mut c_void,
-    b: *mut *mut c_void,
-) -> *mut *mut c_void {
+///
+/// The C side reaches this as `__memcat_p_rs`; that symbol is deliberately not
+/// exported, so the only exported name is the C `__memcat_p()`.
+#[export_name = "__memcat_p_rs"]
+pub unsafe extern "C" fn memcat_p(a: *mut *mut c_void, b: *mut *mut c_void) -> *mut *mut c_void {
     let nr_a = unsafe { count(a) };
     let nr_b = unsafe { count(b) };
     let nr = nr_a + nr_b + 1;
@@ -126,7 +127,7 @@ mod tests {
         assert!(in1.push_within_capacity(ptr::null_mut()).is_ok());
 
         // SAFETY: both arrays are non-NULL and NULL-terminated, as required.
-        let out = unsafe { __memcat_p(in0.as_mut_ptr(), in1.as_mut_ptr()) };
+        let out = unsafe { memcat_p(in0.as_mut_ptr(), in1.as_mut_ptr()) };
         assert!(!out.is_null());
 
         // Check the slot bound before the load so a missing terminator fails the
