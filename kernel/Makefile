@@ -12,6 +12,16 @@ obj-y     = fork.o exec_domain.o exec_state.o panic.o \
 	    notifier.o ksysfs.o cred.o reboot.o \
 	    async.o range.o smpboot.o ucount.o regset.o ksyms_common.o
 
+# kernel/exec_domain.rs is the CONFIG_RUST=y half of the unit; kernel/exec_domain.c
+# then keeps only the personality syscall. It is built as exec_domain_rust.o
+# because kbuild picks the C rule for an exec_domain.o that has an
+# exec_domain.c next to it.
+ifeq ($(CONFIG_RUST),y)
+obj-$(CONFIG_PROC_FS)		+= exec_domain_rust.o
+$(obj)/exec_domain_rust.o: $(src)/exec_domain.rs FORCE
+	+$(call if_changed_rule,rustc_o_rs)
+endif
+
 obj-$(CONFIG_MULTIUSER) += groups.o
 obj-$(CONFIG_VHOST_TASK) += vhost_task.o
 
