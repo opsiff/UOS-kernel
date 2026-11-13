@@ -841,6 +841,14 @@ macro_rules! module_phy_driver {
                         module,
                         ::core::pin::Pin::static_mut(drivers),
                     )?;
+                    // Only runtime hint that the Rust driver is in use: the equivalent
+                    // C driver is not built (see drivers/net/phy/Makefile).
+                    $(
+                        $crate::pr_info!(
+                            "Rust PHY driver: {}\n",
+                            <$driver as $crate::net::phy::Driver>::NAME
+                        );
+                    )+
                     Ok(Module { _reg: reg })
                 }
             }
