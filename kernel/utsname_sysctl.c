@@ -13,6 +13,18 @@
 #include <linux/wait.h>
 #include <linux/rwsem.h>
 
+#ifdef CONFIG_RUST
+
+/*
+ * kernel/utsname_sysctl.rs owns the six entries, proc_do_uts_string() and
+ * uts_proc_notify(), plus the device_initcall that registers the entries.
+ * This file builds to an empty object on purpose, so that the unit is
+ * registered exactly once; the C implementation below is used when
+ * CONFIG_RUST=n.
+ */
+
+#else /* !CONFIG_RUST */
+
 #ifdef CONFIG_SYSCTL
 
 static void *get_uts(const struct ctl_table *table)
@@ -142,3 +154,5 @@ static int __init utsname_sysctl_init(void)
 }
 
 device_initcall(utsname_sysctl_init);
+
+#endif /* CONFIG_RUST */

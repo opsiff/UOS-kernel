@@ -108,6 +108,7 @@
 #include "time.c"
 #include "uaccess.c"
 #include "usb.c"
+#include "utsname.c"
 #include "vmalloc.c"
 #include "wait.c"
 #include "workqueue.c"
