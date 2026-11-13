@@ -218,7 +218,7 @@ config CPUFREQ_DT
 
 config CPUFREQ_DT_RUST
 	tristate "Rust based Generic DT based cpufreq driver"
-	depends on HAVE_CLK && OF && RUST
+	depends on HAVE_CLK && OF && RUST && CPUFREQ_DT = n
 	select CPUFREQ_DT_PLATDEV
 	select PM_OPP
 	help
