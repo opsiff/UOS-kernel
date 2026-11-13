@@ -56,6 +56,16 @@ $(obj)/sysctls_rust.o: $(src)/sysctls.rs FORCE
 	+$(call if_changed_rule,rustc_o_rs)
 endif
 
+# fs/drop_caches.rs is the CONFIG_RUST=y half of the unit; fs/drop_caches.c
+# then builds to an empty object. It is built as drop_caches_rust.o because
+# kbuild picks the C rule for a drop_caches.o that has both a .c and a .rs
+# source next to it.
+ifeq ($(CONFIG_RUST),y)
+obj-$(CONFIG_SYSCTL)		+= drop_caches_rust.o
+$(obj)/drop_caches_rust.o: $(src)/drop_caches.rs FORCE
+	+$(call if_changed_rule,rustc_o_rs)
+endif
+
 obj-$(CONFIG_FHANDLE)		+= fhandle.o
 obj-y				+= iomap/
 
