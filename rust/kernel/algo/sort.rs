@@ -58,7 +58,7 @@ pub(crate) enum CmpSel {
 
 /// Chunk type of the word-at-a-time swapper.
 ///
-/// `swap_words_64()` splits on `#ifdef CONFIG_64BIT` (`lib/sort.c:121`): 64-bit
+/// `swap_words_64()` in `lib/sort.c` splits on `#ifdef CONFIG_64BIT`: 64-bit
 /// transfers where the target has them, two 32-bit transfers otherwise, because
 /// emulating a 64-bit load costs base+index+4 addressing on most CPUs.
 /// Selecting the type the same way keeps a single implementation for every

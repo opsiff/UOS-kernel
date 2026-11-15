@@ -62,12 +62,12 @@ mod regs {
     pub(super) const ASQ: usize = bindings::NVME_REG_ASQ as usize;
     pub(super) const ACQ: usize = bindings::NVME_REG_ACQ as usize;
 
-    // CAP.MQES is bits 15:0 (nvme.h:165).
+    // CAP.MQES is bits 15:0 (`NVME_CAP_MQES(cap)` in `include/linux/nvme.h`).
     pub(super) const CAP_MQES: u64 = 0xffff;
     const _: () = assert!(CAP_MQES == 0xffff);
 
     // CAP.DSTRD is bits 35:32; the doorbell stride is 4 << DSTRD bytes.
-    // include/linux/nvme.h:165-167 has no macro for these bit positions.
+    // `NVME_CAP_STRIDE(cap)` covers these bits, but bindgen skips function-like macros.
     pub(super) const CAP_DSTRD_SHIFT: u64 = 32;
     pub(super) const CAP_DSTRD_MASK: u64 = 0xf;
     const _: () = assert!(CAP_DSTRD_SHIFT + 4 <= 64 && CAP_DSTRD_MASK == 0xf);
@@ -259,8 +259,8 @@ impl NvmeSkel<'_> {
 
     fn enable(&self) -> Result {
         // CAP.MQES is the maximum queue size minus one; refuse rather than
-        // program a depth the controller does not support. nvme.h:165 spells it
-        // as a function-like macro, which bindgen does not emit.
+        // program a depth the controller does not support. `NVME_CAP_MQES(cap)`
+        // in `include/linux/nvme.h` is a function-like macro bindgen skips.
         let mqes = (self.read64(regs::CAP)? & regs::CAP_MQES) as u32;
         if mqes + 1 < regs::ADMIN_QDEPTH {
             pr_err!(
@@ -406,7 +406,7 @@ impl NvmeSkel<'_> {
         // The phase bit publishes the CQE and the identify payload that follows
         // it; weakly ordered CPUs may hoist those loads above the phase test.
         // The C transport takes the same barrier after nvme_cqe_pending()
-        // (drivers/nvme/host/pci.c:1625-1632).
+        // (`nvme_poll_cq()` in `drivers/nvme/host/pci.c`).
         dma_mb(Read);
 
         self.cq_head = self.cq_head.wrapping_add(1);
@@ -446,8 +446,9 @@ impl<'b, 'a> ProbeGuard<'b, 'a> {
     /// Stop the device now instead of at drop time.
     ///
     /// Called on the failure path so bus mastering is off before the caller
-    /// frame releases the DMA buffers; the C teardown also disables the device
-    /// first and unmaps afterwards (drivers/nvme/host/pci.c:3288,3292).
+    /// frame releases the DMA buffers; `nvme_remove()` in
+    /// `drivers/nvme/host/pci.c` runs `nvme_dev_disable()` before
+    /// `nvme_free_queues()` and `nvme_dev_unmap()`.
     fn disable_now(&mut self) {
         if self.armed {
             self.armed = false;
@@ -547,7 +548,8 @@ impl<'a> pci::Driver for NvmeSkel<'a> {
 
         // These slots are declared before `guard` on purpose: locals drop in
         // reverse order, so the guard turns bus mastering off first and the DMA
-        // buffers are only released afterwards (drivers/nvme/host/pci.c:3288).
+        // buffers are only released afterwards, mirroring `nvme_remove()`:
+        // `nvme_dev_disable()` before `nvme_free_queues()`/`nvme_dev_unmap()`.
         let mut asq: Option<CoherentBox<[u8]>> = None;
         let mut acq: Option<CoherentBox<[u8]>> = None;
         let mut ctrl: Option<NvmeSkel<'bound>> = None;
