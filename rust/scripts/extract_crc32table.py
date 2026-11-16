@@ -236,7 +236,7 @@ def verify(tables, tree, out_dir):
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser()
-    ap.add_argument('--tree', default=os.path.abspath(os.path.join(here, '..', '..', 'trees', 'lib-algo')))
+    ap.add_argument('--tree', default=os.path.abspath(os.path.join(here, '..', '..')))
     ap.add_argument('--out-dir', default=here)
     ap.add_argument('--verify', action='store_true')
     args = ap.parse_args()

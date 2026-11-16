@@ -170,4 +170,45 @@ mod tests {
         // CRC-32C (Castagnoli) check value for "123456789".
         assert_eq!(!crc32c_base(0xffff_ffff, b"123456789"), 0xe3069283);
     }
+
+    #[test]
+    fn crc32_matches_bitwise_reference() {
+        // Mirrors crc_ref() in lib/crc/tests/crc_kunit.c -- the KUnit criterion:
+        // a bit-at-a-time reference implementation must agree with the table
+        // implementation for every variant and seed.
+        fn crc_ref(poly: u32, le: bool, mut crc: u32, p: &[u8]) -> u32 {
+            for &byte in p {
+                for j in 0..8 {
+                    if le {
+                        crc ^= u32::from((byte >> j) & 1);
+                        crc = (crc >> 1) ^ if crc & 1 != 0 { poly } else { 0 };
+                    } else {
+                        crc ^= u32::from((byte >> (7 - j)) & 1) << 31;
+                        crc = if crc & 0x8000_0000 != 0 {
+                            (crc << 1) ^ poly
+                        } else {
+                            crc << 1
+                        };
+                    }
+                }
+            }
+            crc
+        }
+
+        let data: &[&[u8]] = &[
+            b"",
+            b"a",
+            b"123456789",
+            b"The quick brown fox jumps over the lazy dog",
+            &[0xff, 0x00, 0x55, 0xaa, 0x01, 0xfe],
+        ];
+        let seeds = [0u32, 1, 0xffff_ffff, 0x1234_5678, 0xdead_beef];
+        for &d in data {
+            for &seed in &seeds {
+                assert_eq!(crc32_le_base(seed, d), crc_ref(0xedb88320, true, seed, d));
+                assert_eq!(crc32_be_base(seed, d), crc_ref(0x04c11db7, false, seed, d));
+                assert_eq!(crc32c_base(seed, d), crc_ref(0x82f63b78, true, seed, d));
+            }
+        }
+    }
 }

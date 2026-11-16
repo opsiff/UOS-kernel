@@ -9,6 +9,7 @@
 //! | Module | C counterpart | Kind |
 //! | --- | --- | --- |
 //! | `sort` | `sort_r()` in `lib/sort.c` | Rust owns the algorithm; `kernel::sort` is the C-ABI facade |
+//! | [`crc32table`] | `crc32_le()` / `crc32_be()` / `crc32c()` in `lib/crc/crc32-main.c` | Rust owns the tables; `kernel::crc32` is the C-ABI facade |
 //! | [`bsearch`] | `bsearch()` in `lib/bsearch.c` | Rust implementation |
 //! | [`gcd`] | `gcd()` in `lib/math/gcd.c` | pure Rust implementation (C copy removed) |
 //! | [`int_sqrt`] | `int_sqrt()` in `lib/math/int_sqrt.c` | Rust implementation |
@@ -54,6 +55,7 @@
 //! under `tools/testing/selftests/lib/sort/`, not by KUnit.
 
 pub mod bsearch;
+#[cfg(CONFIG_CRC32)]
 pub mod crc32table;
 pub mod gcd;
 pub mod hweight;
@@ -177,5 +179,35 @@ mod tests {
         assert_eq!(lcm::lcm_not_zero(0, 6), 6);
         assert_eq!(lcm::lcm_not_zero(6, 0), 6);
         assert_eq!(lcm::lcm_not_zero(0, 0), 0);
+    }
+
+    #[cfg(CONFIG_CRC32)]
+    #[test]
+    fn crc32_le_check() {
+        // CRC-32/ISO-HDLC check value for "123456789".
+        assert_eq!(
+            !crc32table::crc32_le_base(0xffff_ffff, b"123456789"),
+            0xcbf43926
+        );
+    }
+
+    #[cfg(CONFIG_CRC32)]
+    #[test]
+    fn crc32_be_check() {
+        // CRC-32/BZIP2 check value for "123456789".
+        assert_eq!(
+            !crc32table::crc32_be_base(0xffff_ffff, b"123456789"),
+            0xfc891918
+        );
+    }
+
+    #[cfg(CONFIG_CRC32)]
+    #[test]
+    fn crc32c_check() {
+        // CRC-32C (Castagnoli) check value for "123456789".
+        assert_eq!(
+            !crc32table::crc32c_base(0xffff_ffff, b"123456789"),
+            0xe3069283
+        );
     }
 }
