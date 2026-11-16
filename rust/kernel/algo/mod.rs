@@ -54,6 +54,7 @@
 //! under `tools/testing/selftests/lib/sort/`, not by KUnit.
 
 pub mod bsearch;
+pub mod crc32table;
 pub mod gcd;
 pub mod hweight;
 pub mod int_sqrt;
