@@ -38,6 +38,28 @@
 #include <linux/module.h>
 #include <linux/types.h>
 
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the CRC64 implementation lives in
+ * rust/kernel/crc/crc64.rs; this file keeps the C ABI and the
+ * EXPORT_SYMBOL_GPL()s. With CONFIG_RUST=n the original C implementation
+ * below is used instead, so a kernel without Rust support still links.
+ */
+u64 crc64_be(u64 crc, const void *p, size_t len)
+{
+	return crc64_be_rs(crc, p, len);
+}
+EXPORT_SYMBOL_GPL(crc64_be);
+
+u64 crc64_nvme(u64 crc, const void *p, size_t len)
+{
+	return crc64_nvme_rs(crc, p, len);
+}
+EXPORT_SYMBOL_GPL(crc64_nvme);
+
+#else /* !CONFIG_RUST */
+
 #include "crc64table.h"
 
 static inline u64 __maybe_unused
@@ -88,6 +110,8 @@ static void __exit crc64_mod_exit(void)
 }
 module_exit(crc64_mod_exit);
 #endif
+
+#endif /* !CONFIG_RUST */
 
 MODULE_DESCRIPTION("CRC64 library functions");
 MODULE_LICENSE("GPL");
