@@ -64,6 +64,23 @@ void crc8_populate_lsb(u8 table[CRC8_TABLE_SIZE], u8 polynomial)
 }
 EXPORT_SYMBOL(crc8_populate_lsb);
 
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the CRC8 implementation lives in
+ * rust/kernel/crc/crc8.rs. This file keeps the C ABI and the
+ * EXPORT_SYMBOL() because Rust's automatic export is GPL-only. With
+ * CONFIG_RUST=n the original C implementation below is used instead, so a
+ * kernel without Rust support still links.
+ */
+u8 crc8(const u8 table[CRC8_TABLE_SIZE], const u8 *pdata, size_t nbytes, u8 crc)
+{
+	return crc8_rs(table, pdata, nbytes, crc);
+}
+EXPORT_SYMBOL(crc8);
+
+#else /* !CONFIG_RUST */
+
 /**
  * crc8 - calculate a crc8 over the given input data.
  *
@@ -81,6 +98,8 @@ u8 crc8(const u8 table[CRC8_TABLE_SIZE], const u8 *pdata, size_t nbytes, u8 crc)
 	return crc;
 }
 EXPORT_SYMBOL(crc8);
+
+#endif /* !CONFIG_RUST */
 
 MODULE_DESCRIPTION("CRC8 (by Williams, Ross N.) function");
 MODULE_AUTHOR("Broadcom Corporation");
