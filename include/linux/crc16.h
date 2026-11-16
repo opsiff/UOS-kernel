@@ -17,5 +17,14 @@
 
 u16 crc16(u16 crc, const u8 *p, size_t len);
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/crc/crc16.rs and lib/crc/crc16.c forwards through this symbol.
+ * Remove together with the forwarder.
+ */
+#ifdef CONFIG_RUST
+u16 crc16_rs(u16 crc, const u8 *p, size_t len);
+#endif /* CONFIG_RUST */
+
 #endif /* __CRC16_H */
 
