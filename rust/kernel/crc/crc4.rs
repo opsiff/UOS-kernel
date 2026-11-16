@@ -39,6 +39,19 @@ pub fn crc4(c: u8, x: u64, bits: i32) -> u8 {
     c
 }
 
+/// crc4(), C ABI entry point.
+///
+/// No pointers cross the boundary: `c`, `x` and `bits` are passed by value, so
+/// there is no buffer to validate or short-circuit.
+///
+/// # Safety
+///
+/// `bits` must be in `0..64`, matching C's `1ull << bits` in `lib/crc/crc4.c`.
+#[no_mangle]
+pub unsafe extern "C" fn crc4_rs(c: u8, x: u64, bits: i32) -> u8 {
+    crc4(c, x, bits)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -48,5 +61,41 @@ mod tests {
         assert_eq!(crc4(0, 0x123, 12), 0x3);
         assert_eq!(crc4(0, 1, 1), 0x7);
         assert_eq!(crc4(0, 0, 0), 0x0);
+    }
+
+    #[test]
+    fn crc4_matches_bitwise_reference() {
+        // Mirrors the msb-first CRC-4 bit-at-a-time reference for poly
+        // 0b10111 (register feedback 0x07).
+        fn crc4_ref(c: u8, x: u64, bits: i32) -> u8 {
+            let mut crc = c & 0x0f;
+            let x = x & ((1u64 << bits) - 1);
+            let n = (bits + 3) & !3;
+            for i in (0..n).rev() {
+                let bit = ((x >> i) & 1) as u8;
+                crc ^= bit << 3;
+                let top = (crc >> 3) & 1;
+                crc = (crc << 1) & 0x0f;
+                if top != 0 {
+                    crc ^= 0x07;
+                }
+            }
+            crc
+        }
+
+        let inputs: &[(u64, i32)] = &[
+            (0, 0),
+            (1, 1),
+            (0x123, 12),
+            (0xffff_ffff, 32),
+            (0xdead_beef, 32),
+            (0x5555_5555, 28),
+        ];
+        let seeds = [0u8, 1, 0xf, 0x5, 0xa];
+        for &(x, bits) in inputs {
+            for &seed in &seeds {
+                assert_eq!(crc4(seed, x, bits), crc4_ref(seed, x, bits));
+            }
+        }
     }
 }
