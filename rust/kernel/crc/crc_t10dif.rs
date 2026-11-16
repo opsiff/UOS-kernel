@@ -24,6 +24,24 @@ pub fn crc_t10dif_update(mut crc: u16, buffer: &[u8]) -> u16 {
     crc
 }
 
+/// crc_t10dif_update(), C ABI entry point.
+///
+/// # Safety
+///
+/// `p` must be valid for `len` bytes when `len` is non-zero. A `len` of
+/// zero short-circuits before any dereference, matching the C function's
+/// `while (len--)`.
+#[no_mangle]
+pub unsafe extern "C" fn crc_t10dif_update_rs(crc: u16, p: *const u8, len: usize) -> u16 {
+    if len == 0 {
+        return crc;
+    }
+    // SAFETY: `len > 0`, so the caller handed in a buffer of at least `len`
+    // bytes at `p` per the C ABI.
+    let p = unsafe { core::slice::from_raw_parts(p, len) };
+    crc_t10dif_update(crc, p)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -33,5 +51,34 @@ mod tests {
         // CRC-16/T10-DIF check value for "123456789", seeded with 0.
         assert_eq!(crc_t10dif_update(0, b"123456789"), 0xd0db);
         assert_eq!(crc_t10dif_update(0, b""), 0);
+    }
+
+    #[test]
+    fn crc_t10dif_matches_bitwise_reference() {
+        // Mirrors the bit-at-a-time MSB-first CRC-T10-DIF reference for poly
+        // 0x8bb7.
+        fn crc_t10dif_ref(mut crc: u16, p: &[u8]) -> u16 {
+            for &byte in p {
+                crc ^= u16::from(byte) << 8;
+                for _ in 0..8 {
+                    crc = (crc << 1) ^ if crc & 0x8000 != 0 { 0x8bb7 } else { 0 };
+                }
+            }
+            crc
+        }
+
+        let data: &[&[u8]] = &[
+            b"",
+            b"a",
+            b"123456789",
+            b"The quick brown fox jumps over the lazy dog",
+            &[0xff, 0x00, 0x55, 0xaa, 0x01, 0xfe],
+        ];
+        let seeds = [0u16, 1, 0xffff, 0x1234, 0xdead];
+        for &d in data {
+            for &seed in &seeds {
+                assert_eq!(crc_t10dif_update(seed, d), crc_t10dif_ref(seed, d));
+            }
+        }
     }
 }

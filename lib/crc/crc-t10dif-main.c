@@ -11,6 +11,22 @@
 #include <linux/module.h>
 #include <linux/types.h>
 
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the CRC-T10DIF implementation lives in
+ * rust/kernel/crc/crc_t10dif.rs; this file keeps the C ABI and the
+ * EXPORT_SYMBOL(). With CONFIG_RUST=n the original C implementation below
+ * is used instead, so a kernel without Rust support still links.
+ */
+u16 crc_t10dif_update(u16 crc, const u8 *p, size_t len)
+{
+	return crc_t10dif_update_rs(crc, p, len);
+}
+EXPORT_SYMBOL(crc_t10dif_update);
+
+#else /* !CONFIG_RUST */
+
 /*
  * Table generated using the following polynomial:
  * x^16 + x^15 + x^11 + x^9 + x^8 + x^7 + x^5 + x^4 + x^2 + x + 1
@@ -84,6 +100,8 @@ static void __exit crc_t10dif_mod_exit(void)
 }
 module_exit(crc_t10dif_mod_exit);
 #endif
+
+#endif /* !CONFIG_RUST */
 
 MODULE_DESCRIPTION("CRC-T10DIF library functions");
 MODULE_LICENSE("GPL");
