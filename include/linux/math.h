@@ -197,6 +197,16 @@ static inline u32 reciprocal_scale(u32 val, u32 ep_ro)
 }
 
 u64 int_pow(u64 base, unsigned int exp);
+
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/algo/int_pow.rs and lib/math/int_pow.c forwards through this
+ * symbol.  Remove together with the forwarder.
+ */
+#ifdef CONFIG_RUST
+u64 int_pow_rs(u64 base, unsigned int exp);
+#endif
+
 unsigned long int_sqrt(unsigned long);
 
 #if BITS_PER_LONG < 64

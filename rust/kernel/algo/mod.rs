@@ -12,6 +12,7 @@
 //! | [`crc32table`] | `crc32_le()` / `crc32_be()` / `crc32c()` in `lib/crc/crc32-main.c` | Rust owns the tables; `kernel::crc32` is the C-ABI facade |
 //! | [`bsearch`] | `bsearch()` in `lib/bsearch.c` | Rust implementation |
 //! | [`gcd`] | `gcd()` in `lib/math/gcd.c` | pure Rust implementation (C copy removed) |
+//! | [`int_pow`] | `int_pow()` in `lib/math/int_pow.c` | Rust implementation |
 //! | [`int_sqrt`] | `int_sqrt()` in `lib/math/int_sqrt.c` | Rust implementation |
 //! | [`lcm`] | `lcm()` / `lcm_not_zero()` in `lib/math/lcm.c` | Rust implementation over [`gcd`] |
 //! | [`hweight`] | `hweightN()` in `include/asm-generic/bitops/const_hweight.h` | intrinsic |
@@ -59,6 +60,7 @@ pub mod bsearch;
 pub mod crc32table;
 pub mod gcd;
 pub mod hweight;
+pub mod int_pow;
 pub mod int_sqrt;
 pub mod lcm;
 
@@ -179,6 +181,16 @@ mod tests {
         assert_eq!(lcm::lcm_not_zero(0, 6), 6);
         assert_eq!(lcm::lcm_not_zero(6, 0), 6);
         assert_eq!(lcm::lcm_not_zero(0, 0), 0);
+    }
+
+    #[test]
+    fn int_pow_basic() {
+        assert_eq!(int_pow::int_pow(2, 10), 1024);
+        assert_eq!(int_pow::int_pow(2, 0), 1);
+        assert_eq!(int_pow::int_pow(0, 0), 1);
+        assert_eq!(int_pow::int_pow(0, 5), 0);
+        assert_eq!(int_pow::int_pow(2, 64), 0); // wraps
+        assert_eq!(int_pow::int_pow(3, 5), 243);
     }
 
     #[cfg(CONFIG_CRC32)]

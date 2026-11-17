@@ -119,7 +119,7 @@ config RUST_ALGO_KUNIT_TEST
 	default KUNIT_ALL_TESTS
 	help
 	  This option enables KUnit tests for the Rust counterparts of the
-	  generic algorithms in lib/ (bsearch, hweight, gcd and crc32).
+	  generic algorithms in lib/ (bsearch, hweight, gcd, int_pow and crc32).
 	  These are only for development and testing, not for regular
 	  kernel use cases.
 
