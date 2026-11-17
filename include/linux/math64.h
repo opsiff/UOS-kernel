@@ -114,6 +114,9 @@ extern s64 div_s64_rem(s64 dividend, s32 divisor, s32 *remainder);
 
 #ifndef div64_u64_rem
 extern u64 div64_u64_rem(u64 dividend, u64 divisor, u64 *remainder);
+#ifdef CONFIG_RUST
+u64 div64_u64_rem_rs(u64 dividend, u64 divisor, u64 *remainder);
+#endif
 #endif
 
 #ifndef div64_s64_rem
@@ -122,6 +125,9 @@ extern s64 div64_s64_rem(s64 dividend, s64 divisor, s64 *remainder);
 
 #ifndef div64_u64
 extern u64 div64_u64(u64 dividend, u64 divisor);
+#ifdef CONFIG_RUST
+u64 div64_u64_rs(u64 dividend, u64 divisor);
+#endif
 #endif
 
 #ifndef div64_s64
@@ -165,6 +171,9 @@ static inline s64 div_s64(s64 dividend, s32 divisor)
 #endif
 
 u32 iter_div_u64_rem(u64 dividend, u32 divisor, u64 *remainder);
+#ifdef CONFIG_RUST
+u32 iter_div_u64_rem_rs(u64 dividend, u32 divisor, u64 *remainder);
+#endif
 
 #ifndef mul_u32_u32
 /*
@@ -326,6 +335,9 @@ static inline u64 mul_u64_u32_div(u64 a, u32 mul, u32 divisor)
  * Return: (@a * @b + @c) / @d
  */
 u64 mul_u64_add_u64_div_u64(u64 a, u64 b, u64 c, u64 d);
+#ifdef CONFIG_RUST
+u64 mul_u64_add_u64_div_u64_rs(u64 a, u64 b, u64 c, u64 d);
+#endif
 
 /**
  * mul_u64_u64_div_u64 - unsigned 64bit multiply and divide

@@ -96,6 +96,13 @@ EXPORT_SYMBOL(div_s64_rem);
  * systems.
  */
 #ifndef div64_u64_rem
+#ifdef CONFIG_RUST
+u64 div64_u64_rem(u64 dividend, u64 divisor, u64 *remainder)
+{
+	return div64_u64_rem_rs(dividend, divisor, remainder);
+}
+EXPORT_SYMBOL(div64_u64_rem);
+#else /* !CONFIG_RUST */
 u64 div64_u64_rem(u64 dividend, u64 divisor, u64 *remainder)
 {
 	u32 high = divisor >> 32;
@@ -122,6 +129,7 @@ u64 div64_u64_rem(u64 dividend, u64 divisor, u64 *remainder)
 	return quot;
 }
 EXPORT_SYMBOL(div64_u64_rem);
+#endif /* !CONFIG_RUST */
 #endif
 
 /*
@@ -136,6 +144,13 @@ EXPORT_SYMBOL(div64_u64_rem);
  * 'http://www.hackersdelight.org/hdcodetxt/divDouble.c.txt'
  */
 #ifndef div64_u64
+#ifdef CONFIG_RUST
+u64 div64_u64(u64 dividend, u64 divisor)
+{
+	return div64_u64_rs(dividend, divisor);
+}
+EXPORT_SYMBOL(div64_u64);
+#else /* !CONFIG_RUST */
 u64 div64_u64(u64 dividend, u64 divisor)
 {
 	u32 high = divisor >> 32;
@@ -156,6 +171,7 @@ u64 div64_u64(u64 dividend, u64 divisor)
 	return quot;
 }
 EXPORT_SYMBOL(div64_u64);
+#endif /* !CONFIG_RUST */
 #endif
 
 #ifndef div64_s64_rem
@@ -193,14 +209,30 @@ EXPORT_SYMBOL(div64_s64);
  * bigger than divisor.
  */
 #ifndef iter_div_u64_rem
+#ifdef CONFIG_RUST
+u32 iter_div_u64_rem(u64 dividend, u32 divisor, u64 *remainder)
+{
+	return iter_div_u64_rem_rs(dividend, divisor, remainder);
+}
+EXPORT_SYMBOL(iter_div_u64_rem);
+#else /* !CONFIG_RUST */
 u32 iter_div_u64_rem(u64 dividend, u32 divisor, u64 *remainder)
 {
 	return __iter_div_u64_rem(dividend, divisor, remainder);
 }
 EXPORT_SYMBOL(iter_div_u64_rem);
+#endif /* !CONFIG_RUST */
 #endif
 
 #if !defined(mul_u64_add_u64_div_u64) || defined(test_mul_u64_add_u64_div_u64)
+
+#if defined(CONFIG_RUST) && !defined(test_mul_u64_add_u64_div_u64)
+u64 mul_u64_add_u64_div_u64(u64 a, u64 b, u64 c, u64 d)
+{
+	return mul_u64_add_u64_div_u64_rs(a, b, c, d);
+}
+EXPORT_SYMBOL(mul_u64_add_u64_div_u64);
+#else /* !CONFIG_RUST || test_mul_u64_add_u64_div_u64 */
 
 #define mul_add(a, b, c) add_u64_u32(mul_u32_u32(a, b), c)
 
@@ -345,4 +377,5 @@ u64 mul_u64_add_u64_div_u64(u64 a, u64 b, u64 c, u64 d)
 #if !defined(test_mul_u64_add_u64_div_u64)
 EXPORT_SYMBOL(mul_u64_add_u64_div_u64);
 #endif
+#endif /* !CONFIG_RUST || test_mul_u64_add_u64_div_u64 */
 #endif

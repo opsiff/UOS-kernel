@@ -16,6 +16,7 @@
 //! | [`int_sqrt`] | `int_sqrt()` in `lib/math/int_sqrt.c` | Rust implementation |
 //! | [`lcm`] | `lcm()` / `lcm_not_zero()` in `lib/math/lcm.c` | Rust implementation over [`gcd`] |
 //! | [`polynomial`] | `polynomial_calc()` in `lib/math/polynomial.c` | Rust implementation |
+//! | [`div64`] | `div64_u64()` / `div64_u64_rem()` / `iter_div_u64_rem()` / `mul_u64_add_u64_div_u64()` in `lib/math/div64.c` | Rust implementation; `kernel::math` is the C-ABI facade |
 //! | [`hweight`] | `hweightN()` in `include/asm-generic/bitops/const_hweight.h` | intrinsic |
 //!
 //! `sort` is owned here and exposed through a C-ABI facade; [`bsearch`] and
@@ -58,6 +59,7 @@
 pub mod bsearch;
 #[cfg(CONFIG_CRC32)]
 pub mod crc32table;
+pub mod div64;
 pub mod gcd;
 pub mod hweight;
 pub mod int_log;
@@ -288,6 +290,50 @@ mod tests {
         assert_eq!(int_log::intlog10(10), 0x01000009);
         assert_eq!(int_log::intlog10(1000), 0x0300001b);
         assert_eq!(int_log::intlog10(0xffffffff), 0x09a209a7);
+    }
+
+    #[test]
+    fn div64_u64_basic() {
+        assert_eq!(div64::div64_u64(100, 7), 14);
+        assert_eq!(div64::div64_u64(0, 5), 0);
+        assert_eq!(div64::div64_u64(u64::MAX, 2), 9_223_372_036_854_775_807);
+        assert_eq!(div64::div64_u64(u64::MAX, u64::MAX), 1);
+    }
+
+    #[test]
+    fn div64_u64_rem_basic() {
+        let mut rem = 0;
+        assert_eq!(div64::div64_u64_rem(100, 7, &mut rem), 14);
+        assert_eq!(rem, 2);
+        assert_eq!(div64::div64_u64_rem(100, 100, &mut rem), 1);
+        assert_eq!(rem, 0);
+        assert_eq!(div64::div64_u64_rem(50, 100, &mut rem), 0);
+        assert_eq!(rem, 50);
+    }
+
+    #[test]
+    fn iter_div_u64_rem_basic() {
+        let mut rem = 0;
+        assert_eq!(div64::iter_div_u64_rem(100, 7, &mut rem), 14);
+        assert_eq!(rem, 2);
+        assert_eq!(div64::iter_div_u64_rem(100, 100, &mut rem), 1);
+        assert_eq!(rem, 0);
+        assert_eq!(div64::iter_div_u64_rem(50, 100, &mut rem), 0);
+        assert_eq!(rem, 50);
+    }
+
+    #[test]
+    fn mul_u64_add_u64_div_u64_basic() {
+        assert_eq!(div64::mul_u64_add_u64_div_u64(10, 20, 0, 3), 66);
+        assert_eq!(div64::mul_u64_add_u64_div_u64(10, 20, 5, 3), 68);
+        assert_eq!(div64::mul_u64_add_u64_div_u64(0, u64::MAX, 0, 3), 0);
+        // Product overflows u64, so the result saturates.
+        assert_eq!(div64::mul_u64_add_u64_div_u64(1, u64::MAX, 1, 1), u64::MAX);
+        // A 128-bit intermediate whose quotient still fits.
+        assert_eq!(
+            div64::mul_u64_add_u64_div_u64(u64::MAX, u64::MAX, 0, u64::MAX),
+            u64::MAX
+        );
     }
 
     #[cfg(CONFIG_CRC32)]
