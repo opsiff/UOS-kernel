@@ -14,6 +14,7 @@
 //! | [`gcd`] | `gcd()` in `lib/math/gcd.c` | Rust implementation |
 //! | [`int_sqrt`] | `int_sqrt()` in `lib/math/int_sqrt.c` | Rust implementation |
 //! | [`lcm`] | `lcm()` / `lcm_not_zero()` in `lib/math/lcm.c` | Rust implementation over [`gcd`] |
+//! | [`polynomial`] | `polynomial_calc()` in `lib/math/polynomial.c` | Rust implementation |
 //! | [`hweight`] | `hweightN()` in `include/asm-generic/bitops/const_hweight.h` | intrinsic |
 //!
 //! `sort` is owned here and exposed through a C-ABI facade; [`bsearch`] and
@@ -60,6 +61,7 @@ pub mod gcd;
 pub mod hweight;
 pub mod int_sqrt;
 pub mod lcm;
+pub mod polynomial;
 
 // C reaches this module only through the `extern "C"` symbols in
 // `kernel::sort`, never through the Rust API, so it stays crate-private.
@@ -178,6 +180,96 @@ mod tests {
         assert_eq!(lcm::lcm_not_zero(0, 6), 6);
         assert_eq!(lcm::lcm_not_zero(6, 0), 6);
         assert_eq!(lcm::lcm_not_zero(0, 0), 0);
+    }
+
+    #[test]
+    fn polynomial_calc_basic() {
+        use polynomial::{polynomial_calc, PolynomialTerm};
+
+        // 2 * x^2 + 3 * x + 4, all dividers 1.
+        let terms = [
+            PolynomialTerm {
+                deg: 2,
+                coef: 2,
+                divider: 1,
+                divider_leftover: 1,
+            },
+            PolynomialTerm {
+                deg: 1,
+                coef: 3,
+                divider: 1,
+                divider_leftover: 1,
+            },
+            PolynomialTerm {
+                deg: 0,
+                coef: 4,
+                divider: 1,
+                divider_leftover: 1,
+            },
+        ];
+        assert_eq!(polynomial_calc(&terms, 1, 10), 234);
+        assert_eq!(polynomial_calc(&terms, 1, 0), 4);
+        // 2 * (-1)^2 + 3 * (-1) + 4 = 3.
+        assert_eq!(polynomial_calc(&terms, 1, -1), 3);
+        // C: `total_divider ?: 1` - a zero divider means 1.
+        assert_eq!(polynomial_calc(&terms, 0, 2), 18);
+
+        // Per-step divider: x / 2.
+        let step = [
+            PolynomialTerm {
+                deg: 1,
+                coef: 1,
+                divider: 2,
+                divider_leftover: 1,
+            },
+            PolynomialTerm {
+                deg: 0,
+                coef: 0,
+                divider: 1,
+                divider_leftover: 1,
+            },
+        ];
+        assert_eq!(polynomial_calc(&step, 1, 100), 50);
+
+        // divider_leftover: (100/500) * x^2 = x^2 / 5.
+        let leftover = [
+            PolynomialTerm {
+                deg: 2,
+                coef: 100,
+                divider: 10,
+                divider_leftover: 5,
+            },
+            PolynomialTerm {
+                deg: 0,
+                coef: 0,
+                divider: 1,
+                divider_leftover: 1,
+            },
+        ];
+        assert_eq!(polynomial_calc(&leftover, 1, 30), 180);
+
+        // Zero-coefficient high-degree term is inert.
+        let zero = [
+            PolynomialTerm {
+                deg: 2,
+                coef: 0,
+                divider: 1,
+                divider_leftover: 1,
+            },
+            PolynomialTerm {
+                deg: 1,
+                coef: 4,
+                divider: 1,
+                divider_leftover: 1,
+            },
+            PolynomialTerm {
+                deg: 0,
+                coef: 1,
+                divider: 1,
+                divider_leftover: 1,
+            },
+        ];
+        assert_eq!(polynomial_calc(&zero, 1, 10), 41);
     }
 
     #[cfg(CONFIG_CRC32)]
