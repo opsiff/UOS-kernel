@@ -11,6 +11,16 @@
 #include <linux/limits.h>
 #include <linux/math.h>
 
+#ifdef CONFIG_RUST
+
+unsigned long int_sqrt(unsigned long x)
+{
+	return int_sqrt_rs(x);
+}
+EXPORT_SYMBOL(int_sqrt);
+
+#else /* !CONFIG_RUST */
+
 /**
  * int_sqrt - computes the integer square root
  * @x: integer of which to calculate the sqrt
@@ -39,6 +49,8 @@ unsigned long int_sqrt(unsigned long x)
 	return y;
 }
 EXPORT_SYMBOL(int_sqrt);
+
+#endif /* !CONFIG_RUST */
 
 #if BITS_PER_LONG < 64
 /**
