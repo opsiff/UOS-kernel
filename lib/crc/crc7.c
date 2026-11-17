@@ -8,6 +8,23 @@
 #include <linux/module.h>
 #include <linux/types.h>
 
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the CRC7 implementation lives in
+ * rust/kernel/crc/crc7.rs. This file keeps the C ABI and the
+ * EXPORT_SYMBOL() because Rust's automatic export is GPL-only. With
+ * CONFIG_RUST=n the original C implementation below is used instead, so a
+ * kernel without Rust support still links.
+ */
+u8 crc7_be(u8 crc, const u8 *buffer, size_t len)
+{
+	return crc7_be_rs(crc, buffer, len);
+}
+EXPORT_SYMBOL(crc7_be);
+
+#else /* !CONFIG_RUST */
+
 /*
  * Table for CRC-7 (polynomial x^7 + x^3 + 1).
  * This is a big-endian CRC (msbit is highest power of x),
@@ -68,6 +85,8 @@ u8 crc7_be(u8 crc, const u8 *buffer, size_t len)
 	return crc;
 }
 EXPORT_SYMBOL(crc7_be);
+
+#endif /* !CONFIG_RUST */
 
 MODULE_DESCRIPTION("CRC7 calculations");
 MODULE_LICENSE("GPL");
