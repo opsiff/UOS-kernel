@@ -53,4 +53,14 @@ extern unsigned int intlog2(u32 value);
  */
 extern unsigned int intlog10(u32 value);
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/algo/int_log.rs and lib/math/int_log.c forwards through these
+ * symbols.  Remove together with the forwarders.
+ */
+#ifdef CONFIG_RUST
+unsigned int intlog2_rs(u32 value);
+unsigned int intlog10_rs(u32 value);
+#endif
+
 #endif

@@ -567,10 +567,11 @@ $(obj)/helpers/helpers_module.bc: private part-of-module := y
 $(obj)/helpers/helpers.bc $(obj)/helpers/helpers_module.bc: $(src)/helpers/helpers.c FORCE
 	+$(call if_changed_dep,rust_helper)
 
-# __memcat_p_rs is the Rust half of the C-exported __memcat_p(). The C
-# side owns that ABI, so exclude the Rust symbol from the automatic export
-# list; otherwise every T symbol would add a second GPL-only ksymtab entry.
-rust_exports = $(NM) -p --defined-only $(1) | awk '$$2~/(T|R|D|B)/ && $$3!~/__(pfx|cfi|odr_asan)/ && $$3!="__memcat_p_rs" && $$3!="__page_table_check_pte_clear_rs" && $$3!="__page_table_check_set_rs" && $$3!="sort_rs" && $$3!="sort_nonatomic_rs" && $$3!="sort_r_rs" && $$3!="sort_r_nonatomic_rs" { printf $(2),$$3 }'
+# The *_rs symbols are the Rust halves of C-exported functions (memcat,
+# page_table_check, sort, int_log). The C side owns those ABIs, so exclude
+# them from the automatic export list; otherwise every T symbol would add a
+# second GPL-only ksymtab entry.
+rust_exports = $(NM) -p --defined-only $(1) | awk '$$2~/(T|R|D|B)/ && $$3!~/__(pfx|cfi|odr_asan)/ && $$3!="__memcat_p_rs" && $$3!="__page_table_check_pte_clear_rs" && $$3!="__page_table_check_set_rs" && $$3!="intlog2_rs" && $$3!="intlog10_rs" && $$3!="sort_rs" && $$3!="sort_nonatomic_rs" && $$3!="sort_r_rs" && $$3!="sort_r_nonatomic_rs" { printf $(2),$$3 }'
 
 quiet_cmd_exports = EXPORTS $@
       cmd_exports = \
