@@ -33,3 +33,27 @@ pub unsafe extern "C" fn gcd_rs(a: usize, b: usize) -> usize {
 pub unsafe extern "C" fn int_sqrt_rs(x: usize) -> usize {
     crate::algo::int_sqrt::int_sqrt(x)
 }
+
+/// lcm(), C ABI entry point.
+///
+/// # Safety
+///
+/// This is a C ABI entry point: the declaration in `include/linux/lcm.h` must
+/// keep matching this signature exactly (types, order and width). The arguments
+/// are plain integers, so there are no other preconditions.
+#[no_mangle]
+pub unsafe extern "C" fn lcm_rs(a: usize, b: usize) -> usize {
+    crate::algo::lcm::lcm(a, b)
+}
+
+/// lcm_not_zero(), C ABI entry point.
+///
+/// # Safety
+///
+/// This is a C ABI entry point: the declaration in `include/linux/lcm.h` must
+/// keep matching this signature exactly (types, order and width). The arguments
+/// are plain integers, so there are no other preconditions.
+#[no_mangle]
+pub unsafe extern "C" fn lcm_not_zero_rs(a: usize, b: usize) -> usize {
+    crate::algo::lcm::lcm_not_zero(a, b)
+}
