@@ -25,4 +25,14 @@ u64 crc64_be(u64 crc, const void *p, size_t len);
  */
 u64 crc64_nvme(u64 crc, const void *p, size_t len);
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/crc/crc64.rs and lib/crc/crc64-main.c forwards through these
+ * symbols. Remove together with the forwarders.
+ */
+#ifdef CONFIG_RUST
+u64 crc64_be_rs(u64 crc, const void *p, size_t len);
+u64 crc64_nvme_rs(u64 crc, const void *p, size_t len);
+#endif /* CONFIG_RUST */
+
 #endif /* _LINUX_CRC64_H */
