@@ -61,6 +61,16 @@
  * };
  */
 
+#ifdef CONFIG_RUST
+
+long polynomial_calc(const struct polynomial *poly, long data)
+{
+	return polynomial_calc_rs(poly, data);
+}
+EXPORT_SYMBOL_GPL(polynomial_calc);
+
+#else /* !CONFIG_RUST */
+
 /**
  * polynomial_calc - calculate a polynomial using integer arithmetic
  *
@@ -100,6 +110,8 @@ long polynomial_calc(const struct polynomial *poly, long data)
 	return ret / total_divider;
 }
 EXPORT_SYMBOL_GPL(polynomial_calc);
+
+#endif /* !CONFIG_RUST */
 
 MODULE_DESCRIPTION("Generic polynomial calculations");
 MODULE_LICENSE("GPL");

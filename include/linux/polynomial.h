@@ -32,4 +32,13 @@ struct polynomial {
 
 long polynomial_calc(const struct polynomial *poly, long data);
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/algo/polynomial.rs and lib/math/polynomial.c forwards through
+ * this symbol.  Remove together with the forwarder.
+ */
+#ifdef CONFIG_RUST
+long polynomial_calc_rs(const struct polynomial *poly, long data);
+#endif
+
 #endif
