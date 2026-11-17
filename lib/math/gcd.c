@@ -3,6 +3,24 @@
 #include <linux/gcd.h>
 #include <linux/export.h>
 
+DEFINE_STATIC_KEY_TRUE(efficient_ffs_key);
+
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the GCD implementation lives in
+ * rust/kernel/algo/gcd.rs. This file keeps the C ABI and the
+ * EXPORT_SYMBOL_GPL(). With CONFIG_RUST=n the original C implementation
+ * below is used instead, so a kernel without Rust support still links.
+ */
+unsigned long gcd(unsigned long a, unsigned long b)
+{
+	return gcd_rs(a, b);
+}
+EXPORT_SYMBOL_GPL(gcd);
+
+#else /* !CONFIG_RUST */
+
 /*
  * This implements the binary GCD algorithm. (Often attributed to Stein,
  * but as Knuth has noted, appears in a first-century Chinese math text.)
@@ -10,8 +28,6 @@
  * This is faster than the division-based algorithm even on x86, which
  * has decent hardware division.
  */
-
-DEFINE_STATIC_KEY_TRUE(efficient_ffs_key);
 
 #if !defined(CONFIG_CPU_NO_EFFICIENT_FFS)
 
@@ -86,3 +102,5 @@ unsigned long gcd(unsigned long a, unsigned long b)
 }
 
 EXPORT_SYMBOL_GPL(gcd);
+
+#endif /* !CONFIG_RUST */
