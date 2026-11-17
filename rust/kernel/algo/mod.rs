@@ -12,6 +12,7 @@
 //! | [`crc32table`] | `crc32_le()` / `crc32_be()` / `crc32c()` in `lib/crc/crc32-main.c` | Rust owns the tables; `kernel::crc32` is the C-ABI facade |
 //! | [`bsearch`] | `bsearch()` in `lib/bsearch.c` | Rust implementation |
 //! | [`gcd`] | `gcd()` in `lib/math/gcd.c` | Rust implementation |
+//! | [`int_log`] | `intlog2()` / `intlog10()` in `lib/math/int_log.c` | Rust implementation |
 //! | [`int_sqrt`] | `int_sqrt()` in `lib/math/int_sqrt.c` | Rust implementation |
 //! | [`lcm`] | `lcm()` / `lcm_not_zero()` in `lib/math/lcm.c` | Rust implementation over [`gcd`] |
 //! | [`polynomial`] | `polynomial_calc()` in `lib/math/polynomial.c` | Rust implementation |
@@ -59,6 +60,7 @@ pub mod bsearch;
 pub mod crc32table;
 pub mod gcd;
 pub mod hweight;
+pub mod int_log;
 pub mod int_sqrt;
 pub mod lcm;
 pub mod polynomial;
@@ -270,6 +272,22 @@ mod tests {
             },
         ];
         assert_eq!(polynomial_calc(&zero, 1, 10), 41);
+    }
+
+    #[test]
+    fn intlog2_basic() {
+        assert_eq!(int_log::intlog2(1), 0);
+        assert_eq!(int_log::intlog2(8), 3 << 24);
+        assert_eq!(int_log::intlog2(9), 0x032b8000);
+        assert_eq!(int_log::intlog2(0xffffffff), 0x1fffffff);
+    }
+
+    #[test]
+    fn intlog10_basic() {
+        assert_eq!(int_log::intlog10(1), 0);
+        assert_eq!(int_log::intlog10(10), 0x01000009);
+        assert_eq!(int_log::intlog10(1000), 0x0300001b);
+        assert_eq!(int_log::intlog10(0xffffffff), 0x09a209a7);
     }
 
     #[cfg(CONFIG_CRC32)]

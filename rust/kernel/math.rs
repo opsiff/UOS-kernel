@@ -102,3 +102,39 @@ pub unsafe extern "C" fn polynomial_calc_rs(poly: *const c_void, data: i64) -> i
     let terms = unsafe { core::slice::from_raw_parts(terms, len) };
     polynomial_calc(terms, total_divider, data)
 }
+
+/// intlog2(), C ABI entry point.
+///
+/// # Safety
+///
+/// This is a C ABI entry point: the declaration in `include/linux/int_log.h`
+/// must keep matching this signature exactly (types, order and width). The
+/// argument is a plain integer, so there are no other preconditions; `value == 0`
+/// is handled here exactly as C does (warn and return 0).
+#[no_mangle]
+pub unsafe extern "C" fn intlog2_rs(value: u32) -> u32 {
+    if value == 0 {
+        crate::warn_on!(true);
+        return 0;
+    }
+
+    crate::algo::int_log::intlog2(value)
+}
+
+/// intlog10(), C ABI entry point.
+///
+/// # Safety
+///
+/// This is a C ABI entry point: the declaration in `include/linux/int_log.h`
+/// must keep matching this signature exactly (types, order and width). The
+/// argument is a plain integer, so there are no other preconditions; `value == 0`
+/// is handled here exactly as C does (warn and return 0).
+#[no_mangle]
+pub unsafe extern "C" fn intlog10_rs(value: u32) -> u32 {
+    if value == 0 {
+        crate::warn_on!(true);
+        return 0;
+    }
+
+    crate::algo::int_log::intlog10(value)
+}

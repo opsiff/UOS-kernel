@@ -13,6 +13,22 @@
 
 #include <asm/bug.h>
 
+#ifdef CONFIG_RUST
+
+unsigned int intlog2(u32 value)
+{
+	return intlog2_rs(value);
+}
+EXPORT_SYMBOL(intlog2);
+
+unsigned int intlog10(u32 value)
+{
+	return intlog10_rs(value);
+}
+EXPORT_SYMBOL(intlog10);
+
+#else /* !CONFIG_RUST */
+
 static const unsigned short logtable[256] = {
 	0x0000, 0x0171, 0x02e0, 0x044e, 0x05ba, 0x0725, 0x088e, 0x09f7,
 	0x0b5d, 0x0cc3, 0x0e27, 0x0f8a, 0x10eb, 0x124b, 0x13aa, 0x1508,
@@ -131,3 +147,5 @@ unsigned int intlog10(u32 value)
 	return (log * 646456993) >> 31;
 }
 EXPORT_SYMBOL(intlog10);
+
+#endif /* !CONFIG_RUST */
