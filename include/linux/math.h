@@ -199,6 +199,15 @@ static inline u32 reciprocal_scale(u32 val, u32 ep_ro)
 u64 int_pow(u64 base, unsigned int exp);
 unsigned long int_sqrt(unsigned long);
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/algo/int_sqrt.rs and lib/math/int_sqrt.c forwards through this
+ * symbol. Remove together with the forwarder.
+ */
+#ifdef CONFIG_RUST
+unsigned long int_sqrt_rs(unsigned long x);
+#endif
+
 #if BITS_PER_LONG < 64
 u32 int_sqrt64(u64 x);
 #else
