@@ -8,6 +8,23 @@
 #include <linux/module.h>
 #include <linux/types.h>
 
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the CRC16 implementation lives in
+ * rust/kernel/crc/crc16.rs. This file keeps the C ABI and the
+ * EXPORT_SYMBOL() because Rust's automatic export is GPL-only. With
+ * CONFIG_RUST=n the original C implementation below is used instead, so a
+ * kernel without Rust support still links.
+ */
+u16 crc16(u16 crc, const u8 *p, size_t len)
+{
+	return crc16_rs(crc, p, len);
+}
+EXPORT_SYMBOL(crc16);
+
+#else /* !CONFIG_RUST */
+
 /** CRC table for the CRC-16. The poly is 0x8005 (x^16 + x^15 + x^2 + 1) */
 static const u16 crc16_table[256] = {
 	0x0000, 0xC0C1, 0xC181, 0x0140, 0xC301, 0x03C0, 0x0280, 0xC241,
@@ -59,6 +76,8 @@ u16 crc16(u16 crc, const u8 *p, size_t len)
 	return crc;
 }
 EXPORT_SYMBOL(crc16);
+
+#endif /* !CONFIG_RUST */
 
 MODULE_DESCRIPTION("CRC16 calculations");
 MODULE_LICENSE("GPL");

@@ -126,7 +126,8 @@ TEST_F(clone3_empty_mntns, basic)
 
 /*
  * CLONE_EMPTY_MNTNS implies CLONE_NEWNS.  Verify that it works without
- * explicitly setting CLONE_NEWNS (tests fork.c:2627-2630).
+ * explicitly setting CLONE_NEWNS (kernel_clone() folds the flag in before
+ * copy_process()).
  */
 TEST_F(clone3_empty_mntns, implies_newns)
 {
@@ -246,7 +247,8 @@ TEST_F(clone3_empty_mntns, with_newpid)
 
 /*
  * CLONE_EMPTY_MNTNS | CLONE_FS must fail because the implied CLONE_NEWNS
- * and CLONE_FS are mutually exclusive (fork.c:1981).
+ * and CLONE_FS are mutually exclusive (the CLONE_NEWNS|CLONE_FS check in
+ * copy_process()).
  */
 TEST_F(clone3_empty_mntns, with_clone_fs_fails)
 {

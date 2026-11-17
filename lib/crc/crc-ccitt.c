@@ -47,6 +47,25 @@ u16 const crc_ccitt_table[256] = {
 };
 EXPORT_SYMBOL(crc_ccitt_table);
 
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the CRC-CCITT implementation lives in
+ * rust/kernel/crc/crc_ccitt.rs. This file keeps the C ABI and the
+ * EXPORT_SYMBOL() because Rust's automatic export is GPL-only. The
+ * crc_ccitt_table above stays in both states because crc_ccitt_byte() in
+ * <linux/crc-ccitt.h> and external modules reference it directly. With
+ * CONFIG_RUST=n the original C implementation below is used instead, so a
+ * kernel without Rust support still links.
+ */
+u16 crc_ccitt(u16 crc, u8 const *buffer, size_t len)
+{
+	return crc_ccitt_rs(crc, buffer, len);
+}
+EXPORT_SYMBOL(crc_ccitt);
+
+#else /* !CONFIG_RUST */
+
 /**
  *	crc_ccitt - recompute the CRC (CRC-CCITT variant) for the data
  *	buffer
@@ -61,6 +80,8 @@ u16 crc_ccitt(u16 crc, u8 const *buffer, size_t len)
 	return crc;
 }
 EXPORT_SYMBOL(crc_ccitt);
+
+#endif /* !CONFIG_RUST */
 
 MODULE_DESCRIPTION("CRC-CCITT calculations");
 MODULE_LICENSE("GPL");

@@ -46,6 +46,25 @@ const u16 crc_itu_t_table[256] = {
 
 EXPORT_SYMBOL(crc_itu_t_table);
 
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the CRC-ITU-T implementation lives in
+ * rust/kernel/crc/crc_itu_t.rs. This file keeps the C ABI and the
+ * EXPORT_SYMBOL() because Rust's automatic export is GPL-only. The
+ * crc_itu_t_table above stays in both states because crc_itu_t_byte() in
+ * <linux/crc-itu-t.h> references it directly. With CONFIG_RUST=n the original
+ * C implementation below is used instead, so a kernel without Rust support
+ * still links.
+ */
+u16 crc_itu_t(u16 crc, const u8 *buffer, size_t len)
+{
+	return crc_itu_t_rs(crc, buffer, len);
+}
+EXPORT_SYMBOL(crc_itu_t);
+
+#else /* !CONFIG_RUST */
+
 /**
  * crc_itu_t - Compute the CRC-ITU-T for the data buffer
  *
@@ -62,6 +81,8 @@ u16 crc_itu_t(u16 crc, const u8 *buffer, size_t len)
 	return crc;
 }
 EXPORT_SYMBOL(crc_itu_t);
+
+#endif /* !CONFIG_RUST */
 
 MODULE_DESCRIPTION("CRC ITU-T V.41 calculations");
 MODULE_LICENSE("GPL");

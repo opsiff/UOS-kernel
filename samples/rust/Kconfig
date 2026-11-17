@@ -31,6 +31,17 @@ config SAMPLE_RUST_MINIMAL
 
 	  If unsure, say N.
 
+config SAMPLE_RUST_SHRINKER
+	tristate "Shrinker"
+	help
+	  This option builds a sample that registers a shrinker with the
+	  memory reclaim path.
+
+	  To compile this as a module, choose M here:
+	  the module will be called rust_shrinker.
+
+	  If unsure, say N.
+
 config SAMPLE_RUST_MISC_DEVICE
 	tristate "Misc device"
 	help
@@ -172,6 +183,16 @@ config SAMPLE_RUST_DRIVER_SERDEV
 
 	  If unsure, say N.
 
+config SAMPLE_RUST_PERCPU
+	tristate "Per-CPU variables and raw spinlocks"
+	help
+	  This option builds the Rust per-CPU variable and raw spinlock sample.
+
+	  To compile this as a module, choose M here:
+	  the module will be called rust_percpu.
+
+	  If unsure, say N.
+
 config SAMPLE_RUST_SOC
 	tristate "SoC Driver"
 	select SOC_BUS
@@ -187,6 +208,18 @@ config SAMPLE_RUST_HOSTPROGS
 	bool "Host programs"
 	help
 	  This option builds the Rust host program samples.
+
+	  If unsure, say N.
+
+config SAMPLE_RUST_SEQOPS
+	tristate "Seq file with private context"
+	depends on DEBUG_FS
+	help
+	  Self test for the seq_file private-context API: every open allocates a
+	  context and every release frees it.
+
+	  To compile this as a module, choose M here: the module will be called
+	  rust_seqops.
 
 	  If unsure, say N.
 

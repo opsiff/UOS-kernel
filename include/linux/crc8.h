@@ -98,4 +98,13 @@ void crc8_populate_msb(u8 table[CRC8_TABLE_SIZE], u8 polynomial);
  */
 u8 crc8(const u8 table[CRC8_TABLE_SIZE], const u8 *pdata, size_t nbytes, u8 crc);
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/crc/crc8.rs and lib/crc/crc8.c forwards through this symbol.
+ * Remove together with the forwarder.
+ */
+#ifdef CONFIG_RUST
+u8 crc8_rs(const u8 table[CRC8_TABLE_SIZE], const u8 *pdata, size_t nbytes, u8 crc);
+#endif /* CONFIG_RUST */
+
 #endif /* __CRC8_H_ */

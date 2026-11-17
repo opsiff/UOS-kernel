@@ -44,6 +44,7 @@ extern crate self as kernel;
 pub use ffi;
 
 pub mod acpi;
+pub mod algo;
 pub mod alloc;
 #[cfg(CONFIG_AUXILIARY_BUS)]
 pub mod auxiliary;
@@ -61,6 +62,9 @@ pub mod cpu;
 #[cfg(CONFIG_CPU_FREQ)]
 pub mod cpufreq;
 pub mod cpumask;
+pub mod crc;
+#[cfg(CONFIG_CRC32)]
+pub mod crc32;
 pub mod cred;
 pub mod debugfs;
 pub mod device;
@@ -101,6 +105,7 @@ pub mod kunit;
 pub mod list;
 pub mod maple_tree;
 pub mod mem;
+pub mod memcat;
 pub mod miscdevice;
 pub mod mm;
 pub mod module;
@@ -112,8 +117,10 @@ pub mod of;
 #[cfg(CONFIG_PM_OPP)]
 pub mod opp;
 pub mod page;
+pub mod page_table_check;
 #[cfg(CONFIG_PCI)]
 pub mod pci;
+pub mod percpu;
 pub mod pid_namespace;
 pub mod platform;
 pub mod prelude;
@@ -135,6 +142,7 @@ pub mod serdev;
 pub mod sizes;
 #[cfg(CONFIG_SOC_BUS)]
 pub mod soc;
+pub mod sort;
 #[doc(hidden)]
 pub mod std_vendor;
 pub mod str;

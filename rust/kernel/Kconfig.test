@@ -104,4 +104,37 @@ config RUST_TIME_KUNIT_TEST
 
 	  If unsure, say N.
 
+config RUST_MEMCAT_KUNIT_TEST
+	bool "KUnit tests for the Rust memcat_p() implementation" if !KUNIT_ALL_TESTS
+	default KUNIT_ALL_TESTS
+	help
+	  This option enables KUnit tests for the Rust implementation of
+	  memcat_p(). These are only for development and testing, not for
+	  regular kernel use cases.
+
+	  If unsure, say N.
+
+config RUST_ALGO_KUNIT_TEST
+	bool "KUnit tests for the Rust algorithm helpers" if !KUNIT_ALL_TESTS
+	default KUNIT_ALL_TESTS
+	help
+	  This option enables KUnit tests for the Rust counterparts of the
+	  generic algorithms in lib/ (bsearch, hweight, gcd and crc32).
+	  These are only for development and testing, not for regular
+	  kernel use cases.
+
+	  If unsure, say N.
+
+config RUST_CRC_KUNIT_TEST
+	bool "KUnit tests for the Rust CRC helpers" if !KUNIT_ALL_TESTS
+	depends on CRC16 || CRC8 || CRC7 || CRC4 || CRC_CCITT || CRC_ITU_T || CRC64 || CRC_T10DIF
+	default KUNIT_ALL_TESTS
+	help
+	  This option enables KUnit tests for the Rust counterparts of the
+	  table-driven CRCs in lib/crc/.
+	  These are only for development and testing, not for regular
+	  kernel use cases.
+
+	  If unsure, say N.
+
 endif

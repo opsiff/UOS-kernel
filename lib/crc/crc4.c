@@ -7,6 +7,24 @@
 #include <linux/export.h>
 #include <linux/module.h>
 
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the CRC4 implementation lives in
+ * rust/kernel/crc/crc4.rs. This file keeps the C ABI and the
+ * EXPORT_SYMBOL_GPL() so a crc4.ko module resolves crc4_rs from vmlinux
+ * (Rust exports it GPL-only). With CONFIG_RUST=n the original C
+ * implementation below is used instead, so a kernel without Rust support
+ * still links.
+ */
+uint8_t crc4(uint8_t c, uint64_t x, int bits)
+{
+	return crc4_rs(c, x, bits);
+}
+EXPORT_SYMBOL_GPL(crc4);
+
+#else /* !CONFIG_RUST */
+
 static const uint8_t crc4_tab[] = {
 	0x0, 0x7, 0xe, 0x9, 0xb, 0xc, 0x5, 0x2,
 	0x1, 0x6, 0xf, 0x8, 0xa, 0xd, 0x4, 0x3,
@@ -40,6 +58,8 @@ uint8_t crc4(uint8_t c, uint64_t x, int bits)
 	return c;
 }
 EXPORT_SYMBOL_GPL(crc4);
+
+#endif /* !CONFIG_RUST */
 
 MODULE_DESCRIPTION("CRC4 calculations");
 MODULE_LICENSE("GPL");

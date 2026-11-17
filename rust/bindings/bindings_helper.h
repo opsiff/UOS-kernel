@@ -63,6 +63,8 @@
 #include <linux/firmware.h>
 #include <linux/fwctl.h>
 #include <linux/fs.h>
+#include <linux/gcd.h>
+#include <linux/highuid.h>
 #include <linux/i2c.h>
 #include <linux/interrupt.h>
 #include <linux/io-pgtable.h>
@@ -73,6 +75,7 @@
 #include <linux/mdio.h>
 #include <linux/mm.h>
 #include <linux/miscdevice.h>
+#include <linux/nvme.h>
 #include <linux/of_device.h>
 #include <linux/pci.h>
 #include <linux/phy.h>
@@ -80,6 +83,7 @@
 #include <linux/platform_device.h>
 #include <linux/pm_opp.h>
 #include <linux/poll.h>
+#include <linux/proc_fs.h>
 #include <linux/property.h>
 #include <linux/pwm.h>
 #include <linux/random.h>
@@ -88,11 +92,14 @@
 #include <linux/sched.h>
 #include <linux/security.h>
 #include <linux/serdev.h>
+#include <linux/shrinker.h>
 #include <linux/slab.h>
 #include <linux/sys_soc.h>
+#include <linux/sysctl.h>
 #include <linux/task_work.h>
 #include <linux/tracepoint.h>
 #include <linux/usb.h>
+#include <linux/utsname.h>
 #include <linux/wait.h>
 #include <linux/workqueue.h>
 #include <linux/xarray.h>
@@ -151,6 +158,15 @@ const vm_flags_t RUST_CONST_HELPER_VM_HUGETLB = VM_HUGETLB;
 const vm_flags_t RUST_CONST_HELPER_VM_SYNC = VM_SYNC;
 const vm_flags_t RUST_CONST_HELPER_VM_ARCH_1 = VM_ARCH_1;
 const vm_flags_t RUST_CONST_HELPER_VM_WIPEONFORK = VM_WIPEONFORK;
+/* bindgen evaluates a macro only when a real C expression references it, so
+ * these keep SHRINKER_* (plain BIT() expansions) in the generated bindings.
+ */
+const unsigned int RUST_CONST_HELPER_SHRINKER_REGISTERED = SHRINKER_REGISTERED;
+const unsigned int RUST_CONST_HELPER_SHRINKER_ALLOCATED = SHRINKER_ALLOCATED;
+const unsigned int RUST_CONST_HELPER_SHRINKER_NUMA_AWARE = SHRINKER_NUMA_AWARE;
+const unsigned int RUST_CONST_HELPER_SHRINKER_MEMCG_AWARE = SHRINKER_MEMCG_AWARE;
+const unsigned int RUST_CONST_HELPER_SHRINKER_NONSLAB = SHRINKER_NONSLAB;
+
 const vm_flags_t RUST_CONST_HELPER_VM_DONTDUMP = VM_DONTDUMP;
 const vm_flags_t RUST_CONST_HELPER_VM_SOFTDIRTY = VM_SOFTDIRTY;
 const vm_flags_t RUST_CONST_HELPER_VM_MIXEDMAP = VM_MIXEDMAP;

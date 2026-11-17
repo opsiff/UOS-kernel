@@ -13,6 +13,17 @@
 #include <linux/swap.h>
 #include "internal.h"
 
+#ifdef CONFIG_RUST
+
+/*
+ * fs/drop_caches.rs owns the sysctl table, the handler and the fs_initcall
+ * that registers /proc/sys/vm/drop_caches. This file builds to an empty object
+ * on purpose, so that the unit is registered exactly once; the C
+ * implementation below is used when CONFIG_RUST=n.
+ */
+
+#else /* !CONFIG_RUST */
+
 /* A global variable is a bit ugly, but it keeps the code simple */
 static int sysctl_drop_caches;
 
@@ -96,3 +107,5 @@ static int __init init_vm_drop_caches_sysctls(void)
 	return 0;
 }
 fs_initcall(init_vm_drop_caches_sysctls);
+
+#endif /* CONFIG_RUST */

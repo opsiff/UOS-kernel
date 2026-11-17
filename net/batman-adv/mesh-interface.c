@@ -958,7 +958,7 @@ static void batadv_get_drvinfo(struct net_device *dev,
 	strscpy(info->bus_info, "batman", sizeof(info->bus_info));
 }
 
-/* Inspired by drivers/net/ethernet/dlink/sundance.c:1702
+/* Inspired by sundance_stats[] in drivers/net/ethernet/dlink/sundance.c
  * Declare each description string in struct.name[] to get fixed sized buffer
  * and compile time checking for strings longer than ETH_GSTRING_LEN.
  */

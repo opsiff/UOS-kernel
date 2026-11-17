@@ -160,10 +160,17 @@ config AX88796B_PHY
 config AX88796B_RUST_PHY
 	bool "Rust reference driver for Asix PHYs"
 	depends on RUST_PHYLIB_ABSTRACTIONS && AX88796B_PHY
+	default y if RUST_PHYLIB_ABSTRACTIONS
 	help
 	  Uses the Rust reference driver for Asix PHYs (ax88796b_rust.ko).
 	  The features are equivalent. It supports the Asix Electronics PHY
 	  found in the X-Surf 100 AX88796B package.
+
+	  This is the default when CONFIG_RUST_PHYLIB_ABSTRACTIONS is
+	  available, which needs CONFIG_RUST=y and CONFIG_PHYLIB=y. Turn it
+	  off to keep the C driver (ax88796b.o, or ax88796b.ko when modular).
+	  With CONFIG_RUST=n this option cannot be enabled and the C driver is
+	  built instead.
 
 config BROADCOM_PHY
 	tristate "Broadcom 54XX PHYs"
