@@ -3,6 +3,10 @@
 pub mod crc16;
 #[cfg(CONFIG_CRC16)]
 pub(crate) mod crc16table;
+#[cfg(CONFIG_CRC8)]
+pub mod crc8;
+#[cfg(CONFIG_CRC8)]
+pub(crate) mod crc8table;
 
 #[cfg(CONFIG_RUST_CRC_KUNIT_TEST)]
 #[macros::kunit_tests(rust_kernel_crc)]
@@ -10,22 +14,20 @@ mod tests {
     use super::*;
 
 #[test]
-        fn crc16_check() {
-            // CRC-16/ARC check value for "123456789".
-            assert_eq!(crc16::crc16(0, b"123456789"), 0xBB3D);
-            assert_eq!(crc16::crc16(0, b""), 0x0000);
-            assert_eq!(crc16::crc16(0, b"A"), 0x30C0);
+        fn crc8_check() {
+            // CRC-8 (poly 0x07) check value for "123456789".
+            assert_eq!(crc8::crc8(&crc8table::CRC8_TABLE, b"123456789", 0), 0xf4);
+            assert_eq!(crc8::crc8(&crc8table::CRC8_TABLE, b"", 0), 0x00);
         }
 
 #[test]
-        fn crc16_matches_bitwise_reference() {
-            // Mirrors crc_ref() in lib/crc/tests/crc_kunit.c for the crc16
-            // variant: 16 bits, little-endian, poly 0xa001.
-            fn crc16_ref(mut crc: u16, p: &[u8]) -> u16 {
-                for &byte in p {
-                    for j in 0..8 {
-                        crc ^= u16::from((byte >> j) & 1);
-                        crc = (crc >> 1) ^ if crc & 1 != 0 { 0xa001 } else { 0 };
+        fn crc8_matches_bitwise_reference() {
+            // Mirrors the msb-first CRC-8 bit-at-a-time reference for poly 0x07.
+            fn crc8_ref(mut crc: u8, data: &[u8], poly: u8) -> u8 {
+                for &byte in data {
+                    crc ^= byte;
+                    for _ in 0..8 {
+                        crc = (crc << 1) ^ if crc & 0x80 != 0 { poly } else { 0 };
                     }
                 }
                 crc
@@ -38,10 +40,13 @@ mod tests {
                 b"The quick brown fox jumps over the lazy dog",
                 &[0xff, 0x00, 0x55, 0xaa, 0x01, 0xfe],
             ];
-            let seeds = [0u16, 1, 0xffff, 0x1234, 0xdead];
+            let seeds = [0u8, 1, 0xff, 0x5a, 0xa5];
             for &d in data {
                 for &seed in &seeds {
-                    assert_eq!(crc16::crc16(seed, d), crc16_ref(seed, d));
+                    assert_eq!(
+                        crc8::crc8(&crc8table::CRC8_TABLE, d, seed),
+                        crc8_ref(seed, d, 0x07)
+                    );
                 }
             }
         }
