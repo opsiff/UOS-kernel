@@ -29,6 +29,47 @@
 #include <linux/module.h>
 #include <linux/types.h>
 
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the CRC32 implementation lives in
+ * rust/kernel/algo/crc32table.rs; this file keeps the C ABI and the
+ * EXPORT_SYMBOL()s (Rust's automatic export is GPL-only).  With CONFIG_RUST=n
+ * the original C implementation below is used instead, so a kernel without
+ * Rust support still links.
+ */
+u32 crc32_le(u32 crc, const void *p, size_t len)
+{
+	return crc32_le_rs(crc, p, len);
+}
+EXPORT_SYMBOL(crc32_le);
+
+u32 crc32_be(u32 crc, const void *p, size_t len)
+{
+	return crc32_be_rs(crc, p, len);
+}
+EXPORT_SYMBOL(crc32_be);
+
+u32 crc32c(u32 crc, const void *p, size_t len)
+{
+	return crc32c_rs(crc, p, len);
+}
+EXPORT_SYMBOL(crc32c);
+
+#ifdef CONFIG_CRC32_ARCH
+u32 crc32_optimizations(void)
+{
+	/*
+	 * The Rust implementation uses the base tables only, so none of the
+	 * arch-optimized variants are in use even though they may be compiled.
+	 */
+	return 0;
+}
+EXPORT_SYMBOL(crc32_optimizations);
+#endif
+
+#else /* !CONFIG_RUST */
+
 #include "crc32table.h"
 
 static inline u32 __maybe_unused
@@ -100,6 +141,8 @@ static void __exit crc32_mod_exit(void)
 }
 module_exit(crc32_mod_exit);
 #endif
+
+#endif /* !CONFIG_RUST */
 
 MODULE_DESCRIPTION("CRC32 library functions");
 MODULE_LICENSE("GPL");

@@ -107,4 +107,15 @@ static inline u32 crc32_optimizations(void) { return 0; }
 #define ether_crc(length, data)    bitrev32(crc32_le(~0, data, length))
 #define ether_crc_le(length, data) crc32_le(~0, data, length)
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/algo/crc32table.rs and lib/crc/crc32-main.c forwards through
+ * these symbols.  Remove together with the forwarders.
+ */
+#ifdef CONFIG_RUST
+u32 crc32_le_rs(u32 crc, const void *p, size_t len);
+u32 crc32_be_rs(u32 crc, const void *p, size_t len);
+u32 crc32c_rs(u32 crc, const void *p, size_t len);
+#endif /* CONFIG_RUST */
+
 #endif /* _LINUX_CRC32_H */
