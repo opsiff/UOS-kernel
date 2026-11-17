@@ -22,5 +22,14 @@ static inline u16 crc_itu_t_byte(u16 crc, const u8 data)
 	return (crc << 8) ^ crc_itu_t_table[((crc >> 8) ^ data) & 0xff];
 }
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/crc/crc_itu_t.rs and lib/crc/crc-itu-t.c forwards through this
+ * symbol. Remove together with the forwarder.
+ */
+#ifdef CONFIG_RUST
+u16 crc_itu_t_rs(u16 crc, const u8 *buffer, size_t len);
+#endif /* CONFIG_RUST */
+
 #endif /* CRC_ITU_T_H */
 
