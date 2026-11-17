@@ -62,6 +62,7 @@ pub mod cpu;
 #[cfg(CONFIG_CPU_FREQ)]
 pub mod cpufreq;
 pub mod cpumask;
+pub mod crc;
 #[cfg(CONFIG_CRC32)]
 pub mod crc32;
 pub mod cred;

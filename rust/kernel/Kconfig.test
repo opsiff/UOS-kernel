@@ -127,95 +127,11 @@ config RUST_ALGO_KUNIT_TEST
 
 config RUST_CRC_KUNIT_TEST
 	bool "KUnit tests for the Rust CRC helpers" if !KUNIT_ALL_TESTS
-	depends on CRC16
+	depends on CRC16 || CRC8 || CRC7 || CRC4 || CRC_CCITT || CRC_ITU_T || CRC64 || CRC_T10DIF
 	default KUNIT_ALL_TESTS
 	help
 	  This option enables KUnit tests for the Rust counterparts of the
-	  table-driven CRCs in lib/crc/ (crc16).
-	  These are only for development and testing, not for regular
-	  kernel use cases.
-
-	  If unsure, say N.
-
-config RUST_CRC_KUNIT_TEST
-	bool "KUnit tests for the Rust CRC helpers" if !KUNIT_ALL_TESTS
-	depends on CRC8
-	default KUNIT_ALL_TESTS
-	help
-	  This option enables KUnit tests for the Rust counterparts of the
-	  table-driven CRCs in lib/crc/ (crc8).
-	  These are only for development and testing, not for regular
-	  kernel use cases.
-
-	  If unsure, say N.
-
-config RUST_CRC_KUNIT_TEST
-	bool "KUnit tests for the Rust CRC helpers" if !KUNIT_ALL_TESTS
-	depends on CRC7
-	default KUNIT_ALL_TESTS
-	help
-	  This option enables KUnit tests for the Rust counterparts of the
-	  table-driven CRCs in lib/crc/ (crc7).
-	  These are only for development and testing, not for regular
-	  kernel use cases.
-
-	  If unsure, say N.
-
-config RUST_CRC_KUNIT_TEST
-	bool "KUnit tests for the Rust CRC helpers" if !KUNIT_ALL_TESTS
-	depends on CRC4
-	default KUNIT_ALL_TESTS
-	help
-	  This option enables KUnit tests for the Rust counterparts of the
-	  table-driven CRCs in lib/crc/ (crc4).
-	  These are only for development and testing, not for regular
-	  kernel use cases.
-
-	  If unsure, say N.
-
-config RUST_CRC_KUNIT_TEST
-	bool "KUnit tests for the Rust CRC helpers" if !KUNIT_ALL_TESTS
-	depends on CRC_CCITT
-	default KUNIT_ALL_TESTS
-	help
-	  This option enables KUnit tests for the Rust counterparts of the
-	  table-driven CRCs in lib/crc/ (crc-ccitt).
-	  These are only for development and testing, not for regular
-	  kernel use cases.
-
-	  If unsure, say N.
-
-config RUST_CRC_KUNIT_TEST
-	bool "KUnit tests for the Rust CRC helpers" if !KUNIT_ALL_TESTS
-	depends on CRC_ITU_T
-	default KUNIT_ALL_TESTS
-	help
-	  This option enables KUnit tests for the Rust counterparts of the
-	  table-driven CRCs in lib/crc/ (crc-itu-t).
-	  These are only for development and testing, not for regular
-	  kernel use cases.
-
-	  If unsure, say N.
-
-config RUST_CRC_KUNIT_TEST
-	bool "KUnit tests for the Rust CRC helpers" if !KUNIT_ALL_TESTS
-	depends on CRC64
-	default KUNIT_ALL_TESTS
-	help
-	  This option enables KUnit tests for the Rust counterparts of the
-	  table-driven CRCs in lib/crc/ (crc64).
-	  These are only for development and testing, not for regular
-	  kernel use cases.
-
-	  If unsure, say N.
-
-config RUST_CRC_KUNIT_TEST
-	bool "KUnit tests for the Rust CRC helpers" if !KUNIT_ALL_TESTS
-	depends on CRC_T10DIF
-	default KUNIT_ALL_TESTS
-	help
-	  This option enables KUnit tests for the Rust counterparts of the
-	  table-driven CRCs in lib/crc/ (crc-t10dif).
+	  table-driven CRCs in lib/crc/.
 	  These are only for development and testing, not for regular
 	  kernel use cases.
 
