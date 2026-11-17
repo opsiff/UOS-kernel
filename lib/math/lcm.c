@@ -4,6 +4,22 @@
 #include <linux/export.h>
 #include <linux/lcm.h>
 
+#ifdef CONFIG_RUST
+
+unsigned long lcm(unsigned long a, unsigned long b)
+{
+	return lcm_rs(a, b);
+}
+EXPORT_SYMBOL_GPL(lcm);
+
+unsigned long lcm_not_zero(unsigned long a, unsigned long b)
+{
+	return lcm_not_zero_rs(a, b);
+}
+EXPORT_SYMBOL_GPL(lcm_not_zero);
+
+#else /* !CONFIG_RUST */
+
 /* Lowest common multiple */
 unsigned long lcm(unsigned long a, unsigned long b)
 {
@@ -24,3 +40,5 @@ unsigned long lcm_not_zero(unsigned long a, unsigned long b)
 	return (b ? : a);
 }
 EXPORT_SYMBOL_GPL(lcm_not_zero);
+
+#endif /* !CONFIG_RUST */
