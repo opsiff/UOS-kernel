@@ -1044,6 +1044,18 @@ config CRYPTO_CRC32
 	help
 	  CRC32 CRC algorithm (IEEE 802.3)
 
+config CRYPTO_CRC32_RUST
+	tristate "CRC32 (Rust)"
+	depends on RUST && CRYPTO_CRC32
+	default CRYPTO_CRC32
+	help
+	  This option enables the Rust implementation of the CRC32 hash
+	  algorithm. It registers the same "crc32" shash with the same
+	  "crc32-lib" driver name as the C implementation. With RUST
+	  disabled or this symbol set to n the C implementation in
+	  crypto/crc32.c is used instead. Both register the same
+	  "crc32" algorithm, so they must never be built together.
+
 endmenu
 
 menu "Compression"

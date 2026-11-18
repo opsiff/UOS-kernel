@@ -144,7 +144,7 @@ CFLAGS_chacha.o += -DARCH=$(ARCH)
 obj-$(CONFIG_CRYPTO_DEFLATE) += deflate.o
 obj-$(if $(CONFIG_CRYPTO_CRC32C_RUST),,$(CONFIG_CRYPTO_CRC32C)) += crc32c-cryptoapi.o
 crc32c-cryptoapi-y := crc32c.o
-obj-$(CONFIG_CRYPTO_CRC32) += crc32-cryptoapi.o
+obj-$(if $(CONFIG_CRYPTO_CRC32_RUST),,$(CONFIG_CRYPTO_CRC32)) += crc32-cryptoapi.o
 crc32-cryptoapi-y := crc32.o
 obj-$(CONFIG_CRYPTO_AUTHENC) += authenc.o authencesn.o
 obj-$(CONFIG_CRYPTO_KRB5ENC) += krb5enc.o
