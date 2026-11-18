@@ -25,6 +25,8 @@ always-$(CONFIG_RUST) += bindings/bindings_generated.rs bindings/bindings_helper
 obj-$(CONFIG_RUST) += bindings.o pin_init.o kernel.o
 always-$(CONFIG_RUST) += exports_bindings_generated.h exports_kernel_generated.h
 
+obj-$(CONFIG_CRYPTO_CRC32C_RUST) += kernel/crypto/
+
 always-$(CONFIG_RUST) += uapi/uapi_generated.rs
 obj-$(CONFIG_RUST) += uapi.o
 
