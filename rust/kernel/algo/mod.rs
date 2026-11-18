@@ -20,6 +20,7 @@
 //! | [`polynomial`] | `polynomial_calc()` in `lib/math/polynomial.c` | Rust implementation |
 //! | [`div64`] | `div64_u64()` / `div64_u64_rem()` / `iter_div_u64_rem()` / `mul_u64_add_u64_div_u64()` in `lib/math/div64.c` | Rust implementation; `kernel::math` is the C-ABI facade |
 //! | [`hweight`] | `hweightN()` in `include/asm-generic/bitops/const_hweight.h` | intrinsic |
+//! | bitrevtable | `byte_rev_table` in `lib/bitrev.c` | Rust owns the table; C inlines index it |
 //!
 //! `sort` is owned here and exposed through a C-ABI facade; [`bsearch`] and
 //! [`hweight`] have no callable C counterpart, see their module documentation.
@@ -59,6 +60,8 @@
 //! under `tools/testing/selftests/lib/sort/`, not by KUnit.
 
 pub mod bsearch;
+#[cfg(CONFIG_GENERIC_BITREVERSE)]
+pub mod bitrevtable;
 #[cfg(CONFIG_CRC32)]
 pub mod crc32table;
 pub mod div64;
