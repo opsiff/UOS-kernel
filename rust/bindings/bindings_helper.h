@@ -31,6 +31,7 @@
 #include <crypto/blake2b.h>
 #include <crypto/hash.h>
 #include <crypto/skcipher.h>
+#include <crypto/sm4.h>
 #include <linux/acpi.h>
 #include <linux/gpu_buddy.h>
 #include <drm/drm_device.h>
@@ -52,9 +53,9 @@
 #include <linux/cpu.h>
 #include <linux/cpufreq.h>
 #include <linux/cpumask.h>
-#include <linux/crypto.h>
 #include <linux/crc32.h>
 #include <linux/cred.h>
+#include <linux/crypto.h>
 #include <linux/debugfs.h>
 #include <linux/device/faux.h>
 #include <linux/dma-direction.h>
