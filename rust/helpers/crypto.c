@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0
 
+#include <linux/sched.h>
 #include <linux/string.h>
 
 #include <crypto/hash.h>
 #include <crypto/internal/hash.h>
+#include <crypto/internal/skcipher.h>
 
 __rust_helper void *rust_helper_crypto_shash_ctx(struct crypto_shash *tfm)
 {
@@ -43,4 +45,37 @@ __rust_helper int rust_helper_crypto_register_shash(struct shash_alg *alg)
 __rust_helper void rust_helper_crypto_unregister_shash(struct shash_alg *alg)
 {
 	crypto_unregister_shash(alg);
+}
+
+__rust_helper void *rust_helper_crypto_lskcipher_ctx(struct crypto_lskcipher *tfm)
+{
+	return crypto_lskcipher_ctx(tfm);
+}
+
+__rust_helper int rust_helper_crypto_register_lskcipher(struct lskcipher_alg *alg)
+{
+	return crypto_register_lskcipher(alg);
+}
+
+__rust_helper void rust_helper_crypto_unregister_lskcipher(struct lskcipher_alg *alg)
+{
+	crypto_unregister_lskcipher(alg);
+}
+
+__rust_helper void rust_helper_lskcipher_set_name(struct lskcipher_alg *alg,
+						  const char *name)
+{
+	strscpy(alg->co.base.cra_name, name, CRYPTO_MAX_ALG_NAME);
+}
+
+__rust_helper void rust_helper_lskcipher_set_driver_name(struct lskcipher_alg *alg,
+							 const char *name)
+{
+	strscpy(alg->co.base.cra_driver_name, name, CRYPTO_MAX_ALG_NAME);
+}
+
+__rust_helper void rust_helper_arc4_obsolete_warn(void)
+{
+	pr_warn_ratelimited("\"%s\" (%ld) uses obsolete ecb(arc4) skcipher\n",
+			    current->comm, (unsigned long)current->pid);
 }
