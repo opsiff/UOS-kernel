@@ -12,6 +12,7 @@
 //! | [`crc32table`] | `crc32_le()` / `crc32_be()` / `crc32c()` in `lib/crc/crc32-main.c` | Rust owns the tables; `kernel::crc32` is the C-ABI facade |
 //! | [`bsearch`] | `bsearch()` in `lib/bsearch.c` | Rust implementation |
 //! | [`gcd`] | `gcd()` in `lib/math/gcd.c` | Rust implementation |
+//! | [`int_pow`] | `int_pow()` in `lib/math/int_pow.c` | Rust implementation |
 //! | [`int_log`] | `intlog2()` / `intlog10()` in `lib/math/int_log.c` | Rust implementation |
 //! | [`int_sqrt`] | `int_sqrt()` in `lib/math/int_sqrt.c` | Rust implementation |
 //! | [`lcm`] | `lcm()` / `lcm_not_zero()` in `lib/math/lcm.c` | Rust implementation over [`gcd`] |
@@ -63,6 +64,7 @@ pub mod div64;
 pub mod gcd;
 pub mod hweight;
 pub mod int_log;
+pub mod int_pow;
 pub mod int_sqrt;
 pub mod lcm;
 pub mod polynomial;
@@ -274,6 +276,16 @@ mod tests {
             },
         ];
         assert_eq!(polynomial_calc(&zero, 1, 10), 41);
+    }
+
+    #[test]
+    fn int_pow_basic() {
+        assert_eq!(int_pow::int_pow(2, 10), 1024);
+        assert_eq!(int_pow::int_pow(2, 0), 1);
+        assert_eq!(int_pow::int_pow(0, 0), 1);
+        assert_eq!(int_pow::int_pow(0, 5), 0);
+        assert_eq!(int_pow::int_pow(2, 64), 0); // wraps
+        assert_eq!(int_pow::int_pow(3, 5), 243);
     }
 
     #[test]

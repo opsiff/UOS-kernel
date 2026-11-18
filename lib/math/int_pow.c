@@ -9,6 +9,16 @@
 #include <linux/math.h>
 #include <linux/types.h>
 
+#ifdef CONFIG_RUST
+
+u64 int_pow(u64 base, unsigned int exp)
+{
+	return int_pow_rs(base, exp);
+}
+EXPORT_SYMBOL_GPL(int_pow);
+
+#else /* !CONFIG_RUST */
+
 /**
  * int_pow - computes the exponentiation of the given base and exponent
  * @base: base which will be raised to the given power
@@ -30,3 +40,5 @@ u64 int_pow(u64 base, unsigned int exp)
 	return result;
 }
 EXPORT_SYMBOL_GPL(int_pow);
+
+#endif /* !CONFIG_RUST */

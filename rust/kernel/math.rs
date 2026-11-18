@@ -26,6 +26,18 @@ pub unsafe extern "C" fn gcd_rs(a: usize, b: usize) -> usize {
     crate::algo::gcd::gcd(a, b)
 }
 
+/// int_pow(), C ABI entry point.
+///
+/// # Safety
+///
+/// This is a C ABI entry point: the declaration in `include/linux/math.h` must
+/// keep matching this signature exactly (types, order and width). The arguments
+/// are plain integers, so there are no other preconditions.
+#[no_mangle]
+pub unsafe extern "C" fn int_pow_rs(base: u64, exp: u32) -> u64 {
+    crate::algo::int_pow::int_pow(base, exp)
+}
+
 /// int_sqrt(), C ABI entry point.
 ///
 /// # Safety
