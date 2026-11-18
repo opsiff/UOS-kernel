@@ -9,3 +9,4 @@ obj-$(CONFIG_CRYPTO_XXHASH64_RUST) += xxhash64_shash.o
 obj-$(CONFIG_CRYPTO_BLAKE2B_RUST) += blake2b_shash.o
 obj-$(CONFIG_CRYPTO_TEA_RUST) += tea_cipher.o
 obj-$(CONFIG_CRYPTO_SM4_GENERIC_RUST) += sm4_generic_cipher.o
+obj-$(CONFIG_CRYPTO_ARC4_RUST) += arc4_lskcipher.o
