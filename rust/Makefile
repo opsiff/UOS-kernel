@@ -31,6 +31,7 @@ obj-$(CONFIG_CRYPTO_MD4_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_RMD160_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_XXHASH64_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_BLAKE2B_RUST) += kernel/crypto/
+obj-$(CONFIG_CRYPTO_TEA_RUST) += kernel/crypto/
 
 always-$(CONFIG_RUST) += uapi/uapi_generated.rs
 obj-$(CONFIG_RUST) += uapi.o

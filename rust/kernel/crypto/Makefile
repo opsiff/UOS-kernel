@@ -6,3 +6,4 @@ obj-$(CONFIG_CRYPTO_MD4_RUST) += md4.o
 obj-$(CONFIG_CRYPTO_RMD160_RUST) += rmd160.o
 obj-$(CONFIG_CRYPTO_XXHASH64_RUST) += xxhash64_shash.o
 obj-$(CONFIG_CRYPTO_BLAKE2B_RUST) += blake2b_shash.o
+obj-$(CONFIG_CRYPTO_TEA_RUST) += tea_cipher.o
