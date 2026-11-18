@@ -52,6 +52,7 @@
 #include <linux/cpu.h>
 #include <linux/cpufreq.h>
 #include <linux/cpumask.h>
+#include <linux/crypto.h>
 #include <linux/crc32.h>
 #include <linux/cred.h>
 #include <linux/debugfs.h>
