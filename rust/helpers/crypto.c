@@ -2,6 +2,7 @@
 
 #include <linux/string.h>
 
+#include <crypto/algapi.h>
 #include <crypto/hash.h>
 #include <crypto/internal/hash.h>
 
@@ -43,4 +44,14 @@ __rust_helper int rust_helper_crypto_register_shash(struct shash_alg *alg)
 __rust_helper void rust_helper_crypto_unregister_shash(struct shash_alg *alg)
 {
 	crypto_unregister_shash(alg);
+}
+
+__rust_helper int rust_helper_crypto_register_alg(struct crypto_alg *alg)
+{
+	return crypto_register_alg(alg);
+}
+
+__rust_helper void rust_helper_crypto_unregister_alg(struct crypto_alg *alg)
+{
+	crypto_unregister_alg(alg);
 }
