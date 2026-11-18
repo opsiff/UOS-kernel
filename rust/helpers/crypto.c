@@ -60,3 +60,13 @@ __rust_helper void rust_helper_crypto_unregister_algs(struct crypto_alg *algs, i
 {
 	crypto_unregister_algs(algs, count);
 }
+
+__rust_helper int rust_helper_crypto_register_alg(struct crypto_alg *alg)
+{
+	return crypto_register_alg(alg);
+}
+
+__rust_helper void rust_helper_crypto_unregister_alg(struct crypto_alg *alg)
+{
+	crypto_unregister_alg(alg);
+}
