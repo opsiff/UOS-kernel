@@ -17,6 +17,33 @@
 #include <linux/unroll.h>
 #include <linux/types.h>
 
+
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the BLAKE2b implementation lives in
+ * rust/kernel/algo/blake2b.rs; this file keeps the C ABI and the
+ * EXPORT_SYMBOL()s (Rust's automatic export is GPL-only).  With CONFIG_RUST=n
+ * the original C implementation below is used instead, so a kernel without
+ * Rust support still links.  The architecture-accelerated paths
+ * (CONFIG_CRYPTO_LIB_BLAKE2B_ARCH) only exist in the C implementation, so
+ * they are bypassed under CONFIG_RUST, like the CONFIG_CRC32_ARCH variants
+ * in lib/crc/crc32-main.c.
+ */
+void blake2b_update(struct blake2b_ctx *ctx, const u8 *in, size_t inlen)
+{
+	blake2b_update_rs(ctx, in, inlen);
+}
+EXPORT_SYMBOL(blake2b_update);
+
+void blake2b_final(struct blake2b_ctx *ctx, u8 *out)
+{
+	blake2b_final_rs(ctx, out);
+}
+EXPORT_SYMBOL(blake2b_final);
+
+#else /* !CONFIG_RUST */
+
 static const u8 blake2b_sigma[12][16] = {
 	{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 },
 	{ 14, 10, 4, 8, 9, 15, 13, 6, 1, 12, 0, 2, 11, 7, 5, 3 },
@@ -165,6 +192,9 @@ static void __exit blake2b_mod_exit(void)
 }
 module_exit(blake2b_mod_exit);
 #endif
+
+
+#endif /* !CONFIG_RUST */
 
 MODULE_DESCRIPTION("BLAKE2b hash function");
 MODULE_LICENSE("GPL");

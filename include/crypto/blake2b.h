@@ -135,6 +135,16 @@ void blake2b_update(struct blake2b_ctx *ctx, const u8 *in, size_t inlen);
  */
 void blake2b_final(struct blake2b_ctx *ctx, u8 *out);
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/algo/blake2b.rs and lib/crypto/blake2b.c forwards through
+ * these symbols.  Remove together with the forwarders.
+ */
+#ifdef CONFIG_RUST
+void blake2b_update_rs(struct blake2b_ctx *ctx, const u8 *in, size_t inlen);
+void blake2b_final_rs(struct blake2b_ctx *ctx, u8 *out);
+#endif /* CONFIG_RUST */
+
 /**
  * blake2b() - Compute BLAKE2b hash in one shot
  * @key: the key, or NULL for an unkeyed hash

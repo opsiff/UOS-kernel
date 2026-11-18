@@ -10,6 +10,11 @@ __rust_helper void *rust_helper_crypto_shash_ctx(struct crypto_shash *tfm)
 	return crypto_shash_ctx(tfm);
 }
 
+__rust_helper unsigned int rust_helper_crypto_shash_digestsize(struct crypto_shash *tfm)
+{
+	return crypto_shash_digestsize(tfm);
+}
+
 __rust_helper void *rust_helper_shash_desc_ctx(struct shash_desc *desc)
 {
 	return shash_desc_ctx(desc);
