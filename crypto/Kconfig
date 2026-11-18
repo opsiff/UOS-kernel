@@ -545,6 +545,18 @@ config CRYPTO_SM4_GENERIC
 
 	  If unsure, say N.
 
+config CRYPTO_SM4_GENERIC_RUST
+	tristate "SM4 (ShangMi 4) (Rust)"
+	depends on RUST && CRYPTO_SM4_GENERIC
+	default CRYPTO_SM4_GENERIC
+	help
+	  This option enables the Rust implementation of the SM4 cipher. It
+	  registers the same "sm4" cipher with the same "sm4-generic" driver
+	  name as the C implementation. With RUST disabled or this symbol set
+	  to n the C implementation in crypto/sm4_generic.c is used instead.
+	  Both register the same algorithm, so they must never be built
+	  together.
+
 config CRYPTO_TEA
 	tristate "TEA, XTEA and XETA"
 	depends on CRYPTO_USER_API_ENABLE_OBSOLETE
