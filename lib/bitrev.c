@@ -7,6 +7,14 @@ MODULE_AUTHOR("Akinobu Mita <akinobu.mita@gmail.com>");
 MODULE_DESCRIPTION("Bit ordering reversal functions");
 MODULE_LICENSE("GPL");
 
+/*
+ * With CONFIG_RUST=y the byte reverse table lives in
+ * rust/kernel/algo/bitrevtable.rs, which exports byte_rev_table through
+ * Rust's automatic GPL export, the same license this file used. With
+ * CONFIG_RUST=n the original C table below is used instead, so a kernel
+ * without Rust support still links.
+ */
+#ifndef CONFIG_RUST
 const u8 byte_rev_table[256] = {
 	0x00, 0x80, 0x40, 0xc0, 0x20, 0xa0, 0x60, 0xe0,
 	0x10, 0x90, 0x50, 0xd0, 0x30, 0xb0, 0x70, 0xf0,
@@ -42,3 +50,4 @@ const u8 byte_rev_table[256] = {
 	0x1f, 0x9f, 0x5f, 0xdf, 0x3f, 0xbf, 0x7f, 0xff,
 };
 EXPORT_SYMBOL_GPL(byte_rev_table);
+#endif /* !CONFIG_RUST */

@@ -50,6 +50,8 @@ pub mod alloc;
 pub mod auxiliary;
 pub mod bitfield;
 pub mod bitmap;
+#[cfg(CONFIG_GENERIC_BITREVERSE)]
+pub mod bitrev;
 pub mod bits;
 #[cfg(CONFIG_BLOCK)]
 pub mod block;

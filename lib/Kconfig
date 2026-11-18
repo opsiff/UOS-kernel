@@ -60,6 +60,11 @@ config GENERIC_BITREVERSE
 	  Generic bit reversal implementation. Drivers should never enable
 	  it explicitly. Instead, enable BITREVERSE.
 
+	  With CONFIG_RUST enabled the generic table is provided by the Rust
+	  implementation (rust/kernel/algo/bitrevtable.rs) and bitrev.o is
+	  not built; with CONFIG_RUST=n the C implementation in lib/bitrev.c
+	  is used.
+
 	  Architectures may want to select it as a fall-back option for
 	  HAVE_ARCH_BITREVERSE, when the hardware-accelerated bit reverse
 	  instruction set is optional, like RISC-V ZBKB extension.
