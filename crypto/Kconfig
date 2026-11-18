@@ -869,6 +869,18 @@ config CRYPTO_BLAKE2B
 
 	  See https://blake2.net for further information.
 
+config CRYPTO_BLAKE2B_RUST
+	tristate "BLAKE2b (Rust)"
+	depends on RUST && CRYPTO_BLAKE2B
+	default CRYPTO_BLAKE2B
+	help
+	  This option enables the Rust implementation of the BLAKE2b hash
+	  algorithm. It registers the same "blake2b-160", "blake2b-256",
+	  "blake2b-384" and "blake2b-512" shashes with the same "*-lib" driver
+	  names as the C implementation. With RUST disabled or this symbol set
+	  to n the C implementation in crypto/blake2b.c is used instead. Both
+	  register the same algorithms, so they must never be built together.
+
 config CRYPTO_CMAC
 	tristate "CMAC (Cipher-based MAC)"
 	select CRYPTO_HASH
