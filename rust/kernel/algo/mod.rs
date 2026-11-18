@@ -10,6 +10,7 @@
 //! | --- | --- | --- |
 //! | `sort` | `sort_r()` in `lib/sort.c` | Rust owns the algorithm; `kernel::sort` is the C-ABI facade |
 //! | [`crc32table`] | `crc32_le()` / `crc32_be()` / `crc32c()` in `lib/crc/crc32-main.c` | Rust owns the tables; `kernel::crc32` is the C-ABI facade |
+//! | [`xxhash`] | `xxh32()` / `xxh64()` / `xxh64_reset()` / `xxh64_update()` / `xxh64_digest()` in `lib/xxhash.c` | Rust owns the algorithm; `kernel::xxhash` is the C-ABI facade |
 //! | [`bsearch`] | `bsearch()` in `lib/bsearch.c` | Rust implementation |
 //! | [`gcd`] | `gcd()` in `lib/math/gcd.c` | Rust implementation |
 //! | [`int_pow`] | `int_pow()` in `lib/math/int_pow.c` | Rust implementation |
@@ -68,6 +69,8 @@ pub mod int_pow;
 pub mod int_sqrt;
 pub mod lcm;
 pub mod polynomial;
+#[cfg(CONFIG_XXHASH)]
+pub mod xxhash;
 
 // C reaches this module only through the `extern "C"` symbols in
 // `kernel::sort`, never through the Rust API, so it stays crate-private.
@@ -375,6 +378,39 @@ mod tests {
         assert_eq!(
             !crc32table::crc32c_base(0xffff_ffff, b"123456789"),
             0xe3069283
+        );
+    }
+
+    #[cfg(CONFIG_XXHASH)]
+    #[test]
+    fn xxh64_check() {
+        // crypto/testmgr.h xxhash64_tv_template: seed 0, empty input.
+        assert_eq!(xxhash::xxh64(b"", 0), 0xef46_db37_51d8_e999);
+        // Same template: seed 0x9e3779b1, 14-byte input.
+        let v14 = [
+            0x40, 0x8b, 0xb8, 0x41, 0xe4, 0x42, 0x15, 0x2d, 0x88, 0xc7, 0x9a, 0x09, 0x1a, 0x9b,
+        ];
+        assert_eq!(xxhash::xxh64(&v14, 0x9e37_79b1), 0x641c_e237_8efe_cda4);
+    }
+
+    #[cfg(CONFIG_XXHASH)]
+    #[test]
+    fn xxh64_stream_check() {
+        // The streaming API must agree with the one-shot API across the
+        // 32-byte buffer boundary.
+        let mut data = [0u8; 300];
+        let mut i = 0;
+        while i < data.len() {
+            data[i] = (i % 256) as u8;
+            i += 1;
+        }
+        let mut state = unsafe { core::mem::zeroed::<xxhash::Xxh64State>() };
+        xxhash::xxh64_reset(&mut state, 0x9e37_79b1);
+        xxhash::xxh64_update(&mut state, &data[..31]);
+        xxhash::xxh64_update(&mut state, &data[31..]);
+        assert_eq!(
+            xxhash::xxh64_digest(&state),
+            xxhash::xxh64(&data, 0x9e37_79b1)
         );
     }
 }

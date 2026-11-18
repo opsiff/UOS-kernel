@@ -46,6 +46,47 @@
 #include <linux/string.h>
 #include <linux/xxhash.h>
 
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the xxHash implementation lives in
+ * rust/kernel/algo/xxhash.rs; this file keeps the C ABI and the
+ * EXPORT_SYMBOL()s (Rust's automatic export is GPL-only).  With CONFIG_RUST=n
+ * the original C implementation below is used instead, so a kernel without
+ * Rust support still links.
+ */
+uint32_t xxh32(const void *input, const size_t len, const uint32_t seed)
+{
+	return xxh32_rs(input, len, seed);
+}
+EXPORT_SYMBOL(xxh32);
+
+uint64_t xxh64(const void *input, const size_t len, const uint64_t seed)
+{
+	return xxh64_rs(input, len, seed);
+}
+EXPORT_SYMBOL(xxh64);
+
+void xxh64_reset(struct xxh64_state *statePtr, const uint64_t seed)
+{
+	xxh64_reset_rs(statePtr, seed);
+}
+EXPORT_SYMBOL(xxh64_reset);
+
+int xxh64_update(struct xxh64_state *state, const void *input, const size_t len)
+{
+	return xxh64_update_rs(state, input, len);
+}
+EXPORT_SYMBOL(xxh64_update);
+
+uint64_t xxh64_digest(const struct xxh64_state *state)
+{
+	return xxh64_digest_rs(state);
+}
+EXPORT_SYMBOL(xxh64_digest);
+
+#else /* !CONFIG_RUST */
+
 /*-*************************************
  * Macros
  **************************************/
@@ -359,6 +400,8 @@ uint64_t xxh64_digest(const struct xxh64_state *state)
 	return h64;
 }
 EXPORT_SYMBOL(xxh64_digest);
+
+#endif /* !CONFIG_RUST */
 
 MODULE_LICENSE("Dual BSD/GPL");
 MODULE_DESCRIPTION("xxHash");

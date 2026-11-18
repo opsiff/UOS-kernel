@@ -186,4 +186,17 @@ int xxh64_update(struct xxh64_state *state, const void *input, size_t length);
  */
 uint64_t xxh64_digest(const struct xxh64_state *state);
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/algo/xxhash.rs and lib/xxhash.c forwards through these
+ * symbols.  Remove together with the forwarders.
+ */
+#ifdef CONFIG_RUST
+uint32_t xxh32_rs(const void *input, size_t length, uint32_t seed);
+uint64_t xxh64_rs(const void *input, size_t length, uint64_t seed);
+void xxh64_reset_rs(struct xxh64_state *state, uint64_t seed);
+int xxh64_update_rs(struct xxh64_state *state, const void *input, size_t length);
+uint64_t xxh64_digest_rs(const struct xxh64_state *state);
+#endif /* CONFIG_RUST */
+
 #endif /* XXHASH_H */
