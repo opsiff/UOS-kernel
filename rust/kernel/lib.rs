@@ -48,6 +48,7 @@ pub mod algo;
 pub mod alloc;
 #[cfg(CONFIG_AUXILIARY_BUS)]
 pub mod auxiliary;
+pub mod base64;
 pub mod bitfield;
 pub mod bitmap;
 #[cfg(CONFIG_GENERIC_BITREVERSE)]
