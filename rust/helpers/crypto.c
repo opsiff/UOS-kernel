@@ -28,6 +28,11 @@ __rust_helper void *rust_helper_crypto_tfm_ctx(struct crypto_tfm *tfm)
 	return crypto_tfm_ctx(tfm);
 }
 
+__rust_helper u32 rust_helper_crypto_tfm_get_flags(struct crypto_tfm *tfm)
+{
+	return crypto_tfm_get_flags(tfm);
+}
+
 __rust_helper struct hash_alg_common *rust_helper_shash_alg_halg(struct shash_alg *alg)
 {
 	return &alg->halg;
