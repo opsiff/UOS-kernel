@@ -37,6 +37,7 @@ obj-$(CONFIG_CRYPTO_TEA_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_SEED_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_SM4_GENERIC_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_ARC4_RUST) += kernel/crypto/
+obj-$(CONFIG_LWQ_TEST) += kernel/
 
 always-$(CONFIG_RUST) += uapi/uapi_generated.rs
 obj-$(CONFIG_RUST) += uapi.o
@@ -585,7 +586,7 @@ $(obj)/helpers/helpers.bc $(obj)/helpers/helpers_module.bc: $(src)/helpers/helpe
 # every T symbol would add a second GPL-only ksymtab entry. polynomial_calc_rs
 # is the exception: CONFIG_POLYNOMIAL is tristate, so it keeps the automatic
 # export.
-rust_exports = $(NM) -p --defined-only $(1) | awk '$$2~/(T|R|D|B)/ && $$3!~/__(pfx|cfi|odr_asan)/ && $$3!="__memcat_p_rs" && $$3!="__page_table_check_pte_clear_rs" && $$3!="__page_table_check_set_rs" && $$3!="gcd_rs" && $$3!="int_sqrt_rs" && $$3!="lcm_rs" && $$3!="lcm_not_zero_rs" && $$3!="intlog2_rs" && $$3!="intlog10_rs" && $$3!="int_pow_rs" && $$3!="sort_rs" && $$3!="sort_nonatomic_rs" && $$3!="sort_r_rs" && $$3!="sort_r_nonatomic_rs" && $$3!="div64_u64_rs" && $$3!="div64_u64_rem_rs" && $$3!="iter_div_u64_rem_rs" && $$3!="mul_u64_add_u64_div_u64_rs" { printf $(2),$$3 }'
+rust_exports = $(NM) -p --defined-only $(1) | awk '$$2~/(T|R|D|B)/ && $$3!~/__(pfx|cfi|odr_asan)/ && $$3!="__memcat_p_rs" && $$3!="__page_table_check_pte_clear_rs" && $$3!="__page_table_check_set_rs" && $$3!="gcd_rs" && $$3!="int_sqrt_rs" && $$3!="lcm_rs" && $$3!="lcm_not_zero_rs" && $$3!="intlog2_rs" && $$3!="intlog10_rs" && $$3!="int_pow_rs" && $$3!="sort_rs" && $$3!="sort_nonatomic_rs" && $$3!="sort_r_rs" && $$3!="sort_r_nonatomic_rs" && $$3!="div64_u64_rs" && $$3!="div64_u64_rem_rs" && $$3!="iter_div_u64_rem_rs" && $$3!="mul_u64_add_u64_div_u64_rs" && $$3!="__lwq_dequeue_rs" && $$3!="lwq_dequeue_all_rs" { printf $(2),$$3 }'
 
 quiet_cmd_exports = EXPORTS $@
       cmd_exports = \

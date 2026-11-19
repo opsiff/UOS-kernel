@@ -12,9 +12,30 @@
  * This is particularly suitable when work items are queued in BH or
  * IRQ context, and where work items are handled one at a time by
  * dedicated threads.
+ *
+ * With CONFIG_RUST the implementation lives in rust/kernel/lwq.rs and this
+ * file keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  With CONFIG_RUST=n
+ * the original C implementation below is used instead, so a kernel without
+ * Rust support still links.
  */
 #include <linux/rcupdate.h>
 #include <linux/lwq.h>
+
+#ifdef CONFIG_RUST
+
+struct llist_node *__lwq_dequeue(struct lwq *q)
+{
+	return __lwq_dequeue_rs(q);
+}
+EXPORT_SYMBOL_GPL(__lwq_dequeue);
+
+struct llist_node *lwq_dequeue_all(struct lwq *q)
+{
+	return lwq_dequeue_all_rs(q);
+}
+EXPORT_SYMBOL_GPL(lwq_dequeue_all);
+
+#else /* !CONFIG_RUST */
 
 struct llist_node *__lwq_dequeue(struct lwq *q)
 {
@@ -66,7 +87,9 @@ struct llist_node *lwq_dequeue_all(struct lwq *q)
 }
 EXPORT_SYMBOL_GPL(lwq_dequeue_all);
 
-#if IS_ENABLED(CONFIG_LWQ_TEST)
+#endif /* !CONFIG_RUST */
+
+#if IS_ENABLED(CONFIG_LWQ_TEST) && !IS_ENABLED(CONFIG_RUST)
 
 #include <linux/module.h>
 #include <linux/slab.h>
@@ -155,4 +178,4 @@ static int lwq_test(void)
 }
 
 module_init(lwq_test);
-#endif /* CONFIG_LWQ_TEST*/
+#endif /* CONFIG_LWQ_TEST && !CONFIG_RUST */
