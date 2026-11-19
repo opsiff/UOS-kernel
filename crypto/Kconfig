@@ -1048,6 +1048,20 @@ config CRYPTO_SHA3
 	help
 	  SHA-3 secure hash algorithms (FIPS 202, ISO/IEC 10118-3)
 
+config CRYPTO_SHA3_RUST
+	tristate "SHA-3 (Rust)"
+	depends on RUST && CRYPTO_SHA3
+	default CRYPTO_SHA3
+	help
+	  This option enables the Rust implementation of the SHA-3 hash
+	  algorithms. It registers the same "sha3-224", "sha3-256",
+	  "sha3-384" and "sha3-512" shashes with the same "sha3-224-lib",
+	  "sha3-256-lib", "sha3-384-lib" and "sha3-512-lib" driver names as
+	  the C implementation. With RUST disabled or this symbol set to n
+	  the C implementation in crypto/sha3.c is used instead. Both
+	  register the same algorithms, so they must never be built
+	  together.
+
 config CRYPTO_SM3
 	tristate "SM3 (ShangMi 3)"
 	select CRYPTO_HASH
