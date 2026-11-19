@@ -108,6 +108,7 @@ pub mod jump_label;
 #[cfg(CONFIG_KUNIT)]
 pub mod kunit;
 pub mod list;
+pub mod lwq;
 pub mod maple_tree;
 pub mod math;
 #[cfg(CONFIG_CRYPTO_LIB_MD5)]

@@ -68,6 +68,16 @@ struct llist_node *__lwq_dequeue(struct lwq *q);
 
 struct llist_node *lwq_dequeue_all(struct lwq *q);
 
+#ifdef CONFIG_RUST
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/lwq.rs; the declarations stay here so lib/lwq.c keeps the
+ * C ABI in one place (crypto/md5.h:230-238 does the same).
+ */
+struct llist_node *__lwq_dequeue_rs(struct lwq *q);
+struct llist_node *lwq_dequeue_all_rs(struct lwq *q);
+#endif
+
 /**
  * lwq_for_each_safe - iterate over detached queue allowing deletion
  * @_n:		iterator variable
