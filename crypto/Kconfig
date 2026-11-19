@@ -433,6 +433,18 @@ config CRYPTO_BLOWFISH_COMMON
 	  Common parts of the Blowfish cipher algorithm shared by the
 	  generic c and the assembler implementations.
 
+config CRYPTO_BLOWFISH_GENERIC_RUST
+	tristate "Blowfish (Rust)"
+	depends on RUST && CRYPTO_BLOWFISH
+	default CRYPTO_BLOWFISH
+	help
+	  This option enables the Rust implementation of the Blowfish cipher.
+	  It registers the same "blowfish" cipher with the same
+	  "blowfish-generic" driver name as the C implementation. With RUST
+	  disabled or this symbol set to n the C implementation in
+	  crypto/blowfish_generic.c is used instead. Both register the same
+	  algorithm, so they must never be built together.
+
 config CRYPTO_CAMELLIA
 	tristate "Camellia"
 	select CRYPTO_ALGAPI
