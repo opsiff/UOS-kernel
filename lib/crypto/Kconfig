@@ -287,7 +287,7 @@ config CRYPTO_LIB_SHA3
 
 config CRYPTO_LIB_SHA3_ARCH
 	bool
-	depends on CRYPTO_LIB_SHA3 && !UML
+	depends on CRYPTO_LIB_SHA3 && !UML && !RUST
 	default y if ARM64
 	default y if S390
 

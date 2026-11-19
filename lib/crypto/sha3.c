@@ -19,6 +19,74 @@
 #include <linux/unaligned.h>
 #include "fips-sha.h"
 
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the SHA-3 implementation lives in
+ * rust/kernel/algo/sha3.rs; this file keeps the C ABI and the
+ * EXPORT_SYMBOL_GPL()s.  With CONFIG_RUST=n the original C implementation
+ * below is used instead, so a kernel without Rust support still links.
+ * The architecture-accelerated paths (CONFIG_CRYPTO_LIB_SHA3_ARCH) only
+ * exist in the C implementation and are gated off under CONFIG_RUST in
+ * lib/crypto/Kconfig, like the CONFIG_CRC32_ARCH variants in
+ * lib/crc/crc32-main.c.
+ */
+void __sha3_update(struct __sha3_ctx *ctx, const u8 *in, size_t in_len)
+{
+	__sha3_update_rs(ctx, in, in_len);
+}
+EXPORT_SYMBOL_GPL(__sha3_update);
+
+void sha3_final(struct sha3_ctx *ctx, u8 *out)
+{
+	sha3_final_rs(ctx, out);
+}
+EXPORT_SYMBOL_GPL(sha3_final);
+
+void shake_squeeze(struct shake_ctx *ctx, u8 *out, size_t out_len)
+{
+	shake_squeeze_rs(ctx, out, out_len);
+}
+EXPORT_SYMBOL_GPL(shake_squeeze);
+
+void sha3_224(const u8 *in, size_t in_len, u8 out[SHA3_224_DIGEST_SIZE])
+{
+	sha3_224_rs(in, in_len, out);
+}
+EXPORT_SYMBOL_GPL(sha3_224);
+
+void sha3_256(const u8 *in, size_t in_len, u8 out[SHA3_256_DIGEST_SIZE])
+{
+	sha3_256_rs(in, in_len, out);
+}
+EXPORT_SYMBOL_GPL(sha3_256);
+
+void sha3_384(const u8 *in, size_t in_len, u8 out[SHA3_384_DIGEST_SIZE])
+{
+	sha3_384_rs(in, in_len, out);
+}
+EXPORT_SYMBOL_GPL(sha3_384);
+
+void sha3_512(const u8 *in, size_t in_len, u8 out[SHA3_512_DIGEST_SIZE])
+{
+	sha3_512_rs(in, in_len, out);
+}
+EXPORT_SYMBOL_GPL(sha3_512);
+
+void shake128(const u8 *in, size_t in_len, u8 *out, size_t out_len)
+{
+	shake128_rs(in, in_len, out, out_len);
+}
+EXPORT_SYMBOL_GPL(shake128);
+
+void shake256(const u8 *in, size_t in_len, u8 *out, size_t out_len)
+{
+	shake256_rs(in, in_len, out, out_len);
+}
+EXPORT_SYMBOL_GPL(shake256);
+
+#else /* !CONFIG_RUST */
+
 /*
  * On some 32-bit architectures, such as h8300, GCC ends up using over 1 KB of
  * stack if the round calculation gets inlined into the loop in
@@ -378,6 +446,8 @@ void shake256(const u8 *in, size_t in_len, u8 *out, size_t out_len)
 	shake_zeroize_ctx(&ctx);
 }
 EXPORT_SYMBOL_GPL(shake256);
+
+#endif /* !CONFIG_RUST */
 
 #if defined(sha3_mod_init_arch) || defined(CONFIG_CRYPTO_FIPS)
 static int __init sha3_mod_init(void)

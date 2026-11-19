@@ -343,4 +343,21 @@ void shake128(const u8 *in, size_t in_len, u8 *out, size_t out_len);
  */
 void shake256(const u8 *in, size_t in_len, u8 *out, size_t out_len);
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/algo/sha3.rs and lib/crypto/sha3.c forwards through these
+ * symbols.  Remove together with the forwarders.
+ */
+#ifdef CONFIG_RUST
+void __sha3_update_rs(struct __sha3_ctx *ctx, const u8 *in, size_t in_len);
+void sha3_final_rs(struct sha3_ctx *ctx, u8 *out);
+void shake_squeeze_rs(struct shake_ctx *ctx, u8 *out, size_t out_len);
+void sha3_224_rs(const u8 *in, size_t in_len, u8 out[SHA3_224_DIGEST_SIZE]);
+void sha3_256_rs(const u8 *in, size_t in_len, u8 out[SHA3_256_DIGEST_SIZE]);
+void sha3_384_rs(const u8 *in, size_t in_len, u8 out[SHA3_384_DIGEST_SIZE]);
+void sha3_512_rs(const u8 *in, size_t in_len, u8 out[SHA3_512_DIGEST_SIZE]);
+void shake128_rs(const u8 *in, size_t in_len, u8 *out, size_t out_len);
+void shake256_rs(const u8 *in, size_t in_len, u8 *out, size_t out_len);
+#endif /* CONFIG_RUST */
+
 #endif /* __CRYPTO_SHA3_H__ */
