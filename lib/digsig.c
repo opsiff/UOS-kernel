@@ -23,6 +23,24 @@
 #include <linux/mpi.h>
 #include <linux/digsig.h>
 
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the RSA signature verification lives in
+ * rust/kernel/digsig.rs; this file keeps the C ABI and the
+ * EXPORT_SYMBOL_GPL().  With CONFIG_RUST=n the original C
+ * implementation below is used instead, so a kernel without Rust
+ * support still links.
+ */
+int digsig_verify(struct key *keyring, const char *sig, int siglen,
+		  const char *data, int datalen)
+{
+	return digsig_verify_rs(keyring, sig, siglen, data, datalen);
+}
+EXPORT_SYMBOL_GPL(digsig_verify);
+
+#else /* !CONFIG_RUST */
+
 static const char *pkcs_1_v1_5_decode_emsa(const unsigned char *msg,
 						unsigned long  msglen,
 						unsigned long  modulus_bitlen,
@@ -240,5 +258,7 @@ int digsig_verify(struct key *keyring, const char *sig, int siglen,
 	return err ? -EINVAL : 0;
 }
 EXPORT_SYMBOL_GPL(digsig_verify);
+#endif /* !CONFIG_RUST */
+
 
 MODULE_LICENSE("GPL");

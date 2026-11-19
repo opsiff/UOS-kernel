@@ -32,6 +32,7 @@
 #include <crypto/blake2b.h>
 #include <crypto/hash.h>
 #include <crypto/md5.h>
+#include <crypto/sha1.h>
 #include <crypto/sha3.h>
 #include <crypto/skcipher.h>
 #include <crypto/sm4.h>
@@ -44,6 +45,7 @@
 #include <drm/drm_gem_shmem_helper.h>
 #include <drm/drm_gpuvm.h>
 #include <drm/drm_ioctl.h>
+#include <keys/user-type.h>
 #include <kunit/test.h>
 #include <linux/auxiliary_bus.h>
 #include <linux/bitmap.h>
@@ -61,6 +63,7 @@
 #include <linux/crypto.h>
 #include <linux/debugfs.h>
 #include <linux/device/faux.h>
+#include <linux/digsig.h>
 #include <linux/dma-direction.h>
 #include <linux/dma-fence.h>
 #include <linux/dma-mapping.h>
@@ -82,10 +85,13 @@
 #include <linux/jiffies.h>
 #include <linux/jump_label.h>
 #include <linux/kallsyms.h>
+#include <linux/key-type.h>
+#include <linux/key.h>
 #include <linux/lwq.h>
 #include <linux/mdio.h>
 #include <linux/mm.h>
 #include <linux/miscdevice.h>
+#include <linux/mpi.h>
 #include <linux/nmi.h>
 #include <linux/nvme.h>
 #include <linux/of_device.h>
