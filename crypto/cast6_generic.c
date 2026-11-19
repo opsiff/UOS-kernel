@@ -200,11 +200,6 @@ void __cast6_encrypt(const void *ctx, u8 *outbuf, const u8 *inbuf)
 }
 EXPORT_SYMBOL_GPL(__cast6_encrypt);
 
-static void cast6_encrypt(struct crypto_tfm *tfm, u8 *outbuf, const u8 *inbuf)
-{
-	__cast6_encrypt(crypto_tfm_ctx(tfm), outbuf, inbuf);
-}
-
 void __cast6_decrypt(const void *ctx, u8 *outbuf, const u8 *inbuf)
 {
 	const struct cast6_ctx *c = ctx;
@@ -236,6 +231,23 @@ void __cast6_decrypt(const void *ctx, u8 *outbuf, const u8 *inbuf)
 	put_unaligned_be32(block[3], outbuf + 12);
 }
 EXPORT_SYMBOL_GPL(__cast6_decrypt);
+
+#if IS_ENABLED(CONFIG_CRYPTO_CAST6_RUST)
+
+/*
+ * With CONFIG_CRYPTO_CAST6_RUST y or m the cipher registration lives in
+ * rust/kernel/crypto/cast6_cipher.rs; this file then only carries the
+ * exported key schedule and block helpers for the x86 AVX glue
+ * (arch/x86/crypto/cast6_avx_glue.c calls cast6_setkey,
+ * __cast6_encrypt and __cast6_decrypt).
+ */
+
+#else
+
+static void cast6_encrypt(struct crypto_tfm *tfm, u8 *outbuf, const u8 *inbuf)
+{
+	__cast6_encrypt(crypto_tfm_ctx(tfm), outbuf, inbuf);
+}
 
 static void cast6_decrypt(struct crypto_tfm *tfm, u8 *outbuf, const u8 *inbuf)
 {
@@ -273,7 +285,10 @@ static void __exit cast6_mod_fini(void)
 module_init(cast6_mod_init);
 module_exit(cast6_mod_fini);
 
-MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("Cast6 Cipher Algorithm");
 MODULE_ALIAS_CRYPTO("cast6");
 MODULE_ALIAS_CRYPTO("cast6-generic");
+
+#endif /* !IS_ENABLED(CONFIG_CRYPTO_CAST6_RUST) */
+
+MODULE_LICENSE("GPL");
