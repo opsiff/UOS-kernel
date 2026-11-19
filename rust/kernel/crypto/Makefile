@@ -12,3 +12,4 @@ obj-$(CONFIG_CRYPTO_BLAKE2B_RUST) += blake2b_shash.o
 obj-$(CONFIG_CRYPTO_TEA_RUST) += tea_cipher.o
 obj-$(CONFIG_CRYPTO_SM4_GENERIC_RUST) += sm4_generic_cipher.o
 obj-$(CONFIG_CRYPTO_ARC4_RUST) += arc4_lskcipher.o
+obj-$(CONFIG_CRYPTO_CAST6_RUST) += cast6_cipher.o

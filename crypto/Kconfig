@@ -466,6 +466,18 @@ config CRYPTO_CAST6
 	help
 	  CAST6 (CAST-256) encryption algorithm (RFC2612)
 
+config CRYPTO_CAST6_RUST
+	tristate "CAST6 (CAST-256) (Rust)"
+	depends on RUST && CRYPTO_CAST6
+	default CRYPTO_CAST6
+	help
+	  This option enables the Rust implementation of the CAST6
+	  (CAST-256) cipher. It registers the same "cast6" cipher with the
+	  same "cast6-generic" driver name as the C implementation. With
+	  RUST disabled or this symbol set to n the C implementation in
+	  crypto/cast6_generic.c is used instead. Both register the same
+	  algorithm, so they must never be built together.
+
 config CRYPTO_DES
 	tristate "DES and Triple DES EDE"
 	select CRYPTO_ALGAPI
