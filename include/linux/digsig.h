@@ -44,6 +44,16 @@ struct signature_hdr {
 
 #if defined(CONFIG_SIGNATURE) || defined(CONFIG_SIGNATURE_MODULE)
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/digsig.rs, and lib/digsig.c forwards to this entry
+ * point.  With CONFIG_RUST=n the C implementation is used instead.
+ */
+#ifdef CONFIG_RUST
+int digsig_verify_rs(struct key *keyring, const char *sig, int siglen,
+		     const char *digest, int digestlen);
+#endif
+
 int digsig_verify(struct key *keyring, const char *sig, int siglen,
 					const char *digest, int digestlen);
 
