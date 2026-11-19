@@ -36,6 +36,7 @@ obj-$(CONFIG_CRYPTO_SHA3_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_TEA_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_SEED_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_SM4_GENERIC_RUST) += kernel/crypto/
+obj-$(CONFIG_CRYPTO_DES_GENERIC_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_ARC4_RUST) += kernel/crypto/
 obj-$(CONFIG_LWQ_TEST) += kernel/
 

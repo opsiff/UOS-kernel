@@ -475,6 +475,19 @@ config CRYPTO_DES
 	  Triple DES EDE (Encrypt/Decrypt/Encrypt) (FIPS 46-3, ISO/IEC 18033-3)
 	  cipher algorithms
 
+config CRYPTO_DES_GENERIC_RUST
+	tristate "DES and Triple DES EDE (Rust)"
+	depends on RUST && CRYPTO_DES
+	default CRYPTO_DES
+	help
+	  This option enables the Rust implementation of the DES and Triple
+	  DES EDE ciphers. It registers the same "des" and "des3_ede"
+	  ciphers with the same "des-generic" and "des3_ede-generic" driver
+	  names as the C implementation. With RUST disabled or this symbol
+	  set to n the C implementation in crypto/des_generic.c is used
+	  instead. Both register the same algorithms, so they must never be
+	  built together.
+
 config CRYPTO_KHAZAD
 	tristate "Khazad"
 	depends on CRYPTO_USER_API_ENABLE_OBSOLETE
