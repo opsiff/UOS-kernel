@@ -138,6 +138,7 @@ pub mod ptr;
 pub mod pwm;
 pub mod ratelimit;
 pub mod rbtree;
+pub mod rcuref;
 pub mod regulator;
 pub mod revocable;
 pub mod safety;
