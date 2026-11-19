@@ -9,6 +9,7 @@
 //! | Module | C counterpart | Kind |
 //! | --- | --- | --- |
 //! | `sort` | `sort_r()` in `lib/sort.c` | Rust owns the algorithm; `kernel::sort` is the C-ABI facade |
+//! | [`rcuref`] | `rcuref_get_slowpath()` / `rcuref_put_slowpath()` in `lib/rcuref.c` | Rust owns the slowpaths; `kernel::rcuref` is the C-ABI facade |
 //! | [`blake2b`] | `blake2b_update()` / `blake2b_final()` in `lib/crypto/blake2b.c` | Rust owns the algorithm; `kernel::blake2b` is the C-ABI facade |
 //! | [`sha3`] | `__sha3_update()` / `sha3_final()` / `shake_squeeze()` / `sha3_*()` / `shake*()` in `lib/crypto/sha3.c` | Rust owns the algorithm; `kernel::sha3` is the C-ABI facade |
 //! | [`crc32table`] | `crc32_le()` / `crc32_be()` / `crc32c()` in `lib/crc/crc32-main.c` | Rust owns the tables; `kernel::crc32` is the C-ABI facade |
@@ -79,6 +80,7 @@ pub mod lcm;
 #[cfg(CONFIG_CRYPTO_LIB_MD5)]
 pub mod md5;
 pub mod polynomial;
+pub mod rcuref;
 #[cfg(CONFIG_CRYPTO_LIB_SHA3)]
 pub mod sha3;
 #[cfg(CONFIG_XXHASH)]
@@ -424,5 +426,52 @@ mod tests {
             xxhash::xxh64_digest(&state),
             xxhash::xxh64(&data, 0x9e37_79b1)
         );
+    }
+
+    #[test]
+    fn rcuref_get_put_lifecycle() {
+        use crate::sync::atomic::{Atomic, Relaxed};
+        use rcuref::{get_slowpath, put_slowpath, DEAD, NOREF, ONEREF};
+
+        // A valid counter: the get slowpath accepts and leaves it alone.
+        let a = Atomic::new(ONEREF as i32);
+        assert!(get_slowpath(&a));
+        assert_eq!(a.load(Relaxed), ONEREF as i32);
+
+        // NOREF counter: the put slowpath claims the last reference and
+        // marks the counter dead.
+        let a = Atomic::new(NOREF as i32);
+        assert!(put_slowpath(&a, NOREF));
+        assert_eq!(a.load(Relaxed), DEAD as i32);
+    }
+
+    #[test]
+    fn rcuref_get_after_dead() {
+        use crate::sync::atomic::{Atomic, Relaxed};
+        use rcuref::{get_slowpath, DEAD, RELEASED};
+
+        // Any dead-zone value makes the get fail and restores the DEAD
+        // marker.
+        let a = Atomic::new(RELEASED as i32);
+        assert!(!get_slowpath(&a));
+        assert_eq!(a.load(Relaxed), DEAD as i32);
+    }
+
+    #[test]
+    fn rcuref_put_saturated_and_lost_race() {
+        use crate::sync::atomic::{Atomic, Relaxed};
+        use rcuref::{put_slowpath, NOREF, RELEASED, SATURATED};
+
+        // A put on a saturated counter fails and restores the marker.
+        let a = Atomic::new(SATURATED as i32);
+        assert!(!put_slowpath(&a, SATURATED - 1));
+        assert_eq!(a.load(Relaxed), SATURATED as i32);
+
+        // The last-reference transition lost the race: the caller passed
+        // NOREF but a concurrent get already elevated the counter, so the
+        // compare-exchange fails and the counter stays untouched.
+        let a = Atomic::new(RELEASED as i32);
+        assert!(!put_slowpath(&a, NOREF));
+        assert_eq!(a.load(Relaxed), RELEASED as i32);
     }
 }

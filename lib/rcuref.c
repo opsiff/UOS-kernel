@@ -177,6 +177,30 @@
 #include <linux/export.h>
 #include <linux/rcuref.h>
 
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the slowpaths live in rust/kernel/algo/rcuref.rs; this
+ * file keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  With CONFIG_RUST=n
+ * the original C implementation below is used instead, so a kernel without
+ * Rust support still links.  The kernel-doc for the two slowpaths stays
+ * with the original C implementation below, like lib/sort.c does.
+ */
+
+bool rcuref_get_slowpath(rcuref_t *ref)
+{
+	return rcuref_get_slowpath_rs(ref);
+}
+EXPORT_SYMBOL_GPL(rcuref_get_slowpath);
+
+bool rcuref_put_slowpath(rcuref_t *ref, unsigned int cnt)
+{
+	return rcuref_put_slowpath_rs(ref, cnt);
+}
+EXPORT_SYMBOL_GPL(rcuref_put_slowpath);
+
+#else /* !CONFIG_RUST */
+
 /**
  * rcuref_get_slowpath - Slowpath of rcuref_get()
  * @ref:	Pointer to the reference count
@@ -278,3 +302,5 @@ bool rcuref_put_slowpath(rcuref_t *ref, unsigned int cnt)
 	return false;
 }
 EXPORT_SYMBOL_GPL(rcuref_put_slowpath);
+
+#endif /* !CONFIG_RUST */

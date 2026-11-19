@@ -60,6 +60,9 @@ static inline bool rcuref_is_dead(rcuref_t *ref)
 	return (c >= RCUREF_RELEASED) && (c < RCUREF_NOREF);
 }
 
+#ifdef CONFIG_RUST
+extern __must_check bool rcuref_get_slowpath_rs(rcuref_t *ref);
+#endif
 extern __must_check bool rcuref_get_slowpath(rcuref_t *ref);
 
 /**
@@ -91,6 +94,9 @@ static inline __must_check bool rcuref_get(rcuref_t *ref)
 	return rcuref_get_slowpath(ref);
 }
 
+#ifdef CONFIG_RUST
+extern __must_check bool rcuref_put_slowpath_rs(rcuref_t *ref, unsigned int cnt);
+#endif
 extern __must_check bool rcuref_put_slowpath(rcuref_t *ref, unsigned int cnt);
 
 /*

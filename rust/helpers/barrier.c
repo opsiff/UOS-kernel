@@ -46,3 +46,8 @@ __rust_helper void rust_helper_smp_rmb(void)
 {
 	smp_rmb();
 }
+
+__rust_helper void rust_helper_smp_acquire__after_ctrl_dep(void)
+{
+	smp_acquire__after_ctrl_dep();
+}

@@ -2556,6 +2556,19 @@ config FFS_KUNIT_TEST
 	  For more information on KUnit and unit tests in general,
 	  please refer to Documentation/dev-tools/kunit/.
 
+config RCUREF_KUNIT_TEST
+	tristate "KUnit test rcuref reference counting at runtime" if !KUNIT_ALL_TESTS
+	depends on KUNIT
+	default KUNIT_ALL_TESTS
+	help
+	  This builds KUnit tests for the rcuref reference counter. The
+	  suite exercises the public API in include/linux/rcuref.h and runs
+	  against the Rust slowpaths with CONFIG_RUST=y and against the
+	  original C implementation with CONFIG_RUST=n.
+
+	  For more information on KUnit and unit tests in general,
+	  please refer to Documentation/dev-tools/kunit/.
+
 config TEST_KSTRTOX
 	tristate "Test kstrto*() family of functions at runtime"
 
