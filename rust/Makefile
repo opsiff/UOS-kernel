@@ -28,6 +28,7 @@ always-$(CONFIG_RUST) += exports_bindings_generated.h exports_kernel_generated.h
 obj-$(CONFIG_CRYPTO_CRC32C_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_CRC32_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_MD4_RUST) += kernel/crypto/
+obj-$(CONFIG_CRYPTO_MD5_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_RMD160_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_XXHASH64_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_BLAKE2B_RUST) += kernel/crypto/

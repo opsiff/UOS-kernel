@@ -17,6 +17,7 @@
 //! | [`int_pow`] | `int_pow()` in `lib/math/int_pow.c` | Rust implementation |
 //! | [`int_log`] | `intlog2()` / `intlog10()` in `lib/math/int_log.c` | Rust implementation |
 //! | [`int_sqrt`] | `int_sqrt()` in `lib/math/int_sqrt.c` | Rust implementation |
+//! | [`md5`] | `md5_*()` / `hmac_md5_*()` in `lib/crypto/md5.c` | Rust owns the algorithm; `kernel::md5` is the C-ABI facade |
 //! | [`lcm`] | `lcm()` / `lcm_not_zero()` in `lib/math/lcm.c` | Rust implementation over [`gcd`] |
 //! | [`polynomial`] | `polynomial_calc()` in `lib/math/polynomial.c` | Rust implementation |
 //! | [`div64`] | `div64_u64()` / `div64_u64_rem()` / `iter_div_u64_rem()` / `mul_u64_add_u64_div_u64()` in `lib/math/div64.c` | Rust implementation; `kernel::math` is the C-ABI facade |
@@ -74,6 +75,8 @@ pub mod int_log;
 pub mod int_pow;
 pub mod int_sqrt;
 pub mod lcm;
+#[cfg(CONFIG_CRYPTO_LIB_MD5)]
+pub mod md5;
 pub mod polynomial;
 #[cfg(CONFIG_XXHASH)]
 pub mod xxhash;

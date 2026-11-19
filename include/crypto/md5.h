@@ -226,4 +226,29 @@ void hmac_md5_usingrawkey(const u8 *raw_key, size_t raw_key_len,
 			  const u8 *data, size_t data_len,
 			  u8 out[at_least MD5_DIGEST_SIZE]);
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/algo/md5.rs and lib/crypto/md5.c forwards through these
+ * symbols.  Remove together with the forwarders.
+ */
+#ifdef CONFIG_RUST
+void md5_init_rs(struct md5_ctx *ctx);
+void md5_update_rs(struct md5_ctx *ctx, const u8 *data, size_t len);
+void md5_final_rs(struct md5_ctx *ctx, u8 out[at_least MD5_DIGEST_SIZE]);
+void md5_rs(const u8 *data, size_t len, u8 out[at_least MD5_DIGEST_SIZE]);
+void hmac_md5_preparekey_rs(struct hmac_md5_key *key,
+			    const u8 *raw_key, size_t raw_key_len);
+void hmac_md5_init_rs(struct hmac_md5_ctx *ctx, const struct hmac_md5_key *key);
+void hmac_md5_init_usingrawkey_rs(struct hmac_md5_ctx *ctx,
+				  const u8 *raw_key, size_t raw_key_len);
+void hmac_md5_final_rs(struct hmac_md5_ctx *ctx,
+		       u8 out[at_least MD5_DIGEST_SIZE]);
+void hmac_md5_rs(const struct hmac_md5_key *key,
+		 const u8 *data, size_t data_len,
+		 u8 out[at_least MD5_DIGEST_SIZE]);
+void hmac_md5_usingrawkey_rs(const u8 *raw_key, size_t raw_key_len,
+			     const u8 *data, size_t data_len,
+			     u8 out[at_least MD5_DIGEST_SIZE]);
+#endif /* CONFIG_RUST */
+
 #endif /* _CRYPTO_MD5_H */
