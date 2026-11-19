@@ -58,12 +58,6 @@ static int __crypto_md5_import_core(struct md5_ctx *ctx, const void *in)
 	return 0;
 }
 
-const u8 md5_zero_message_hash[MD5_DIGEST_SIZE] = {
-	0xd4, 0x1d, 0x8c, 0xd9, 0x8f, 0x00, 0xb2, 0x04,
-	0xe9, 0x80, 0x09, 0x98, 0xec, 0xf8, 0x42, 0x7e,
-};
-EXPORT_SYMBOL_GPL(md5_zero_message_hash);
-
 #define MD5_CTX(desc) ((struct md5_ctx *)shash_desc_ctx(desc))
 
 static int crypto_md5_init(struct shash_desc *desc)

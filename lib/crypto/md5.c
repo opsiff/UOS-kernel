@@ -18,6 +18,94 @@
 #include <linux/string.h>
 #include <linux/wordpart.h>
 
+/*
+ * The digest of the empty message.  Exported for the hardware drivers that
+ * short-circuit a zero-length hash (drivers/crypto/inside-secure and
+ * drivers/crypto/rockchip).  Defined here, in the always-built library
+ * object, so it stays available in every configuration, including the
+ * CRYPTO_MD5_RUST one that excludes crypto/md5.c.
+ */
+const u8 md5_zero_message_hash[MD5_DIGEST_SIZE] = {
+	0xd4, 0x1d, 0x8c, 0xd9, 0x8f, 0x00, 0xb2, 0x04,
+	0xe9, 0x80, 0x09, 0x98, 0xec, 0xf8, 0x42, 0x7e,
+};
+EXPORT_SYMBOL_GPL(md5_zero_message_hash);
+
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the MD5 and HMAC-MD5 implementation lives in
+ * rust/kernel/algo/md5.rs; this file keeps the C ABI and the
+ * EXPORT_SYMBOL_GPL()s.  With CONFIG_RUST=n the original C implementation
+ * below is used instead, so a kernel without Rust support still links.
+ */
+void md5_init(struct md5_ctx *ctx)
+{
+	md5_init_rs(ctx);
+}
+EXPORT_SYMBOL_GPL(md5_init);
+
+void md5_update(struct md5_ctx *ctx, const u8 *data, size_t len)
+{
+	md5_update_rs(ctx, data, len);
+}
+EXPORT_SYMBOL_GPL(md5_update);
+
+void md5_final(struct md5_ctx *ctx, u8 out[MD5_DIGEST_SIZE])
+{
+	md5_final_rs(ctx, out);
+}
+EXPORT_SYMBOL_GPL(md5_final);
+
+void md5(const u8 *data, size_t len, u8 out[MD5_DIGEST_SIZE])
+{
+	md5_rs(data, len, out);
+}
+EXPORT_SYMBOL_GPL(md5);
+
+void hmac_md5_preparekey(struct hmac_md5_key *key,
+			 const u8 *raw_key, size_t raw_key_len)
+{
+	hmac_md5_preparekey_rs(key, raw_key, raw_key_len);
+}
+EXPORT_SYMBOL_GPL(hmac_md5_preparekey);
+
+void hmac_md5_init(struct hmac_md5_ctx *ctx, const struct hmac_md5_key *key)
+{
+	hmac_md5_init_rs(ctx, key);
+}
+EXPORT_SYMBOL_GPL(hmac_md5_init);
+
+void hmac_md5_init_usingrawkey(struct hmac_md5_ctx *ctx,
+			       const u8 *raw_key, size_t raw_key_len)
+{
+	hmac_md5_init_usingrawkey_rs(ctx, raw_key, raw_key_len);
+}
+EXPORT_SYMBOL_GPL(hmac_md5_init_usingrawkey);
+
+void hmac_md5_final(struct hmac_md5_ctx *ctx, u8 out[MD5_DIGEST_SIZE])
+{
+	hmac_md5_final_rs(ctx, out);
+}
+EXPORT_SYMBOL_GPL(hmac_md5_final);
+
+void hmac_md5(const struct hmac_md5_key *key,
+	      const u8 *data, size_t data_len, u8 out[MD5_DIGEST_SIZE])
+{
+	hmac_md5_rs(key, data, data_len, out);
+}
+EXPORT_SYMBOL_GPL(hmac_md5);
+
+void hmac_md5_usingrawkey(const u8 *raw_key, size_t raw_key_len,
+			  const u8 *data, size_t data_len,
+			  u8 out[MD5_DIGEST_SIZE])
+{
+	hmac_md5_usingrawkey_rs(raw_key, raw_key_len, data, data_len, out);
+}
+EXPORT_SYMBOL_GPL(hmac_md5_usingrawkey);
+
+#else /* !CONFIG_RUST */
+
 static const struct md5_block_state md5_iv = {
 	.h = { MD5_H0, MD5_H1, MD5_H2, MD5_H3 },
 };
@@ -296,6 +384,9 @@ void hmac_md5_usingrawkey(const u8 *raw_key, size_t raw_key_len,
 	hmac_md5_final(&ctx, out);
 }
 EXPORT_SYMBOL_GPL(hmac_md5_usingrawkey);
+
+
+#endif /* !CONFIG_RUST */
 
 MODULE_DESCRIPTION("MD5 and HMAC-MD5 library functions");
 MODULE_LICENSE("GPL");

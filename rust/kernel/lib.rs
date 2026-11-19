@@ -109,6 +109,8 @@ pub mod kunit;
 pub mod list;
 pub mod maple_tree;
 pub mod math;
+#[cfg(CONFIG_CRYPTO_LIB_MD5)]
+pub mod md5;
 pub mod mem;
 pub mod memcat;
 pub mod miscdevice;

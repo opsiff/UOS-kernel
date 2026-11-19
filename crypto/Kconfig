@@ -972,6 +972,19 @@ config CRYPTO_MD5
 	help
 	  MD5 message digest algorithm (RFC1321), including HMAC support.
 
+config CRYPTO_MD5_RUST
+	tristate "MD5 (Rust)"
+	depends on RUST && CRYPTO_MD5
+	default CRYPTO_MD5
+	help
+	  This option enables the Rust implementation of the MD5 and
+	  HMAC-MD5 hash algorithms. It registers the same "md5" and
+	  "hmac(md5)" shashes with the same "md5-lib" and "hmac-md5-lib"
+	  driver names as the C implementation. With RUST disabled or this
+	  symbol set to n the C implementation in crypto/md5.c is used
+	  instead. Both register the same algorithms, so they must never be
+	  built together.
+
 config CRYPTO_RMD160
 	tristate "RIPEMD-160"
 	select CRYPTO_HASH
