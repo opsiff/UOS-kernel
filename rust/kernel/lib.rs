@@ -120,6 +120,7 @@ pub mod module;
 pub mod module_param;
 #[cfg(CONFIG_NET)]
 pub mod net;
+pub mod nmi_backtrace;
 pub mod num;
 pub mod of;
 #[cfg(CONFIG_PM_OPP)]

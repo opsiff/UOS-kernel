@@ -23,6 +23,46 @@
 #include <linux/sched/debug.h>
 
 #ifdef arch_trigger_cpumask_backtrace
+
+/*
+ * With CONFIG_RUST=y the generic implementation (the backtrace mask
+ * bookkeeping, the raise call and the stall wait) lives in
+ * rust/kernel/nmi_backtrace.rs and the two entry points below forward to
+ * its nmi_*_rs symbols.  cpumask_backtrace() and the backtrace_idle
+ * parameter stay here, so the exported symbol, its license and the sysfs
+ * parameter surface are unchanged in both states.  With CONFIG_RUST=n the
+ * original C implementation below is used instead, so a kernel without
+ * Rust support still links.
+ */
+
+// Dump stacks even for idle CPUs.
+static bool backtrace_idle;
+module_param(backtrace_idle, bool, 0644);
+
+void cpumask_backtrace(const cpumask_t *mask, int exclude_cpu)
+{
+	arch_trigger_cpumask_backtrace(mask, exclude_cpu);
+}
+EXPORT_SYMBOL_GPL(cpumask_backtrace);
+
+#ifdef CONFIG_RUST
+
+void nmi_trigger_cpumask_backtrace(const cpumask_t *mask,
+				   int exclude_cpu,
+				   void (*raise)(cpumask_t *mask))
+{
+	nmi_trigger_cpumask_backtrace_rs(mask, exclude_cpu, raise);
+}
+
+bool nmi_cpu_backtrace(struct pt_regs *regs)
+{
+	return nmi_cpu_backtrace_rs(regs, READ_ONCE(backtrace_idle));
+}
+NOKPROBE_SYMBOL(nmi_cpu_backtrace);
+NOKPROBE_SYMBOL(nmi_cpu_backtrace_rs);
+
+#else /* !CONFIG_RUST */
+
 /* For reliability, we're prepared to waste bits here. */
 static DECLARE_BITMAP(backtrace_mask, NR_CPUS) __read_mostly;
 
@@ -97,10 +137,6 @@ void nmi_trigger_cpumask_backtrace(const cpumask_t *mask,
 	put_cpu();
 }
 
-// Dump stacks even for idle CPUs.
-static bool backtrace_idle;
-module_param(backtrace_idle, bool, 0644);
-
 bool nmi_cpu_backtrace(struct pt_regs *regs)
 {
 	int cpu = smp_processor_id();
@@ -131,9 +167,5 @@ bool nmi_cpu_backtrace(struct pt_regs *regs)
 }
 NOKPROBE_SYMBOL(nmi_cpu_backtrace);
 
-void cpumask_backtrace(const cpumask_t *mask, int exclude_cpu)
-{
-	arch_trigger_cpumask_backtrace(mask, exclude_cpu);
-}
-EXPORT_SYMBOL_GPL(cpumask_backtrace);
+#endif /* !CONFIG_RUST */
 #endif

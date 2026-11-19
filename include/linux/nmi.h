@@ -189,6 +189,18 @@ void nmi_trigger_cpumask_backtrace(const cpumask_t *mask,
 				   void (*raise)(cpumask_t *mask));
 bool nmi_cpu_backtrace(struct pt_regs *regs);
 
+/*
+ * Transitional: with CONFIG_RUST the generic implementation lives in
+ * rust/kernel/nmi_backtrace.rs and lib/nmi_backtrace.c forwards through
+ * these symbols.  Remove together with the forwarders.
+ */
+#ifdef CONFIG_RUST
+void nmi_trigger_cpumask_backtrace_rs(const cpumask_t *mask,
+				      int exclude_cpu,
+				      void (*raise)(cpumask_t *mask));
+bool nmi_cpu_backtrace_rs(struct pt_regs *regs, bool backtrace_idle);
+#endif /* CONFIG_RUST */
+
 #else
 static inline bool trigger_all_cpu_backtrace(void)
 {

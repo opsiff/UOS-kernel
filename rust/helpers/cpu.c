@@ -6,3 +6,13 @@ __rust_helper unsigned int rust_helper_raw_smp_processor_id(void)
 {
 	return raw_smp_processor_id();
 }
+
+__rust_helper unsigned int rust_helper_get_cpu(void)
+{
+	return get_cpu();
+}
+
+__rust_helper void rust_helper_put_cpu(void)
+{
+	put_cpu();
+}
