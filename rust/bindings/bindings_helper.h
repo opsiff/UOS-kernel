@@ -30,6 +30,7 @@
 
 #include <crypto/arc4.h>
 #include <crypto/blake2b.h>
+#include <crypto/blowfish.h>
 #include <crypto/hash.h>
 #include <crypto/md5.h>
 #include <crypto/sha1.h>
