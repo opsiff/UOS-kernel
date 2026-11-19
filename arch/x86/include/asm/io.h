@@ -44,6 +44,33 @@
 #include <asm/shared/io.h>
 #include <asm/special_insns.h>
 
+/*
+ * MMIO read/write logging (CONFIG_TRACE_MMIO_ACCESS).
+ *
+ * The traced accessors log before and after the access, mirroring the
+ * hooks in include/asm-generic/io.h.  With the option disabled the hook
+ * blocks expand to nothing, so the generated code is exactly the same as
+ * without the option.
+ */
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+#include <linux/tracepoint-defs.h>
+
+#define rwmmio_tracepoint_enabled(tracepoint) tracepoint_enabled(tracepoint)
+DECLARE_TRACEPOINT(rwmmio_write);
+DECLARE_TRACEPOINT(rwmmio_post_write);
+DECLARE_TRACEPOINT(rwmmio_read);
+DECLARE_TRACEPOINT(rwmmio_post_read);
+
+void log_write_mmio(u64 val, u8 width, volatile void __iomem *addr,
+		    unsigned long caller_addr, unsigned long caller_addr0);
+void log_post_write_mmio(u64 val, u8 width, volatile void __iomem *addr,
+			 unsigned long caller_addr, unsigned long caller_addr0);
+void log_read_mmio(u8 width, const volatile void __iomem *addr,
+		   unsigned long caller_addr, unsigned long caller_addr0);
+void log_post_read_mmio(u64 val, u8 width, const volatile void __iomem *addr,
+			unsigned long caller_addr, unsigned long caller_addr0);
+#endif /* CONFIG_TRACE_MMIO_ACCESS */
+
 #define build_mmio_read(name, size, type, reg, barrier) \
 static inline type name(const volatile void __iomem *addr) \
 { type ret; asm volatile("mov" size " %1,%0":reg (ret) \
@@ -54,17 +81,189 @@ static inline void name(type val, volatile void __iomem *addr) \
 { asm volatile("mov" size " %0,%1": :reg (val), \
 "m" (*(volatile type __force *)addr) barrier); }
 
-build_mmio_read(readb, "b", unsigned char, "=q", :"memory")
-build_mmio_read(readw, "w", unsigned short, "=r", :"memory")
-build_mmio_read(readl, "l", unsigned int, "=r", :"memory")
+static inline u8 readb(const volatile void __iomem *addr)
+{
+	u8 ret;
+
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_read))
+		log_read_mmio(8, addr, _THIS_IP_, _RET_IP_);
+#endif
+	asm volatile("movb %1,%0" : "=q"(ret) : "m"(*(volatile u8 __force *)addr) : "memory");
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_post_read))
+		log_post_read_mmio(ret, 8, addr, _THIS_IP_, _RET_IP_);
+#endif
+
+	return ret;
+}
+
+static inline u16 readw(const volatile void __iomem *addr)
+{
+	u16 ret;
+
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_read))
+		log_read_mmio(16, addr, _THIS_IP_, _RET_IP_);
+#endif
+	asm volatile("movw %1,%0" : "=r"(ret) : "m"(*(volatile u16 __force *)addr) : "memory");
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_post_read))
+		log_post_read_mmio(ret, 16, addr, _THIS_IP_, _RET_IP_);
+#endif
+
+	return ret;
+}
+
+static inline u32 readl(const volatile void __iomem *addr)
+{
+	u32 ret;
+
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_read))
+		log_read_mmio(32, addr, _THIS_IP_, _RET_IP_);
+#endif
+	asm volatile("movl %1,%0" : "=r"(ret) : "m"(*(volatile u32 __force *)addr) : "memory");
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_post_read))
+		log_post_read_mmio(ret, 32, addr, _THIS_IP_, _RET_IP_);
+#endif
+
+	return ret;
+}
+
+static inline u8 readb_relaxed(const volatile void __iomem *addr)
+{
+	u8 ret;
+
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_read))
+		log_read_mmio(8, addr, _THIS_IP_, _RET_IP_);
+#endif
+	asm volatile("movb %1,%0" : "=q"(ret) : "m"(*(volatile u8 __force *)addr));
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_post_read))
+		log_post_read_mmio(ret, 8, addr, _THIS_IP_, _RET_IP_);
+#endif
+
+	return ret;
+}
+
+static inline u16 readw_relaxed(const volatile void __iomem *addr)
+{
+	u16 ret;
+
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_read))
+		log_read_mmio(16, addr, _THIS_IP_, _RET_IP_);
+#endif
+	asm volatile("movw %1,%0" : "=r"(ret) : "m"(*(volatile u16 __force *)addr));
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_post_read))
+		log_post_read_mmio(ret, 16, addr, _THIS_IP_, _RET_IP_);
+#endif
+
+	return ret;
+}
+
+static inline u32 readl_relaxed(const volatile void __iomem *addr)
+{
+	u32 ret;
+
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_read))
+		log_read_mmio(32, addr, _THIS_IP_, _RET_IP_);
+#endif
+	asm volatile("movl %1,%0" : "=r"(ret) : "m"(*(volatile u32 __force *)addr));
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_post_read))
+		log_post_read_mmio(ret, 32, addr, _THIS_IP_, _RET_IP_);
+#endif
+
+	return ret;
+}
 
 build_mmio_read(__readb, "b", unsigned char, "=q", )
 build_mmio_read(__readw, "w", unsigned short, "=r", )
 build_mmio_read(__readl, "l", unsigned int, "=r", )
 
-build_mmio_write(writeb, "b", unsigned char, "q", :"memory")
-build_mmio_write(writew, "w", unsigned short, "r", :"memory")
-build_mmio_write(writel, "l", unsigned int, "r", :"memory")
+static inline void writeb(u8 val, volatile void __iomem *addr)
+{
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_write))
+		log_write_mmio(val, 8, addr, _THIS_IP_, _RET_IP_);
+#endif
+	asm volatile("movb %0,%1" : : "q"(val), "m"(*(volatile u8 __force *)addr) : "memory");
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_post_write))
+		log_post_write_mmio(val, 8, addr, _THIS_IP_, _RET_IP_);
+#endif
+}
+
+static inline void writew(u16 val, volatile void __iomem *addr)
+{
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_write))
+		log_write_mmio(val, 16, addr, _THIS_IP_, _RET_IP_);
+#endif
+	asm volatile("movw %0,%1" : : "r"(val), "m"(*(volatile u16 __force *)addr) : "memory");
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_post_write))
+		log_post_write_mmio(val, 16, addr, _THIS_IP_, _RET_IP_);
+#endif
+}
+
+static inline void writel(u32 val, volatile void __iomem *addr)
+{
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_write))
+		log_write_mmio(val, 32, addr, _THIS_IP_, _RET_IP_);
+#endif
+	asm volatile("movl %0,%1" : : "r"(val), "m"(*(volatile u32 __force *)addr) : "memory");
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_post_write))
+		log_post_write_mmio(val, 32, addr, _THIS_IP_, _RET_IP_);
+#endif
+}
+
+static inline void writeb_relaxed(u8 val, volatile void __iomem *addr)
+{
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_write))
+		log_write_mmio(val, 8, addr, _THIS_IP_, _RET_IP_);
+#endif
+	asm volatile("movb %0,%1" : : "q"(val), "m"(*(volatile u8 __force *)addr));
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_post_write))
+		log_post_write_mmio(val, 8, addr, _THIS_IP_, _RET_IP_);
+#endif
+}
+
+static inline void writew_relaxed(u16 val, volatile void __iomem *addr)
+{
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_write))
+		log_write_mmio(val, 16, addr, _THIS_IP_, _RET_IP_);
+#endif
+	asm volatile("movw %0,%1" : : "r"(val), "m"(*(volatile u16 __force *)addr));
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_post_write))
+		log_post_write_mmio(val, 16, addr, _THIS_IP_, _RET_IP_);
+#endif
+}
+
+static inline void writel_relaxed(u32 val, volatile void __iomem *addr)
+{
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_write))
+		log_write_mmio(val, 32, addr, _THIS_IP_, _RET_IP_);
+#endif
+	asm volatile("movl %0,%1" : : "r"(val), "m"(*(volatile u32 __force *)addr));
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_post_write))
+		log_post_write_mmio(val, 32, addr, _THIS_IP_, _RET_IP_);
+#endif
+}
 
 build_mmio_write(__writeb, "b", unsigned char, "q", )
 build_mmio_write(__writew, "w", unsigned short, "r", )
@@ -73,9 +272,9 @@ build_mmio_write(__writel, "l", unsigned int, "r", )
 #define readb readb
 #define readw readw
 #define readl readl
-#define readb_relaxed(a) __readb(a)
-#define readw_relaxed(a) __readw(a)
-#define readl_relaxed(a) __readl(a)
+#define readb_relaxed readb_relaxed
+#define readw_relaxed readw_relaxed
+#define readl_relaxed readl_relaxed
 #define __raw_readb __readb
 #define __raw_readw __readw
 #define __raw_readl __readl
@@ -83,22 +282,80 @@ build_mmio_write(__writel, "l", unsigned int, "r", )
 #define writeb writeb
 #define writew writew
 #define writel writel
-#define writeb_relaxed(v, a) __writeb(v, a)
-#define writew_relaxed(v, a) __writew(v, a)
-#define writel_relaxed(v, a) __writel(v, a)
+#define writeb_relaxed writeb_relaxed
+#define writew_relaxed writew_relaxed
+#define writel_relaxed writel_relaxed
 #define __raw_writeb __writeb
 #define __raw_writew __writew
 #define __raw_writel __writel
 
 #ifdef CONFIG_X86_64
 
-build_mmio_read(readq, "q", u64, "=r", :"memory")
+static inline u64 readq(const volatile void __iomem *addr)
+{
+	u64 ret;
+
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_read))
+		log_read_mmio(64, addr, _THIS_IP_, _RET_IP_);
+#endif
+	asm volatile("movq %1,%0" : "=r"(ret) : "m"(*(volatile u64 __force *)addr) : "memory");
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_post_read))
+		log_post_read_mmio(ret, 64, addr, _THIS_IP_, _RET_IP_);
+#endif
+
+	return ret;
+}
+
+static inline void writeq(u64 val, volatile void __iomem *addr)
+{
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_write))
+		log_write_mmio(val, 64, addr, _THIS_IP_, _RET_IP_);
+#endif
+	asm volatile("movq %0,%1" : : "r"(val), "m"(*(volatile u64 __force *)addr) : "memory");
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_post_write))
+		log_post_write_mmio(val, 64, addr, _THIS_IP_, _RET_IP_);
+#endif
+}
+
+static inline u64 readq_relaxed(const volatile void __iomem *addr)
+{
+	u64 ret;
+
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_read))
+		log_read_mmio(64, addr, _THIS_IP_, _RET_IP_);
+#endif
+	asm volatile("movq %1,%0" : "=r"(ret) : "m"(*(volatile u64 __force *)addr));
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_post_read))
+		log_post_read_mmio(ret, 64, addr, _THIS_IP_, _RET_IP_);
+#endif
+
+	return ret;
+}
+
+static inline void writeq_relaxed(u64 val, volatile void __iomem *addr)
+{
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_write))
+		log_write_mmio(val, 64, addr, _THIS_IP_, _RET_IP_);
+#endif
+	asm volatile("movq %0,%1" : : "r"(val), "m"(*(volatile u64 __force *)addr));
+#if IS_ENABLED(CONFIG_TRACE_MMIO_ACCESS) && !(defined(__DISABLE_TRACE_MMIO__))
+	if (rwmmio_tracepoint_enabled(rwmmio_post_write))
+		log_post_write_mmio(val, 64, addr, _THIS_IP_, _RET_IP_);
+#endif
+}
+
 build_mmio_read(__readq, "q", u64, "=r", )
-build_mmio_write(writeq, "q", u64, "r", :"memory")
 build_mmio_write(__writeq, "q", u64, "r", )
 
-#define readq_relaxed(a)	__readq(a)
-#define writeq_relaxed(v, a)	__writeq(v, a)
+#define readq_relaxed readq_relaxed
+#define writeq_relaxed writeq_relaxed
 
 #define __raw_readq		__readq
 #define __raw_writeq		__writeq
