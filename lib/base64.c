@@ -7,6 +7,18 @@
  * Based on the base64url routines from fs/crypto/fname.c
  * (which are using the URL-safe Base64 encoding),
  * modified to support multiple Base64 variants.
+ *
+ * The implementation lives in rust/kernel/base64.rs. This file is its C ABI:
+ * both entry points are EXPORT_SYMBOL_GPL, which is what rust/exports.c
+ * emits, so the exports stay here while the algorithm runs in Rust. The
+ * in-tree consumers (drivers/nvme/common/auth.c, fs/ceph, fs/crypto/fname.c
+ * and lib/tests/base64_kunit.c) are not gated on CONFIG_RUST, so a
+ * CONFIG_RUST=n kernel still needs the C implementation kept under the
+ * #else below. Unlike lib/sort.c, whose non-GPL exports force a permanent
+ * C-side implementation, both base64 exports are GPL-only, so the end state
+ * is whole-file deletion; the executable removal path lives in the module
+ * docs of rust/kernel/base64.rs. This is the A2 shape of the project's
+ * lib harvest candidates scheme (its section 1).
  */
 
 #include <linux/kernel.h>
@@ -14,6 +26,24 @@
 #include <linux/export.h>
 #include <linux/string.h>
 #include <linux/base64.h>
+
+#ifdef CONFIG_RUST
+
+int base64_encode(const u8 *src, int srclen, char *dst, bool padding,
+		  enum base64_variant variant)
+{
+	return base64_encode_rs(src, srclen, dst, padding, variant);
+}
+EXPORT_SYMBOL_GPL(base64_encode);
+
+int base64_decode(const char *src, int srclen, u8 *dst, bool padding,
+		  enum base64_variant variant)
+{
+	return base64_decode_rs(src, srclen, dst, padding, variant);
+}
+EXPORT_SYMBOL_GPL(base64_decode);
+
+#else /* !CONFIG_RUST */
 
 static const char base64_tables[][65] = {
 	[BASE64_STD] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
@@ -186,3 +216,5 @@ int base64_decode(const char *src, int srclen, u8 *dst, bool padding, enum base6
 	return bp - dst;
 }
 EXPORT_SYMBOL_GPL(base64_decode);
+
+#endif /* !CONFIG_RUST */

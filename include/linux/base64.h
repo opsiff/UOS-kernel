@@ -19,4 +19,17 @@ enum base64_variant {
 int base64_encode(const u8 *src, int len, char *dst, bool padding, enum base64_variant variant);
 int base64_decode(const char *src, int len, u8 *dst, bool padding, enum base64_variant variant);
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/base64.rs and lib/base64.c forwards through these symbols.
+ * Remove together with the forwarders and the transition-symbols.md
+ * entries.
+ */
+#ifdef CONFIG_RUST
+int base64_encode_rs(const u8 *src, int srclen, char *dst, bool padding,
+		     enum base64_variant variant);
+int base64_decode_rs(const char *src, int srclen, u8 *dst, bool padding,
+		     enum base64_variant variant);
+#endif /* CONFIG_RUST */
+
 #endif /* _LINUX_BASE64_H */
