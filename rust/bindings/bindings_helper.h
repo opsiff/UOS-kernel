@@ -31,6 +31,7 @@
 #include <crypto/arc4.h>
 #include <crypto/blake2b.h>
 #include <crypto/hash.h>
+#include <crypto/sha3.h>
 #include <crypto/skcipher.h>
 #include <crypto/sm4.h>
 #include <linux/acpi.h>

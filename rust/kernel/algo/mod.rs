@@ -10,6 +10,7 @@
 //! | --- | --- | --- |
 //! | `sort` | `sort_r()` in `lib/sort.c` | Rust owns the algorithm; `kernel::sort` is the C-ABI facade |
 //! | [`blake2b`] | `blake2b_update()` / `blake2b_final()` in `lib/crypto/blake2b.c` | Rust owns the algorithm; `kernel::blake2b` is the C-ABI facade |
+//! | [`sha3`] | `__sha3_update()` / `sha3_final()` / `shake_squeeze()` / `sha3_*()` / `shake*()` in `lib/crypto/sha3.c` | Rust owns the algorithm; `kernel::sha3` is the C-ABI facade |
 //! | [`crc32table`] | `crc32_le()` / `crc32_be()` / `crc32c()` in `lib/crc/crc32-main.c` | Rust owns the tables; `kernel::crc32` is the C-ABI facade |
 //! | [`xxhash`] | `xxh32()` / `xxh64()` / `xxh64_reset()` / `xxh64_update()` / `xxh64_digest()` in `lib/xxhash.c` | Rust owns the algorithm; `kernel::xxhash` is the C-ABI facade |
 //! | [`bsearch`] | `bsearch()` in `lib/bsearch.c` | Rust implementation |
@@ -75,6 +76,8 @@ pub mod int_pow;
 pub mod int_sqrt;
 pub mod lcm;
 pub mod polynomial;
+#[cfg(CONFIG_CRYPTO_LIB_SHA3)]
+pub mod sha3;
 #[cfg(CONFIG_XXHASH)]
 pub mod xxhash;
 
