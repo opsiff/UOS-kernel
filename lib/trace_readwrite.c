@@ -10,6 +10,9 @@
 #include <linux/io.h>
 
 #define CREATE_TRACE_POINTS
+#ifdef CONFIG_RUST
+#define CREATE_RUST_TRACE_POINTS
+#endif
 #include <trace/events/rwmmio.h>
 
 #ifdef CONFIG_TRACE_MMIO_ACCESS
