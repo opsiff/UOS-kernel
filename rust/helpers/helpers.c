@@ -74,6 +74,7 @@
 #include "jump_label.c"
 #include "kunit.c"
 #include "list.c"
+#include "lwq.c"
 #include "maple_tree.c"
 #include "math.c"
 #include "mm.c"
