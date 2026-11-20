@@ -399,6 +399,18 @@ config CRYPTO_ANUBIS
 	  See https://web.archive.org/web/20160606112246/http://www.larc.usp.br/~pbarreto/AnubisPage.html
 	  for further information.
 
+config CRYPTO_ANUBIS_RUST
+	tristate "Anubis (Rust)"
+	depends on RUST && CRYPTO_ANUBIS
+	default CRYPTO_ANUBIS
+	help
+	  This option enables the Rust implementation of the Anubis cipher.
+	  It registers the same "anubis" cipher with the same
+	  "anubis-generic" driver name as the C implementation. With RUST
+	  disabled or this symbol set to n the C implementation in
+	  crypto/anubis.c is used instead. Both register the same
+	  algorithm, so they must never be built together.
+
 config CRYPTO_ARIA
 	tristate "ARIA"
 	select CRYPTO_ALGAPI
