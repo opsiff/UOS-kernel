@@ -36,6 +36,7 @@
 #include <crypto/cast6.h>
 #include <crypto/des.h>
 #include <crypto/hash.h>
+#include <crypto/internal/hash.h>
 #include <crypto/md5.h>
 #include <crypto/sha1.h>
 #include <crypto/sha3.h>

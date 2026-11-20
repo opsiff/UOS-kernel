@@ -1187,6 +1187,19 @@ config CRYPTO_STREEBOG
 	  https://tc26.ru/upload/iblock/fed/feddbb4d26b685903faa2ba11aea43f6.pdf
 	  https://tools.ietf.org/html/rfc6986
 
+config CRYPTO_STREEBOG_RUST
+	tristate "Streebog (Rust)"
+	depends on RUST && CRYPTO_STREEBOG
+	default CRYPTO_STREEBOG
+	help
+	  This option enables the Rust implementation of the Streebog hash
+	  algorithms. It registers the same "streebog256" and "streebog512"
+	  shashes with the same "streebog256-generic" and
+	  "streebog512-generic" driver names as the C implementation. With
+	  RUST disabled or this symbol set to n the C implementation in
+	  crypto/streebog_generic.c is used instead. Both register the same
+	  algorithms, so they must never be built together.
+
 config CRYPTO_WP512
 	tristate "Whirlpool"
 	select CRYPTO_HASH
