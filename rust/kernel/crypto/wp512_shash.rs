@@ -2188,7 +2188,8 @@ fn wp512_process_buffer(ctx: &mut Wp512Ctx, buffer: &[u8]) {
 
     for r in 0..WHIRLPOOL_ROUNDS {
         for (j, word) in l.iter_mut().enumerate() {
-            *word = w_round_word(&k, j, RC[r]);
+            // rc[r] feeds word 0 only (crypto/wp512.c:801-809).
+            *word = w_round_word(&k, j, if j == 0 { RC[r] } else { 0 });
         }
         k = l;
         for (j, word) in l.iter_mut().enumerate() {
@@ -2293,7 +2294,9 @@ unsafe extern "C" fn wp512_finup(
     if pos < WP512_BLOCK_SIZE - WP512_LENGTHBYTES {
         buffer[pos..WP512_BLOCK_SIZE - WP512_LENGTHBYTES].fill(0);
     }
-    pos = WP512_BLOCK_SIZE - WP512_LENGTHBYTES;
+    // The C sets bufferPos = WP512_BLOCK_SIZE - WP512_LENGTHBYTES here and
+    // reads it in the memcpy below; the literal is used twice instead, so
+    // the C assignment has no Rust counterpart.
     buffer[WP512_BLOCK_SIZE - WP512_LENGTHBYTES..].copy_from_slice(&ctx.bit_length);
     wp512_process_buffer(ctx, &buffer);
     // memzero_explicit(buffer, sizeof(buffer)) (crypto/wp512.c:1055); the
