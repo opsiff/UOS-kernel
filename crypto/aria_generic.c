@@ -261,6 +261,18 @@ void aria_decrypt(void *_ctx, u8 *out, const u8 *in)
 }
 EXPORT_SYMBOL_GPL(aria_decrypt);
 
+#if IS_ENABLED(CONFIG_CRYPTO_ARIA_RUST)
+
+/*
+ * With CONFIG_CRYPTO_ARIA_RUST y or m the cipher registration lives in
+ * rust/kernel/crypto/aria_cipher.rs; this file then only carries the
+ * exported key schedule and block helpers for the x86 AVX glue
+ * (arch/x86/crypto/aria_aesni_avx_glue.c and aria_aesni_avx2_glue.c call
+ * aria_set_key, aria_encrypt and aria_decrypt).
+ */
+
+#else
+
 static void __aria_encrypt(struct crypto_tfm *tfm, u8 *out, const u8 *in)
 {
 	struct aria_ctx *ctx = crypto_tfm_ctx(tfm);
@@ -308,7 +320,10 @@ module_init(aria_init);
 module_exit(aria_fini);
 
 MODULE_DESCRIPTION("ARIA Cipher Algorithm");
-MODULE_LICENSE("GPL");
 MODULE_AUTHOR("Taehee Yoo <ap420073@gmail.com>");
 MODULE_ALIAS_CRYPTO("aria");
 MODULE_ALIAS_CRYPTO("aria-generic");
+
+#endif /* !IS_ENABLED(CONFIG_CRYPTO_ARIA_RUST) */
+
+MODULE_LICENSE("GPL");
