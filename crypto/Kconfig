@@ -577,6 +577,19 @@ config CRYPTO_SERPENT
 
 	  See https://www.cl.cam.ac.uk/~rja14/serpent.html for further information.
 
+config CRYPTO_SERPENT_RUST
+	tristate "Serpent (Rust)"
+	depends on RUST && CRYPTO_SERPENT
+	default CRYPTO_SERPENT
+	help
+	  This option enables the Rust implementation of the Serpent
+	  cipher. It registers the same "serpent" cipher with the same
+	  "serpent-generic" driver name as the C implementation. With
+	  RUST disabled or this symbol set to n the C implementation in
+	  crypto/serpent_generic.c is used instead. Both register the same
+	  algorithm, so they must never be built together.
+
+
 config CRYPTO_SM4
 	tristate
 

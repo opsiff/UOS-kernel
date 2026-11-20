@@ -38,6 +38,7 @@
 #include <crypto/md5.h>
 #include <crypto/sha1.h>
 #include <crypto/sha3.h>
+#include <crypto/serpent.h>
 #include <crypto/skcipher.h>
 #include <crypto/sm4.h>
 #include <linux/acpi.h>
