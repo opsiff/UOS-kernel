@@ -41,6 +41,7 @@
 #include <crypto/serpent.h>
 #include <crypto/skcipher.h>
 #include <crypto/sm4.h>
+#include <crypto/twofish.h>
 #include <linux/acpi.h>
 #include <linux/gpu_buddy.h>
 #include <drm/drm_device.h>

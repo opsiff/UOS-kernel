@@ -42,6 +42,7 @@ obj-$(CONFIG_CRYPTO_ARC4_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_CAST5_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_CAST6_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_SERPENT_RUST) += kernel/crypto/
+obj-$(CONFIG_CRYPTO_TWOFISH_RUST) += kernel/crypto/
 obj-$(CONFIG_LWQ_TEST) += kernel/
 
 always-$(CONFIG_RUST) += uapi/uapi_generated.rs

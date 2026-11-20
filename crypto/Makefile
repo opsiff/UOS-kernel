@@ -122,7 +122,7 @@ obj-$(CONFIG_CRYPTO_CRYPTD) += cryptd.o
 obj-$(if $(CONFIG_CRYPTO_DES_GENERIC_RUST),,$(CONFIG_CRYPTO_DES)) += des_generic.o
 obj-$(if $(CONFIG_CRYPTO_BLOWFISH_GENERIC_RUST),,$(CONFIG_CRYPTO_BLOWFISH)) += blowfish_generic.o
 obj-$(CONFIG_CRYPTO_BLOWFISH_COMMON) += blowfish_common.o
-obj-$(CONFIG_CRYPTO_TWOFISH) += twofish_generic.o
+obj-$(if $(CONFIG_CRYPTO_TWOFISH_RUST),,$(CONFIG_CRYPTO_TWOFISH)) += twofish_generic.o
 obj-$(CONFIG_CRYPTO_TWOFISH_COMMON) += twofish_common.o
 obj-$(CONFIG_CRYPTO_SERPENT) += serpent_generic.o
 CFLAGS_serpent_generic.o := $(call cc-option,-fsched-pressure)  # https://gcc.gnu.org/bugzilla/show_bug.cgi?id=79149
