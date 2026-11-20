@@ -414,6 +414,18 @@ config CRYPTO_ARIA
 	  See:
 	  https://seed.kisa.or.kr/kisa/algorithm/EgovAriaInfo.do
 
+config CRYPTO_ARIA_RUST
+	tristate "ARIA (Rust)"
+	depends on RUST && CRYPTO_ARIA
+	default CRYPTO_ARIA
+	help
+	  This option enables the Rust implementation of the ARIA cipher.
+	  It registers the same "aria" cipher with the same "aria-generic"
+	  driver name as the C implementation. With RUST disabled or this
+	  symbol set to n the C implementation in crypto/aria_generic.c is
+	  used instead. Both register the same algorithm, so they must
+	  never be built together.
+
 config CRYPTO_BLOWFISH
 	tristate "Blowfish"
 	select CRYPTO_ALGAPI
