@@ -16,5 +16,6 @@ obj-$(CONFIG_CRYPTO_DES_GENERIC_RUST) += des_generic_cipher.o
 obj-$(CONFIG_CRYPTO_ARC4_RUST) += arc4_lskcipher.o
 obj-$(CONFIG_CRYPTO_CAST5_RUST) += cast5_cipher.o
 obj-$(CONFIG_CRYPTO_CAST6_RUST) += cast6_cipher.o
+obj-$(CONFIG_CRYPTO_CAMELLIA_RUST) += camellia_generic_cipher.o
 obj-$(CONFIG_CRYPTO_SERPENT_RUST) += serpent_cipher.o
 obj-$(CONFIG_CRYPTO_TWOFISH_RUST) += twofish_cipher.o
