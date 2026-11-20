@@ -81,7 +81,7 @@ obj-$(CONFIG_CRYPTO_SHA512) += sha512.o
 obj-$(if $(CONFIG_CRYPTO_SHA3_RUST),,$(CONFIG_CRYPTO_SHA3)) += sha3.o
 obj-$(CONFIG_CRYPTO_SM3) += sm3.o
 obj-$(CONFIG_CRYPTO_STREEBOG) += streebog_generic.o
-obj-$(CONFIG_CRYPTO_WP512) += wp512.o
+obj-$(if $(CONFIG_CRYPTO_WP512_RUST),,$(CONFIG_CRYPTO_WP512)) += wp512.o
 CFLAGS_wp512.o := $(call cc-option,-fno-schedule-insns)  # https://gcc.gnu.org/bugzilla/show_bug.cgi?id=79149
 obj-$(if $(CONFIG_CRYPTO_BLAKE2B_RUST),,$(CONFIG_CRYPTO_BLAKE2B)) += blake2b.o
 obj-$(CONFIG_CRYPTO_ECB) += ecb.o
