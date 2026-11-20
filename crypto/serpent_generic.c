@@ -507,13 +507,6 @@ void __serpent_encrypt(const void *c, u8 *dst, const u8 *src)
 }
 EXPORT_SYMBOL_GPL(__serpent_encrypt);
 
-static void serpent_encrypt(struct crypto_tfm *tfm, u8 *dst, const u8 *src)
-{
-	struct serpent_ctx *ctx = crypto_tfm_ctx(tfm);
-
-	__serpent_encrypt(ctx, dst, src);
-}
-
 void __serpent_decrypt(const void *c, u8 *dst, const u8 *src)
 {
 	const struct serpent_ctx *ctx = c;
@@ -566,6 +559,26 @@ void __serpent_decrypt(const void *c, u8 *dst, const u8 *src)
 }
 EXPORT_SYMBOL_GPL(__serpent_decrypt);
 
+#if IS_ENABLED(CONFIG_CRYPTO_SERPENT_RUST)
+
+/*
+ * With CONFIG_CRYPTO_SERPENT_RUST y or m the cipher registration lives in
+ * rust/kernel/crypto/serpent_cipher.rs; this file then only carries the
+ * exported key schedule and block helpers for the x86 SSE2/AVX/AVX2 glue
+ * (arch/x86/crypto/serpent_sse2_glue.c, serpent_avx_glue.c and
+ * serpent_avx2_glue.c call __serpent_setkey, __serpent_encrypt and
+ * __serpent_decrypt).
+ */
+
+#else
+
+static void serpent_encrypt(struct crypto_tfm *tfm, u8 *dst, const u8 *src)
+{
+	struct serpent_ctx *ctx = crypto_tfm_ctx(tfm);
+
+	__serpent_encrypt(ctx, dst, src);
+}
+
 static void serpent_decrypt(struct crypto_tfm *tfm, u8 *dst, const u8 *src)
 {
 	struct serpent_ctx *ctx = crypto_tfm_ctx(tfm);
@@ -602,8 +615,11 @@ static void __exit serpent_mod_fini(void)
 module_init(serpent_mod_init);
 module_exit(serpent_mod_fini);
 
-MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("Serpent Cipher Algorithm");
-MODULE_AUTHOR("Dag Arne Osvik <osvik@ii.uib.no>");
 MODULE_ALIAS_CRYPTO("serpent");
 MODULE_ALIAS_CRYPTO("serpent-generic");
+
+#endif /* !IS_ENABLED(CONFIG_CRYPTO_SERPENT_RUST) */
+
+MODULE_LICENSE("GPL");
+MODULE_AUTHOR("Dag Arne Osvik <osvik@ii.uib.no>");

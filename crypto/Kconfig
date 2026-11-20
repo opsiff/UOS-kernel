@@ -589,7 +589,6 @@ config CRYPTO_SERPENT_RUST
 	  crypto/serpent_generic.c is used instead. Both register the same
 	  algorithm, so they must never be built together.
 
-
 config CRYPTO_SM4
 	tristate
 
