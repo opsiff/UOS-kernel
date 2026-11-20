@@ -15,3 +15,4 @@ obj-$(CONFIG_CRYPTO_BLOWFISH_GENERIC_RUST) += blowfish_generic_cipher.o
 obj-$(CONFIG_CRYPTO_DES_GENERIC_RUST) += des_generic_cipher.o
 obj-$(CONFIG_CRYPTO_ARC4_RUST) += arc4_lskcipher.o
 obj-$(CONFIG_CRYPTO_CAST5_RUST) += cast5_cipher.o
+obj-$(CONFIG_CRYPTO_CAST6_RUST) += cast6_cipher.o

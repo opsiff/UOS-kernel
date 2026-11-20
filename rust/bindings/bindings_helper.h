@@ -32,6 +32,7 @@
 #include <crypto/blake2b.h>
 #include <crypto/blowfish.h>
 #include <crypto/cast5.h>
+#include <crypto/cast6.h>
 #include <crypto/des.h>
 #include <crypto/hash.h>
 #include <crypto/md5.h>
