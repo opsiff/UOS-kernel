@@ -46,6 +46,7 @@ obj-$(CONFIG_CRYPTO_CAMELLIA_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_SERPENT_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_TWOFISH_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_STREEBOG_RUST) += kernel/crypto/
+obj-$(CONFIG_CRYPTO_WP512_RUST) += kernel/crypto/
 obj-$(CONFIG_LWQ_TEST) += kernel/
 
 always-$(CONFIG_RUST) += uapi/uapi_generated.rs

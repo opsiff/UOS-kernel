@@ -1213,6 +1213,19 @@ config CRYPTO_WP512
 	  See https://web.archive.org/web/20171129084214/http://www.larc.usp.br/~pbarreto/WhirlpoolPage.html
 	  for further information.
 
+config CRYPTO_WP512_RUST
+	tristate "Whirlpool (Rust)"
+	depends on RUST && CRYPTO_WP512
+	default CRYPTO_WP512
+	help
+	  This option enables the Rust implementation of the Whirlpool hash
+	  algorithm. It registers the same "wp512", "wp384" and "wp256"
+	  shashes with the same "wp512-generic", "wp384-generic" and
+	  "wp256-generic" driver names as the C implementation. With RUST
+	  disabled or this symbol set to n the C implementation in
+	  crypto/wp512.c is used instead. Both register the same
+	  algorithms, so they must never be built together.
+
 config CRYPTO_XCBC
 	tristate "XCBC-MAC (Extended Cipher Block Chaining MAC)"
 	select CRYPTO_HASH
