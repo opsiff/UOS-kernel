@@ -20,5 +20,6 @@ obj-$(CONFIG_CRYPTO_ARIA_RUST) += aria_cipher.o
 obj-$(CONFIG_CRYPTO_CAMELLIA_RUST) += camellia_generic_cipher.o
 obj-$(CONFIG_CRYPTO_SERPENT_RUST) += serpent_cipher.o
 obj-$(CONFIG_CRYPTO_TWOFISH_RUST) += twofish_cipher.o
+obj-$(CONFIG_CRYPTO_ANUBIS_RUST) += anubis_cipher.o
 obj-$(CONFIG_CRYPTO_STREEBOG_RUST) += streebog.o
 obj-$(CONFIG_CRYPTO_WP512_RUST) += wp512_shash.o
