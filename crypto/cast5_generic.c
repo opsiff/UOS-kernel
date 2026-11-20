@@ -350,10 +350,22 @@ void __cast5_encrypt(struct cast5_ctx *c, u8 *outbuf, const u8 *inbuf)
 }
 EXPORT_SYMBOL_GPL(__cast5_encrypt);
 
+/*
+ * The registration and the tfm callbacks below only exist in the C state;
+ * with CONFIG_CRYPTO_CAST5_RUST=y or m the Rust module registers the same
+ * "cast5" cipher (rust/kernel/crypto/cast5_cipher.rs) and these statics
+ * would be dead code. The exported core (__cast5_encrypt/__cast5_decrypt/
+ * cast5_setkey) stays built in every state: the AVX glue
+ * (arch/x86/crypto/cast5_avx_glue.c) consumes them directly.
+ */
+#if !IS_ENABLED(CONFIG_CRYPTO_CAST5_RUST)
+
 static void cast5_encrypt(struct crypto_tfm *tfm, u8 *outbuf, const u8 *inbuf)
 {
 	__cast5_encrypt(crypto_tfm_ctx(tfm), outbuf, inbuf);
 }
+
+#endif
 
 void __cast5_decrypt(struct cast5_ctx *c, u8 *outbuf, const u8 *inbuf)
 {
@@ -392,10 +404,14 @@ void __cast5_decrypt(struct cast5_ctx *c, u8 *outbuf, const u8 *inbuf)
 }
 EXPORT_SYMBOL_GPL(__cast5_decrypt);
 
+#if !IS_ENABLED(CONFIG_CRYPTO_CAST5_RUST)
+
 static void cast5_decrypt(struct crypto_tfm *tfm, u8 *outbuf, const u8 *inbuf)
 {
 	__cast5_decrypt(crypto_tfm_ctx(tfm), outbuf, inbuf);
 }
+
+#endif
 
 static void key_schedule(u32 *x, u32 *z, u32 *k)
 {
@@ -500,6 +516,8 @@ int cast5_setkey(struct crypto_tfm *tfm, const u8 *key, unsigned int key_len)
 }
 EXPORT_SYMBOL_GPL(cast5_setkey);
 
+#if !IS_ENABLED(CONFIG_CRYPTO_CAST5_RUST)
+
 static struct crypto_alg alg = {
 	.cra_name		= "cast5",
 	.cra_driver_name	= "cast5-generic",
@@ -532,7 +550,11 @@ static void __exit cast5_mod_fini(void)
 module_init(cast5_mod_init);
 module_exit(cast5_mod_fini);
 
+#endif /* !IS_ENABLED(CONFIG_CRYPTO_CAST5_RUST) */
+
 MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("Cast5 Cipher Algorithm");
+#if !IS_ENABLED(CONFIG_CRYPTO_CAST5_RUST)
 MODULE_ALIAS_CRYPTO("cast5");
 MODULE_ALIAS_CRYPTO("cast5-generic");
+#endif

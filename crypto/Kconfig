@@ -471,6 +471,19 @@ config CRYPTO_CAST5
 	help
 	  CAST5 (CAST-128) cipher algorithm (RFC2144, ISO/IEC 18033-3)
 
+config CRYPTO_CAST5_RUST
+	tristate "CAST5 (CAST-128) (Rust)"
+	depends on RUST && CRYPTO_CAST5
+	default CRYPTO_CAST5
+	help
+	  This option enables the Rust implementation of the CAST5 cipher
+	  registration. It registers the same "cast5" cipher with the same
+	  "cast5-generic" driver name as the C implementation. With RUST
+	  disabled or this symbol set to n the C implementation in
+	  crypto/cast5_generic.c is used instead. Both register the same
+	  algorithm, so they must never be built together. The exported C
+	  core stays built in every state because the AVX glue consumes it.
+
 config CRYPTO_CAST6
 	tristate "CAST6 (CAST-256)"
 	select CRYPTO_ALGAPI
