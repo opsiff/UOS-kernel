@@ -34,7 +34,7 @@
 #include <asm/byteorder.h>
 
 #ifndef do_csum
-static unsigned int do_csum(const unsigned char *buff, int len)
+static __maybe_unused unsigned int do_csum(const unsigned char *buff, int len)
 {
 	int odd;
 	unsigned int result = 0;
@@ -113,6 +113,38 @@ EXPORT_SYMBOL(ip_fast_csum);
  *
  * it's best to have buff aligned on a 32-bit boundary
  */
+#ifdef CONFIG_RUST
+/*
+ * With CONFIG_RUST=y the checksum implementation lives in
+ * rust/kernel/checksum.rs; this file keeps the C ABI and the
+ * EXPORT_SYMBOL(). With CONFIG_RUST=n the original C implementation
+ * below is used instead, so a kernel without Rust support still links.
+ *
+ * This file is only built when CONFIG_GENERIC_CSUM=y (lib/Makefile), which
+ * is also the condition that gates rust/kernel/checksum.rs, so the *_rs
+ * symbols are always defined here.
+ */
+__wsum csum_partial_rs(const void *buff, int len, __wsum wsum);
+__sum16 ip_compute_csum_rs(const void *buff, int len);
+__wsum csum_tcpudp_nofold_rs(__be32 saddr, __be32 daddr, __u32 len, __u8 proto,
+			     __wsum sum);
+
+__wsum csum_partial(const void *buff, int len, __wsum wsum)
+{
+	return csum_partial_rs(buff, len, wsum);
+}
+EXPORT_SYMBOL(csum_partial);
+
+/*
+ * this routine is used for miscellaneous IP-like checksums, mainly
+ * in icmp.c
+ */
+__sum16 ip_compute_csum(const void *buff, int len)
+{
+	return ip_compute_csum_rs(buff, len);
+}
+EXPORT_SYMBOL(ip_compute_csum);
+#else /* !CONFIG_RUST */
 __wsum csum_partial(const void *buff, int len, __wsum wsum)
 {
 	unsigned int sum = (__force unsigned int)wsum;
@@ -135,8 +167,17 @@ __sum16 ip_compute_csum(const void *buff, int len)
 	return (__force __sum16)~do_csum(buff, len);
 }
 EXPORT_SYMBOL(ip_compute_csum);
+#endif /* !CONFIG_RUST */
 
 #ifndef csum_tcpudp_nofold
+#ifdef CONFIG_RUST
+__wsum csum_tcpudp_nofold(__be32 saddr, __be32 daddr,
+			  __u32 len, __u8 proto, __wsum sum)
+{
+	return csum_tcpudp_nofold_rs(saddr, daddr, len, proto, sum);
+}
+EXPORT_SYMBOL(csum_tcpudp_nofold);
+#else /* !CONFIG_RUST */
 static inline u32 from64to32(u64 x)
 {
 	/* add up 32-bit and 32-bit for 32+c bit */
@@ -161,4 +202,5 @@ __wsum csum_tcpudp_nofold(__be32 saddr, __be32 daddr,
 	return (__force __wsum)from64to32(s);
 }
 EXPORT_SYMBOL(csum_tcpudp_nofold);
-#endif
+#endif /* !CONFIG_RUST */
+#endif /* !csum_tcpudp_nofold */

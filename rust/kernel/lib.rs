@@ -60,6 +60,8 @@ pub mod blake2b;
 pub mod block;
 pub mod bug;
 pub mod build_assert;
+#[cfg(CONFIG_GENERIC_CSUM)]
+pub mod checksum;
 pub mod clk;
 #[cfg(CONFIG_CONFIGFS_FS)]
 pub mod configfs;

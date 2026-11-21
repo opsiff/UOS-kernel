@@ -138,4 +138,16 @@ config RUST_CRC_KUNIT_TEST
 
 	  If unsure, say N.
 
+config RUST_CHECKSUM_KUNIT_TEST
+	bool "KUnit tests for the Rust checksum helpers" if !KUNIT_ALL_TESTS
+	depends on GENERIC_CSUM
+	default KUNIT_ALL_TESTS
+	help
+	  This option enables KUnit tests for the Rust counterparts of the
+	  generic checksum helpers in lib/checksum.c.
+	  These are only for development and testing, not for regular
+	  kernel use cases.
+
+	  If unsure, say N.
+
 endif
