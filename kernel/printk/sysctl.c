@@ -8,6 +8,17 @@
 #include <linux/ratelimit.h>
 #include "internal.h"
 
+#ifdef CONFIG_RUST
+
+/*
+ * kernel/printk/sysctl_rust.rs owns the seven entries and the registration
+ * that printk_late_init() calls. This file builds to an empty object on
+ * purpose, so that the unit is registered exactly once; the C table below is
+ * used when CONFIG_RUST=n.
+ */
+
+#else /* !CONFIG_RUST */
+
 static const int ten_thousand = 10000;
 
 static int proc_dointvec_minmax_sysadmin(const struct ctl_table *table, int write,
@@ -81,3 +92,5 @@ void __init printk_sysctl_init(void)
 {
 	register_sysctl_init("kernel", printk_sysctls);
 }
+
+#endif /* CONFIG_RUST */
