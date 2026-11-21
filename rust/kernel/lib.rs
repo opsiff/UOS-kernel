@@ -91,6 +91,7 @@ pub mod faux;
 #[cfg(CONFIG_RUST_FW_LOADER_ABSTRACTIONS)]
 pub mod firmware;
 pub mod fmt;
+pub mod font_cursor;
 pub mod fs;
 #[cfg(CONFIG_RUST_FWCTL_ABSTRACTIONS)]
 pub mod fwctl;

@@ -113,6 +113,18 @@ int font_data_export(font_data_t *fd, struct console_font *font, unsigned int vp
 void font_glyph_cursor(unsigned int width, unsigned int height,
 		       unsigned int from, unsigned int to, unsigned char *out);
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/font_cursor.rs and lib/fonts/font_cursor.c forwards
+ * through this symbol. Remove together with the forwarder and the
+ * transition-symbols.md entry.
+ */
+#ifdef CONFIG_RUST
+void font_glyph_cursor_rs(unsigned int width, unsigned int height,
+			  unsigned int start, unsigned int end,
+			  unsigned char *out);
+#endif /* CONFIG_RUST */
+
 /* font_rotate.c */
 void font_glyph_rotate_90(const unsigned char *glyph, unsigned int width, unsigned int height,
 			  unsigned char *out);
