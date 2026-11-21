@@ -6,8 +6,8 @@
 //! declared in `include/crypto/utils.h`. The two static inline wrappers
 //! `crypto_xor()` and `crypto_xor_cpy()` in that header forward here
 //! whenever the size is not a compile-time constant multiple of the word
-//! size, or whenever unaligned access is not efficient, so the 155 call
-//! sites in 40 files keep working unchanged through the C shell.
+//! size, or whenever unaligned access is not efficient, so the 137 call
+//! sites in 37 files keep working unchanged through the C shell.
 //!
 //! # Why the C file keeps the algorithm as fallback
 //!
@@ -33,7 +33,7 @@
 //! 1. No call sites left: `git grep -nwF -e crypto_xor -e crypto_xor_cpy
 //!    -- '*.c' '*.h'` must show only `include/crypto/utils.h`,
 //!    `lib/crypto/utils.c` and pure comment or doc mentions.
-//!    Current: 155 call sites in 40 files.
+//!    Current: 137 call sites in 37 files.
 //! 2. The object is no longer built: `git grep -n 'utils.o' --
 //!    lib/crypto/Makefile` must print nothing (currently line 20 of the
 //!    `libcryptoutils-y` assignment).
@@ -46,7 +46,7 @@
 //!    function to `#[export]` before deleting the C file so the
 //!    GPL-only export in ksymtab survives the deletion.
 //!
-//! Suggested order: migrate the 155 call sites in the inlines to a safe
+//! Suggested order: migrate the 137 call sites in the inlines to a safe
 //! Rust API, then delete the C file and the `lib/crypto/Makefile` entry,
 //! and finally rename the `_rs` entry point.
 //!
