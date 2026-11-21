@@ -392,4 +392,17 @@ config OF_PARTITION
 	  The format for the device tree node is just like MTD fixed-partition
 	  schema.
 
+config OF_PARTITION_RUST
+	bool "Device Tree partition support in Rust"
+	depends on OF_PARTITION
+	depends on RUST
+	help
+	  Say Y here to use the Rust implementation of the Device Tree
+	  "fixed-partitions" parser instead of the C one.
+
+	  The Rust parser covers the whole fixed-partitions schema, so of.c
+	  stays only as the CONFIG_RUST=n fallback.
+
+	  If unsure, say N.
+
 endmenu
