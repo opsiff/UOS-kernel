@@ -69,5 +69,6 @@ int sgi_partition_rust(struct parsed_partitions *state);
 int sun_partition(struct parsed_partitions *state);
 int sun_partition_rust(struct parsed_partitions *state);
 int sysv68_partition(struct parsed_partitions *state);
+int sysv68_partition_rust(struct parsed_partitions *state);
 int ultrix_partition(struct parsed_partitions *state);
 int ultrix_partition_rust(struct parsed_partitions *state);

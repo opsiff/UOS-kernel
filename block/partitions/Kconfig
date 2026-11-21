@@ -350,6 +350,20 @@ config SYSV68_PARTITION
 	  sysv68).
 	  Otherwise, say N.
 
+config SYSV68_PARTITION_RUST
+	bool "SYSV68 partition table support in Rust"
+	depends on SYSV68_PARTITION
+	depends on RUST
+	help
+	  Build the SYSV68 partition table parser in Rust instead of using
+	  the C implementation in sysv68.c.
+
+	  The parse result is intended to be identical to the C parser; this
+	  option exists so the two can be compared on real disks and in a
+	  differential test harness before the C implementation is removed.
+
+	  If unsure, say N.
+
 config CMDLINE_PARTITION
 	bool "Command line partition support" if PARTITION_ADVANCED
 	help
