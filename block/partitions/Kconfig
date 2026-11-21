@@ -298,6 +298,20 @@ config SUN_PARTITION
 	  given by the tar program ("man tar" or preferably "info tar"). If
 	  you don't know what all this is about, say N.
 
+config SUN_PARTITION_RUST
+	bool "Sun partition tables support in Rust"
+	depends on SUN_PARTITION
+	depends on RUST
+	help
+	  Build the Sun partition table parser in Rust instead of using the
+	  C implementation in sun.c.
+
+	  The parse result is intended to be identical to the C parser; this
+	  option exists so the two can be compared on real disks and in a
+	  differential test harness before the C implementation is removed.
+
+	  If unsure, say N.
+
 config KARMA_PARTITION
 	bool "Karma Partition support"
 	depends on PARTITION_ADVANCED
