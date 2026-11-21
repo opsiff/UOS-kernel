@@ -89,6 +89,19 @@ config OSF_PARTITION
 	  Say Y here if you would like to use hard disks under Linux which
 	  were partitioned on an Alpha machine.
 
+config OSF_PARTITION_RUST
+	bool "Alpha OSF partition support in Rust"
+	depends on OSF_PARTITION
+	depends on RUST
+	help
+	  Say Y here to use the Rust implementation of the Alpha OSF/1
+	  disklabel parser instead of the C one.
+
+	  The Rust parser covers the whole disklabel format, so osf.c stays
+	  only as the CONFIG_RUST=n fallback.
+
+	  If unsure, say N.
+
 config AMIGA_PARTITION
 	bool "Amiga partition table support" if PARTITION_ADVANCED
 	default y if (AMIGA || AFFS_FS=y)
