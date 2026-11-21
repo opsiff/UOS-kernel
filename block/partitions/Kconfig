@@ -272,6 +272,17 @@ config ULTRIX_PARTITION
 	  partition table format used by DEC (now Compaq) Ultrix machines.
 	  Otherwise, say N.
 
+config ULTRIX_PARTITION_RUST
+	bool "Ultrix partition table support in Rust"
+	depends on ULTRIX_PARTITION
+	depends on RUST
+	help
+	  Say Y here to use the Rust implementation of the Ultrix partition
+	  table parser instead of the C one.
+
+	  The Rust parser covers the whole disklabel format, so ultrix.c stays
+	  only as the CONFIG_RUST=n fallback.
+
 config SUN_PARTITION
 	bool "Sun partition tables support" if PARTITION_ADVANCED
 	default y if (SPARC || SUN3 || SUN3X)
