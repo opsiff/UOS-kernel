@@ -144,6 +144,20 @@ config MAC_PARTITION
 	  Say Y here if you would like to use hard disks under Linux which
 	  were partitioned on a Macintosh.
 
+config MAC_PARTITION_RUST
+	bool "Macintosh partition map support in Rust"
+	depends on MAC_PARTITION
+	depends on RUST
+	help
+	  Say Y here to use the Rust implementation of the Macintosh
+	  partition map parser instead of the C one.
+
+	  The parse result is intended to be identical to the C parser; this
+	  option exists so the two can be compared on real disks and in a
+	  differential test harness before the C implementation is removed.
+
+	  If unsure, say N.
+
 config MSDOS_PARTITION
 	bool "PC BIOS (MSDOS partition tables) support" if PARTITION_ADVANCED
 	default y
