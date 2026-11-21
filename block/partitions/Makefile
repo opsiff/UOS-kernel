@@ -29,4 +29,3 @@ obj-$(CONFIG_KARMA_PARTITION) += karma.o
 obj-$(CONFIG_KARMA_PARTITION_RUST) += karma_rust.o karma_rust_shim.o
 obj-$(if $(CONFIG_SYSV68_PARTITION_RUST),,$(CONFIG_SYSV68_PARTITION)) += sysv68.o
 obj-$(CONFIG_SYSV68_PARTITION_RUST) += sysv68_rust.o sysv68_rust_shim.o
-
