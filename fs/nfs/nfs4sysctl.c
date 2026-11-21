@@ -13,6 +13,17 @@
 #include "nfs4idmap.h"
 #include "callback.h"
 
+#ifdef CONFIG_RUST
+
+/*
+ * fs/nfs/nfs4sysctl_rust.rs owns the two entries and the register/unregister
+ * pair that nfs4super.c calls. This file builds to an empty object on
+ * purpose, so that the unit is registered exactly once; the C table below is
+ * used when CONFIG_RUST=n.
+ */
+
+#else /* !CONFIG_RUST */
+
 static const int nfs_set_port_min;
 static const int nfs_set_port_max = 65535;
 static struct ctl_table_header *nfs4_callback_sysctl_table;
@@ -50,3 +61,5 @@ void nfs4_unregister_sysctl(void)
 	unregister_sysctl_table(nfs4_callback_sysctl_table);
 	nfs4_callback_sysctl_table = NULL;
 }
+
+#endif /* CONFIG_RUST */

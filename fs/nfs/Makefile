@@ -43,6 +43,19 @@ nfsv4-y := nfs4proc.o nfs4xdr.o nfs4state.o nfs4renewd.o nfs4super.o nfs4file.o 
 	  dns_resolve.o nfs4trace.o pnfs.o pnfs_dev.o pnfs_nfs.o
 nfsv4-$(CONFIG_NFS_USE_LEGACY_DNS) += cache_lib.o
 nfsv4-$(CONFIG_SYSCTL)	+= nfs4sysctl.o
+
+# fs/nfs/nfs4sysctl_rust.rs is the CONFIG_RUST=y half of the unit;
+# fs/nfs/nfs4sysctl.c then builds to an empty object. It is built as
+# nfs4sysctl_rust.o because kbuild picks the C rule for a nfs4sysctl.o that
+# has both a .c and a .rs source next to it. The Rust object is linked into
+# the same nfsv4.o / nfsv4.ko as nfs4super.o, which calls the two no_mangle
+# entry points, so it works in both the built-in and the module
+# configuration.
+ifeq ($(CONFIG_RUST),y)
+nfsv4-$(CONFIG_SYSCTL) += nfs4sysctl_rust.o
+$(obj)/nfs4sysctl_rust.o: $(src)/nfs4sysctl_rust.rs FORCE
+	+$(call if_changed_rule,rustc_o_rs)
+endif
 nfsv4-$(CONFIG_NFS_V4_0)	+= nfs40client.o nfs40proc.o
 nfsv4-$(CONFIG_NFS_V4_2)	+= nfs42proc.o nfs42xattr.o
 
