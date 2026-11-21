@@ -12,6 +12,17 @@
 #include <linux/module.h>
 #include <linux/nfs_fs.h>
 
+#ifdef CONFIG_RUST
+
+/*
+ * fs/nfs/sysctl_rust.rs owns the two entries and the register/unregister
+ * pair that super.c calls. This file builds to an empty object on purpose, so
+ * that the unit is registered exactly once; the C table below is used when
+ * CONFIG_RUST=n.
+ */
+
+#else /* !CONFIG_RUST */
+
 static struct ctl_table_header *nfs_callback_sysctl_table;
 
 static const struct ctl_table nfs_cb_sysctls[] = {
@@ -44,3 +55,5 @@ void nfs_unregister_sysctl(void)
 	unregister_sysctl_table(nfs_callback_sysctl_table);
 	nfs_callback_sysctl_table = NULL;
 }
+
+#endif /* CONFIG_RUST */
