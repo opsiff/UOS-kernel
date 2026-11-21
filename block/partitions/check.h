@@ -52,6 +52,7 @@ int adfspart_check_ICS(struct parsed_partitions *state);
 int adfspart_check_POWERTEC(struct parsed_partitions *state);
 int aix_partition(struct parsed_partitions *state);
 int amiga_partition(struct parsed_partitions *state);
+int amiga_partition_rust(struct parsed_partitions *state);
 int atari_partition(struct parsed_partitions *state);
 int atari_partition_rust(struct parsed_partitions *state);
 int cmdline_partition(struct parsed_partitions *state);

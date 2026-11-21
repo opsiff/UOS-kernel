@@ -109,6 +109,17 @@ config AMIGA_PARTITION
 	  Say Y here if you would like to use hard disks under Linux which
 	  were partitioned under AmigaOS.
 
+config AMIGA_PARTITION_RUST
+	bool "Amiga partition table support in Rust"
+	depends on AMIGA_PARTITION
+	depends on RUST
+	help
+	  Say Y here to use the Rust implementation of the Amiga partition
+	  table parser instead of the C one.
+
+	  The Rust parser covers the whole RDB format, so amiga.c stays only
+	  as the CONFIG_RUST=n fallback.
+
 config ATARI_PARTITION
 	bool "Atari partition table support" if PARTITION_ADVANCED
 	default y if ATARI
