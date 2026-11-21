@@ -9,6 +9,17 @@
 #include "sysctl.h"
 #include "fuse_i.h"
 
+#ifdef CONFIG_RUST
+
+/*
+ * fs/fuse/sysctl_rust.rs owns the three entries and the register/unregister
+ * pair that inode.c calls. This file builds to an empty object on purpose, so
+ * that the unit is registered exactly once; the C table below is used when
+ * CONFIG_RUST=n.
+ */
+
+#else /* !CONFIG_RUST */
+
 static struct ctl_table_header *fuse_table_header;
 
 /* Bound by fuse_init_out max_pages, which is a u16 */
@@ -63,3 +74,5 @@ void fuse_sysctl_unregister(void)
 	unregister_sysctl_table(fuse_table_header);
 	fuse_table_header = NULL;
 }
+
+#endif /* CONFIG_RUST */
