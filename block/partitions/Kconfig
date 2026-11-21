@@ -276,6 +276,20 @@ config KARMA_PARTITION
 	  Say Y here if you would like to mount the Rio Karma MP3 player, as it
 	  uses a proprietary partition table.
 
+config KARMA_PARTITION_RUST
+	bool "Karma Partition support in Rust"
+	depends on KARMA_PARTITION
+	depends on RUST
+	help
+	  Build the Rio Karma partition table parser in Rust instead of using
+	  the C implementation in karma.c.
+
+	  The parse result is intended to be identical to the C parser; this
+	  option exists so the two can be compared on real disks and in a
+	  differential test harness before the C implementation is removed.
+
+	  If unsure, say N.
+
 config EFI_PARTITION
 	bool "EFI GUID Partition support" if PARTITION_ADVANCED
 	default y
