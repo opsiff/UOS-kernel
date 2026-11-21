@@ -5,6 +5,6 @@
 # exact code the kernel builds. Needs root (loop devices) and a set of images;
 # without them the run skips instead of failing.
 
-TEST_PROGS := run.sh
+TEST_PROGS := run.sh run_sgi.sh
 
 include ../../lib.mk
