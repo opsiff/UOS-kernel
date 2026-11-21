@@ -14,7 +14,7 @@ ppc64-perlasm-flavour-$(CONFIG_CPU_LITTLE_ENDIAN) := linux-ppc64le
 
 obj-$(CONFIG_KUNIT)				+= tests/
 
-obj-$(CONFIG_CRYPTO_HASH_INFO)			+= hash_info.o
+obj-$(if $(CONFIG_RUST),,$(CONFIG_CRYPTO_HASH_INFO)) += hash_info.o
 
 obj-$(CONFIG_CRYPTO_LIB_UTILS)			+= libcryptoutils.o
 libcryptoutils-y				:= memneq.o utils.o

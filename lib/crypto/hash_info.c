@@ -3,11 +3,20 @@
  * Hash Info: Hash algorithms information
  *
  * Copyright (c) 2013 Dmitry Kasatkin <d.kasatkin@samsung.com>
+ *
+ * With CONFIG_RUST=y the two tables live in rust/kernel/hash_info.rs,
+ * which publishes them through Rust's automatic GPL export, the same
+ * license this file used, and lib/crypto/Makefile drops hash_info.o
+ * from the build. With CONFIG_RUST=n the original C tables below are
+ * used instead, so a kernel without Rust support still links. The
+ * symbol names stay identical in both states, the lib/bitrev.c
+ * table-file shape (commit bd9d887876a1).
  */
 
 #include <linux/export.h>
 #include <crypto/hash_info.h>
 
+#ifndef CONFIG_RUST
 const char *const hash_algo_name[HASH_ALGO__LAST] = {
 	[HASH_ALGO_MD4]		= "md4",
 	[HASH_ALGO_MD5]		= "md5",
@@ -61,3 +70,4 @@ const int hash_digest_size[HASH_ALGO__LAST] = {
 	[HASH_ALGO_SHA3_512]    = SHA3_512_DIGEST_SIZE,
 };
 EXPORT_SYMBOL_GPL(hash_digest_size);
+#endif /* !CONFIG_RUST */
