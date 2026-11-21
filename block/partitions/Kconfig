@@ -116,6 +116,19 @@ config ATARI_PARTITION
 	  Say Y here if you would like to use hard disks under Linux which
 	  were partitioned under the Atari OS.
 
+config ATARI_PARTITION_RUST
+	bool "Atari partition table support in Rust"
+	depends on ATARI_PARTITION
+	depends on RUST
+	help
+	  Say Y here to use the Rust implementation of the Atari partition
+	  table parser instead of the C one.
+
+	  The Rust parser covers the whole AHDI/ICD format, so atari.c stays
+	  only as the CONFIG_RUST=n fallback.
+
+	  If unsure, say N.
+
 config IBM_PARTITION
 	bool "IBM disk label and partition support"
 	depends on PARTITION_ADVANCED && S390
