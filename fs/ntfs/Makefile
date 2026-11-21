@@ -10,4 +10,10 @@ ntfs-y := aops.o attrib.o collate.o dir.o file.o index.o inode.o \
 ntfs-$(CONFIG_NTFS_FS_WOF_COMPRESSION) += wof.o \
 	lib/decompress_common.o lib/lzx_decompress.o lib/xpress_decompress.o
 
+# fs/ntfs/sysctl_rust.rs is the CONFIG_RUST=y half of the unit;
+# fs/ntfs/sysctl.c then builds to an empty object. The Rust source is named
+# sysctl_rust.rs so kbuild picks the Rust rule for sysctl_rust.o instead of
+# the C rule for a sysctl.o that has both a .c and a .rs source next to it.
+ntfs-$(CONFIG_RUST) += sysctl_rust.o
+
 ccflags-$(CONFIG_NTFS_DEBUG) += -DDEBUG

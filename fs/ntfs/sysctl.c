@@ -18,6 +18,17 @@
 #include "sysctl.h"
 #include "debug.h"
 
+#ifdef CONFIG_RUST
+
+/*
+ * fs/ntfs/sysctl_rust.rs owns the "ntfs-debug" entry and the
+ * register/unregister logic in the CONFIG_RUST=y kernel. This file builds to
+ * an empty object on purpose, so the unit is registered exactly once; the C
+ * table below is used when CONFIG_RUST=n.
+ */
+
+#else /* !CONFIG_RUST */
+
 /* Definition of the ntfs sysctl. */
 static const struct ctl_table ntfs_sysctls[] = {
 	{
@@ -50,5 +61,6 @@ int ntfs_sysctl(int add)
 	}
 	return 0;
 }
+#endif /* CONFIG_RUST */
 #endif /* CONFIG_SYSCTL */
 #endif /* DEBUG */
