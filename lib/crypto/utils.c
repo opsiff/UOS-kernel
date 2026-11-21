@@ -3,12 +3,36 @@
  * Crypto library utility functions
  *
  * Copyright (c) 2006 Herbert Xu <herbert@gondor.apana.org.au>
+ *
+ * The implementation lives in rust/kernel/crypto_utils.rs. This file is
+ * its C ABI: __crypto_xor() is EXPORT_SYMBOL_GPL, which is what
+ * rust/exports.c emits, so the export stays here while the algorithm runs
+ * in Rust. The in-tree consumers call __crypto_xor() only through the
+ * crypto_xor() and crypto_xor_cpy() static inlines of
+ * include/crypto/utils.h, and none of them is gated on CONFIG_RUST, so a
+ * CONFIG_RUST=n kernel still needs the C implementation kept under the
+ * #else below. Unlike lib/sort.c, whose non-GPL exports force a permanent
+ * C-side implementation, the only export here is GPL-only, so the end
+ * state is whole-file deletion once the inlines are migrated; the
+ * executable removal path lives in the module docs of
+ * rust/kernel/crypto_utils.rs. This is the A2 shape of the project's lib
+ * harvest candidates scheme (its section 1).
  */
 
 #include <crypto/utils.h>
 #include <linux/export.h>
 #include <linux/module.h>
 #include <linux/unaligned.h>
+
+#ifdef CONFIG_RUST
+
+void __crypto_xor(u8 *dst, const u8 *src1, const u8 *src2, unsigned int len)
+{
+	__crypto_xor_rs(dst, src1, src2, len);
+}
+EXPORT_SYMBOL_GPL(__crypto_xor);
+
+#else /* !CONFIG_RUST */
 
 /*
  * XOR @len bytes from @src1 and @src2 together, writing the result to @dst
@@ -85,6 +109,8 @@ void __crypto_xor(u8 *dst, const u8 *src1, const u8 *src2, unsigned int len)
 		*dst++ = *src1++ ^ *src2++;
 }
 EXPORT_SYMBOL_GPL(__crypto_xor);
+
+#endif /* !CONFIG_RUST */
 
 MODULE_DESCRIPTION("Crypto library utility functions");
 MODULE_LICENSE("GPL");
