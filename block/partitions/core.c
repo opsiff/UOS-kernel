@@ -51,7 +51,9 @@ static int (*const check_part[])(struct parsed_partitions *) = {
 #ifdef CONFIG_EFI_PARTITION
 	efi_partition,		/* this must come before msdos */
 #endif
-#ifdef CONFIG_SGI_PARTITION
+#ifdef CONFIG_SGI_PARTITION_RUST
+	sgi_partition_rust,
+#elif defined(CONFIG_SGI_PARTITION)
 	sgi_partition,
 #endif
 #ifdef CONFIG_LDM_PARTITION

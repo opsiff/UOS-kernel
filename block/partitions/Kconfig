@@ -246,6 +246,24 @@ config SGI_PARTITION
 	  Say Y here if you would like to be able to read the hard disk
 	  partition table format used by SGI machines.
 
+config SGI_PARTITION_RUST
+	bool "SGI partition support in Rust"
+	depends on SGI_PARTITION
+	depends on RUST
+	help
+	  Build the SGI disk label parser in Rust instead of using the C
+	  implementation in sgi.c.
+
+	  The parse result is intended to be identical to the C parser; this
+	  option exists so the two can be compared on real disks and in a
+	  differential test harness before the C implementation is removed.
+
+	  Unlike the MS-DOS parser there is no C-only fallback path: the Rust
+	  parser covers the whole sgi.c, which stays only to serve RUST=n
+	  builds.
+
+	  If unsure, say N.
+
 config ULTRIX_PARTITION
 	bool "Ultrix partition table support" if PARTITION_ADVANCED
 	default y if MACH_DECSTATION
