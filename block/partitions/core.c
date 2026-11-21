@@ -65,7 +65,9 @@ static int (*const check_part[])(struct parsed_partitions *) = {
 #ifdef CONFIG_OSF_PARTITION
 	osf_partition,
 #endif
-#ifdef CONFIG_SUN_PARTITION
+#ifdef CONFIG_SUN_PARTITION_RUST
+	sun_partition_rust,
+#elif defined(CONFIG_SUN_PARTITION)
 	sun_partition,
 #endif
 #ifdef CONFIG_AMIGA_PARTITION
