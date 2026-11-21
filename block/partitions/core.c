@@ -83,7 +83,9 @@ static int (*const check_part[])(struct parsed_partitions *) = {
 #ifdef CONFIG_IBM_PARTITION
 	ibm_partition,
 #endif
-#ifdef CONFIG_KARMA_PARTITION
+#ifdef CONFIG_KARMA_PARTITION_RUST
+	karma_partition_rust,
+#elif defined(CONFIG_KARMA_PARTITION)
 	karma_partition,
 #endif
 #ifdef CONFIG_SYSV68_PARTITION
