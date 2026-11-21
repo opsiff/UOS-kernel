@@ -13,6 +13,17 @@
 
 void __crypto_xor(u8 *dst, const u8 *src1, const u8 *src2, unsigned int size);
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/crypto_utils.rs and lib/crypto/utils.c forwards through
+ * this symbol. Remove together with the forwarder and the
+ * transition-symbols.md entry.
+ */
+#ifdef CONFIG_RUST
+void __crypto_xor_rs(u8 *dst, const u8 *src1, const u8 *src2,
+		     unsigned int size);
+#endif /* CONFIG_RUST */
+
 static inline void crypto_xor(u8 *dst, const u8 *src, unsigned int size)
 {
 	if (IS_ENABLED(CONFIG_HAVE_EFFICIENT_UNALIGNED_ACCESS) &&

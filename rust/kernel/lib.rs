@@ -71,6 +71,7 @@ pub mod crc;
 #[cfg(CONFIG_CRC32)]
 pub mod crc32;
 pub mod cred;
+pub mod crypto_utils;
 pub mod debugfs;
 pub mod device;
 pub mod device_id;
