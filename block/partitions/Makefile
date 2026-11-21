@@ -16,6 +16,7 @@ obj-$(CONFIG_MSDOS_PARTITION_RUST) += msdos_rust.o msdos_rust_shim.o
 obj-$(CONFIG_OF_PARTITION) += of.o
 obj-$(CONFIG_OSF_PARTITION) += osf.o
 obj-$(CONFIG_SGI_PARTITION) += sgi.o
+obj-$(CONFIG_SGI_PARTITION_RUST) += sgi_rust.o sgi_rust_shim.o
 obj-$(CONFIG_SUN_PARTITION) += sun.o
 obj-$(CONFIG_ULTRIX_PARTITION) += ultrix.o
 obj-$(CONFIG_IBM_PARTITION) += ibm.o
