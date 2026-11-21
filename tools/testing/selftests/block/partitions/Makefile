@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: GPL-2.0
-# Differential test: the Rust MS-DOS parser against the kernel's own parser.
+# Differential tests for the in-tree Rust partition parsers.
 #
-# The harness links the in-tree rust_msdos parser source, so it exercises the
-# exact code the kernel builds. Needs root (loop devices) and a set of images;
-# without them the run skips instead of failing.
+# run.sh compares the MS-DOS parser against the kernel's own parser and needs
+# root (loop devices) and a set of images; without them it skips instead of
+# failing. run_sysv68.sh compares the SYSV68 parser against a reference model
+# and runs unprivileged.
 
-TEST_PROGS := run.sh
+TEST_PROGS := run.sh run_sysv68.sh
 
 include ../../lib.mk
