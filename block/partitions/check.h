@@ -64,6 +64,7 @@ int msdos_partition(struct parsed_partitions *state);
 int msdos_partition_rust(struct parsed_partitions *state);
 int of_partition(struct parsed_partitions *state);
 int osf_partition(struct parsed_partitions *state);
+int osf_partition_rust(struct parsed_partitions *state);
 int sgi_partition(struct parsed_partitions *state);
 int sgi_partition_rust(struct parsed_partitions *state);
 int sun_partition(struct parsed_partitions *state);
