@@ -12,6 +12,17 @@
 
 #include "coda_int.h"
 
+#ifdef CONFIG_RUST
+
+/*
+ * fs/coda/sysctl_rust.rs owns the three entries and the register/unregister
+ * pair that psdev.c calls. This file builds to an empty object on purpose, so
+ * that the unit is registered exactly once; the C table below is used when
+ * CONFIG_RUST=n.
+ */
+
+#else /* !CONFIG_RUST */
+
 static struct ctl_table_header *fs_table_header;
 
 static const struct ctl_table coda_table[] = {
@@ -51,3 +62,5 @@ void coda_sysctl_clean(void)
 		fs_table_header = NULL;
 	}
 }
+
+#endif /* CONFIG_RUST */
