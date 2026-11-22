@@ -42,6 +42,7 @@
 #include <crypto/sha3.h>
 #include <crypto/serpent.h>
 #include <crypto/skcipher.h>
+#include <crypto/sm3.h>
 #include <crypto/sm4.h>
 #include <crypto/twofish.h>
 #include <linux/acpi.h>

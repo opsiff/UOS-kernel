@@ -15,6 +15,44 @@
 #include <linux/string.h>
 #include <linux/unaligned.h>
 
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the SM3 implementation lives in
+ * rust/kernel/algo/sm3.rs; this file keeps the C ABI and the
+ * EXPORT_SYMBOL_GPL()s.  With CONFIG_RUST=n the original C implementation
+ * below is used instead, so a kernel without Rust support still links.
+ * The architecture-accelerated paths (CONFIG_CRYPTO_LIB_SM3_ARCH) only
+ * exist in the C implementation and are gated off under CONFIG_RUST in
+ * lib/crypto/Kconfig, like the CONFIG_CRC32_ARCH variants in
+ * lib/crc/crc32-main.c.
+ */
+void sm3_init(struct sm3_ctx *ctx)
+{
+	sm3_init_rs(ctx);
+}
+EXPORT_SYMBOL_GPL(sm3_init);
+
+void sm3_update(struct sm3_ctx *ctx, const u8 *data, size_t len)
+{
+	sm3_update_rs(ctx, data, len);
+}
+EXPORT_SYMBOL_GPL(sm3_update);
+
+void sm3_final(struct sm3_ctx *ctx, u8 out[SM3_DIGEST_SIZE])
+{
+	sm3_final_rs(ctx, out);
+}
+EXPORT_SYMBOL_GPL(sm3_final);
+
+void sm3(const u8 *data, size_t len, u8 out[SM3_DIGEST_SIZE])
+{
+	sm3_rs(data, len, out);
+}
+EXPORT_SYMBOL_GPL(sm3);
+
+#else /* !CONFIG_RUST */
+
 static const struct sm3_block_state sm3_iv = {
 	.h = {
 		SM3_IVA, SM3_IVB, SM3_IVC, SM3_IVD,
@@ -271,6 +309,8 @@ void sm3(const u8 *data, size_t len, u8 out[SM3_DIGEST_SIZE])
 	sm3_final(&ctx, out);
 }
 EXPORT_SYMBOL_GPL(sm3);
+
+#endif /* !CONFIG_RUST */
 
 #ifdef sm3_mod_init_arch
 static int __init sm3_mod_init(void)

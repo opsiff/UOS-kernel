@@ -33,6 +33,7 @@ obj-$(CONFIG_CRYPTO_RMD160_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_XXHASH64_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_BLAKE2B_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_SHA3_RUST) += kernel/crypto/
+obj-$(CONFIG_CRYPTO_SM3_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_TEA_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_SEED_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_SM4_GENERIC_RUST) += kernel/crypto/

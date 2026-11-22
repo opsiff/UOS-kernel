@@ -83,6 +83,8 @@ pub mod polynomial;
 pub mod rcuref;
 #[cfg(CONFIG_CRYPTO_LIB_SHA3)]
 pub mod sha3;
+#[cfg(CONFIG_CRYPTO_LIB_SM3)]
+pub mod sm3;
 #[cfg(CONFIG_XXHASH)]
 pub mod xxhash;
 
