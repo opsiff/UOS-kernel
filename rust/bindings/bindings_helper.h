@@ -68,6 +68,7 @@
 #include <linux/clk.h>
 #include <linux/completion.h>
 #include <linux/configfs.h>
+#include <linux/console.h>
 #include <linux/cpu.h>
 #include <linux/cpufreq.h>
 #include <linux/cpumask.h>
@@ -137,6 +138,7 @@
 #include <linux/sysctl.h>
 #include <linux/task_work.h>
 #include <linux/tracepoint.h>
+#include <linux/tty_driver.h>
 #include <linux/usb.h>
 #include <linux/utsname.h>
 #include <linux/wait.h>

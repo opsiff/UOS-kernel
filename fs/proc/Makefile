@@ -14,6 +14,17 @@ proc-y       += inode.o root.o base.o generic.o array.o \
 proc-$(CONFIG_TTY)      += proc_tty.o
 proc-y	+= cmdline.o
 proc-y	+= consoles.o
+# fs/proc/consoles_rust.rs is the CONFIG_RUST=y half of the unit;
+# fs/proc/consoles.c then builds to an empty object that only keeps the
+# fs_initcall. The Rust object is linked into the same proc.o as inode.o and
+# the rest of the proc core, where the fs_initcall runs the one no_mangle
+# entry point, so the built-in configuration is covered (fs/proc has no
+# module form).
+ifeq ($(CONFIG_RUST),y)
+proc-y	+= consoles_rust.o
+$(obj)/consoles_rust.o: $(src)/consoles_rust.rs FORCE
+	+$(call if_changed_rule,rustc_o_rs)
+endif
 proc-y	+= cpuinfo.o
 proc-y	+= devices.o
 ifneq ($(CONFIG_GENERIC_IRQ_SHOW),y)
