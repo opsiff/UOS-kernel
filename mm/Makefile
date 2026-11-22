@@ -80,6 +80,21 @@ obj-$(CONFIG_SWAP)	+= page_io.o swap_state.o swapfile.o
 obj-$(CONFIG_ZSWAP)	+= zswap.o
 obj-$(CONFIG_HAS_DMA)	+= dmapool.o
 obj-$(CONFIG_HUGETLBFS)	+= hugetlb.o hugetlb_sysfs.o hugetlb_sysctl.o
+
+# mm/hugetlb_sysctl_rust.rs is the CONFIG_RUST=y half of the unit;
+# mm/hugetlb_sysctl.c then builds to an empty object. It is built as its own
+# hugetlb_sysctl_rust.o (no .c next to it shares the basename) and linked into
+# the same hugetlb.o as the C objects, which call hugetlb_sysctl_init() from
+# hugetlb_init(). CONFIG_HUGETLBFS is bool (fs/Kconfig:250), so the built-in
+# form is the only form. The object is not gated on CONFIG_SYSCTL: it also
+# defines movable_gigantic_pages, which include/linux/hugetlb.h:969 reads
+# regardless of CONFIG_SYSCTL; the sysctl code inside the file is gated on
+# CONFIG_SYSCTL itself.
+ifeq ($(CONFIG_RUST),y)
+obj-$(CONFIG_HUGETLBFS) += hugetlb_sysctl_rust.o
+$(obj)/hugetlb_sysctl_rust.o: $(src)/hugetlb_sysctl_rust.rs FORCE
+	+$(call if_changed_rule,rustc_o_rs)
+endif
 ifdef CONFIG_CMA
 obj-$(CONFIG_HUGETLBFS)	+= hugetlb_cma.o
 endif

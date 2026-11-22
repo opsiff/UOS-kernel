@@ -8,6 +8,18 @@
 
 #include "hugetlb_internal.h"
 
+#ifdef CONFIG_RUST
+
+/*
+ * mm/hugetlb_sysctl_rust.rs owns the table, the handlers, the
+ * movable_gigantic_pages variable and hugetlb_sysctl_init() that
+ * mm/hugetlb.c calls from hugetlb_init(). This file builds to an empty object
+ * on purpose, so that the unit is registered exactly once; the C
+ * implementation below is used when CONFIG_RUST=n.
+ */
+
+#else /* !CONFIG_RUST */
+
 int movable_gigantic_pages;
 
 #ifdef CONFIG_SYSCTL
@@ -143,3 +155,5 @@ void __init hugetlb_sysctl_init(void)
 	register_sysctl_init("vm", hugetlb_table);
 }
 #endif /* CONFIG_SYSCTL */
+
+#endif /* CONFIG_RUST */
