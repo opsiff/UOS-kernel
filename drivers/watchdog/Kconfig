@@ -2393,3 +2393,24 @@ config GUNYAH_WATCHDOG
 	  module will be called gunyah_wdt.
 
 endif # WATCHDOG
+
+config ITCO_WDT_RUST
+	tristate "Intel TCO Timer/Watchdog (Rust)"
+	depends on RUST
+	depends on X86 && 64BIT
+	depends on WATCHDOG_CORE
+	depends on ITCO_WDT = n
+	help
+	  Rust version of the Intel TCO watchdog driver. It drives the TCO
+	  timer found in the Intel ICH/PCH south bridges, using the platform
+	  data provided by lpc_ich or intel_pmc_bxt.
+
+	  TCO v1 devices (NO_REBOOT in PCI config space) are not supported.
+	  Suspend and resume are not implemented. The C module parameters
+	  (heartbeat, nowayout, turn_SMI_watchdog_clear_off) are not available
+	  in this driver.
+
+	  To compile this driver as a module, choose M here: the
+	  module will be called iTCO_wdt_rust.
+
+	  If unsure, say N.

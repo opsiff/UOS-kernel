@@ -103,6 +103,7 @@
 #include <linux/key.h>
 #include <linux/lwq.h>
 #include <linux/mdio.h>
+#include <linux/mfd/intel_pmc_bxt.h>
 #include <linux/mm.h>
 #include <linux/miscdevice.h>
 #include <linux/mpi.h>
@@ -113,6 +114,8 @@
 #include <linux/pci.h>
 #include <linux/phy.h>
 #include <linux/pid_namespace.h>
+#include <linux/platform_data/itco_wdt.h>
+#include <linux/platform_data/itco_wdt_regs.h>
 #include <linux/platform_device.h>
 #include <linux/pm_opp.h>
 #include <linux/poll.h>
@@ -137,6 +140,7 @@
 #include <linux/usb.h>
 #include <linux/utsname.h>
 #include <linux/wait.h>
+#include <linux/watchdog.h>
 #include <linux/workqueue.h>
 #include <linux/xarray.h>
 #include <linux/xxhash.h>
@@ -212,6 +216,16 @@ const vm_flags_t RUST_CONST_HELPER_VM_SOFTDIRTY = VM_SOFTDIRTY;
 const vm_flags_t RUST_CONST_HELPER_VM_MIXEDMAP = VM_MIXEDMAP;
 const vm_flags_t RUST_CONST_HELPER_VM_HUGEPAGE = VM_HUGEPAGE;
 const vm_flags_t RUST_CONST_HELPER_VM_NOHUGEPAGE = VM_NOHUGEPAGE;
+
+/* iTCO watchdog: BIT() based constants, see bindings-helper-changes.md. */
+const u32 RUST_CONST_HELPER_PMC_CFG_NO_REBOOT_EN = PMC_CFG_NO_REBOOT_EN;
+const u32 RUST_CONST_HELPER_TCO_NMI_NOW = TCO_NMI_NOW;
+const u32 RUST_CONST_HELPER_TCO1_STS_TIMEOUT = TCO1_STS_TIMEOUT;
+const u32 RUST_CONST_HELPER_TCO2_STS_SECOND_TO = TCO2_STS_SECOND_TO;
+const u32 RUST_CONST_HELPER_TCO2_STS_BOOT = TCO2_STS_BOOT;
+const u32 RUST_CONST_HELPER_TCO1_CNT_NO_REBOOT = TCO1_CNT_NO_REBOOT;
+const u32 RUST_CONST_HELPER_TCO1_CNT_HALT = TCO1_CNT_HALT;
+const u32 RUST_CONST_HELPER_TCO_SMI_EN_TCO_EN = TCO_SMI_EN_TCO_EN;
 
 #if IS_ENABLED(CONFIG_GPU_BUDDY)
 const unsigned long RUST_CONST_HELPER_GPU_BUDDY_RANGE_ALLOCATION = GPU_BUDDY_RANGE_ALLOCATION;

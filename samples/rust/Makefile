@@ -20,6 +20,7 @@ obj-$(CONFIG_SAMPLE_RUST_DRIVER_SERDEV)		+= rust_driver_serdev.o
 obj-$(CONFIG_SAMPLE_RUST_CONFIGFS)		+= rust_configfs.o
 obj-$(CONFIG_SAMPLE_RUST_SOC)			+= rust_soc.o
 obj-$(CONFIG_SAMPLE_RUST_PERCPU)		+= rust_percpu.o
+obj-$(CONFIG_SAMPLE_RUST_WATCHDOG_MIN)	+= rust_watchdog_min.o
 
 rust_print-y := rust_print_main.o rust_print_events.o
 

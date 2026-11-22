@@ -31036,3 +31036,10 @@ S:	Buried alive in reporters
 T:	git git://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git
 F:	*
 F:	*/
+
+ITCO WATCHDOG DRIVER (RUST)
+M:	Wentao Guan <guanwentao@uniontech.com>
+L:	linux-watchdog@vger.kernel.org
+S:	Maintained
+F:	drivers/watchdog/iTCO_wdt_rust.rs
+F:	rust/kernel/watchdog.rs
