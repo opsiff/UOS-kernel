@@ -6,7 +6,7 @@
 # failing. run_sysv68.sh compares the SYSV68 parser against a reference model
 # and runs unprivileged.
 
-TEST_PROGS := run.sh run_sgi.sh sun_run.sh run_sysv68.sh osf-run.sh atari-run.sh mac_run.sh cmdline-run.sh aix-run.sh
+TEST_PROGS := run.sh run_sgi.sh sun_run.sh run_sysv68.sh osf-run.sh atari-run.sh mac_run.sh cmdline-run.sh aix-run.sh ibm-run.sh
 
 
 
