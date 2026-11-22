@@ -88,6 +88,19 @@ static inline void chacha_init(struct chacha_state *state,
 void chacha_crypt(struct chacha_state *state, u8 *dst, const u8 *src,
 		  size_t bytes, int nrounds);
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/chacha.rs and lib/crypto/chacha.c forwards through these
+ * symbols. Remove together with the forwarders and the
+ * transition-symbols.md entries.
+ */
+#ifdef CONFIG_RUST
+void chacha_crypt_rs(struct chacha_state *state, u8 *dst, const u8 *src,
+		     size_t bytes, int nrounds);
+void hchacha_block_rs(const struct chacha_state *state,
+		      u32 out[at_least HCHACHA_OUT_WORDS], int nrounds);
+#endif /* CONFIG_RUST */
+
 static inline void chacha20_crypt(struct chacha_state *state, u8 *dst,
 				  const u8 *src, size_t bytes)
 {
