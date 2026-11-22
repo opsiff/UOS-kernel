@@ -223,4 +223,15 @@ config SAMPLE_RUST_SEQOPS
 
 	  If unsure, say N.
 
+config SAMPLE_RUST_WATCHDOG_MIN
+	tristate "Watchdog minimal"
+	depends on WATCHDOG_CORE
+	help
+	  This option builds the Rust watchdog minimal sample.
+
+	  To compile this as a module, choose M here:
+	  the module will be called rust_wdog_min.
+
+	  If unsure, say N.
+
 endif # SAMPLES_RUST
