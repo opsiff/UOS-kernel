@@ -24,3 +24,4 @@ obj-$(CONFIG_CRYPTO_ANUBIS_RUST) += anubis_cipher.o
 obj-$(CONFIG_CRYPTO_KHAZAD_RUST) += khazad_cipher.o
 obj-$(CONFIG_CRYPTO_STREEBOG_RUST) += streebog.o
 obj-$(CONFIG_CRYPTO_WP512_RUST) += wp512_shash.o
+obj-$(CONFIG_CRYPTO_NULL_RUST) += crypto_null.o
