@@ -1145,6 +1145,19 @@ config CRYPTO_SHA1
 	  SHA-1 secure hash algorithm (FIPS 180, ISO/IEC 10118-3), including
 	  HMAC support.
 
+config CRYPTO_SHA1_RUST
+	tristate "SHA-1 (Rust)"
+	depends on RUST && CRYPTO_SHA1
+	default CRYPTO_SHA1
+	help
+	  This option enables the Rust implementation of the SHA-1 hash
+	  algorithm. It registers the same "sha1" and "hmac(sha1)" shashes
+	  with the same "sha1-lib" and "hmac-sha1-lib" driver names as the
+	  C implementation. With RUST disabled or this symbol set to n
+	  the C implementation in crypto/sha1.c is used instead. Both
+	  register the same algorithms, so they must never be built
+	  together.
+
 config CRYPTO_SHA256
 	tristate "SHA-224 and SHA-256"
 	select CRYPTO_HASH
