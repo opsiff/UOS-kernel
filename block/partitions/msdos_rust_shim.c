@@ -49,11 +49,21 @@ int msdos_partition_rust(struct parsed_partitions *state)
 	if (ret != 1) {
 		kfree(parts);
 		/*
-		 * -2: AIX label, the AIX parser only exists in C.
-		 * -3: entry buffer exhausted, which must never be silently ignored.
-		 * Both fall back to the C parser rather than dropping partitions.
+		 * -2: AIX label. msdos_rust.rs made the full aix_magic_present()
+		 * decision (4-byte magic, slots 1-4 free of Linux/RAID/LVM/extended
+		 * entries, sector 7 "_LVM"), so with the Rust AIX parser enabled the
+		 * disk is handed straight to it; otherwise the C parser redoes the
+		 * check and routes the hand-off itself, including the
+		 * AIX_PARTITION=n "[AIX]" marker.
+		 * -3: entry buffer exhausted, which must never be silently ignored;
+		 * it falls back to the C parser rather than dropping partitions.
 		 */
-		if (ret == -2 || ret == -3)
+		if (ret == -2) {
+			if (IS_ENABLED(CONFIG_AIX_PARTITION_RUST))
+				return aix_partition_rust(state);
+			return msdos_partition(state);
+		}
+		if (ret == -3)
 			return msdos_partition(state);
 		return ret;
 	}

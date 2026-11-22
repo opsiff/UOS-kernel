@@ -82,6 +82,20 @@ config AIX_PARTITION
 	  are contiguous.
 	  Otherwise, say N.
 
+config AIX_PARTITION_RUST
+	bool "AIX basic partition table support in Rust"
+	depends on AIX_PARTITION
+	depends on RUST
+	help
+	  Say Y here to use the Rust implementation of the AIX partition
+	  table parser instead of the C one.
+
+	  The Rust parser covers the whole AIX LVM label format, so aix.c
+	  stays only as the CONFIG_RUST=n fallback. The parser is reached
+	  through the MS-DOS parser's AIX hand-off, exactly like the C one.
+
+	  If unsure, say N.
+
 config OSF_PARTITION
 	bool "Alpha OSF partition support" if PARTITION_ADVANCED
 	default y if ALPHA
@@ -185,10 +199,10 @@ config MSDOS_PARTITION_RUST
 	depends on !BSD_DISKLABEL && !SOLARIS_X86_PARTITION && !UNIXWARE_DISKLABEL
 	depends on !MINIX_SUBPARTITION
 	# Hard dependency on msdos.c, on purpose: an AIX label makes the Rust
-	# parser return -2 and the shim hands the disk back to msdos_partition(),
-	# which dispatches to aix_partition(). Dropping MSDOS_PARTITION, or
-	# deleting msdos.c, breaks the build and loses AIX disks. Remove this
-	# note and the -2 path only after aix_partition() has been ported.
+	# parser return -2 and the shim hands the disk to aix_partition_rust()
+	# when AIX_PARTITION_RUST is set, or back to msdos_partition(), which
+	# dispatches to aix_partition(). Dropping MSDOS_PARTITION, or deleting
+	# msdos.c, breaks the build and loses AIX disks.
 	help
 	  Build the MS-DOS partition table parser in Rust instead of using the
 	  C implementation in msdos.c.
@@ -198,9 +212,9 @@ config MSDOS_PARTITION_RUST
 	  differential test harness before the C implementation is removed.
 
 	  Not yet supported: the BSD disklabel, Solaris x86, Unixware slice and
-	  Minix sub-partitions (those options must stay disabled), and the AIX
-	  label hand-off (AIX disks go back to the C parser, so msdos.c is
-	  required and cannot be deleted yet).
+	  Minix sub-partitions (those options must stay disabled). AIX labels are
+	  handed to the Rust AIX parser when AIX_PARTITION_RUST is set and to the
+	  C parser otherwise, so msdos.c is required and cannot be deleted yet.
 
 	  If unsure, say N.
 
