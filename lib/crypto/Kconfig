@@ -110,7 +110,7 @@ config CRYPTO_LIB_CHACHA
 
 config CRYPTO_LIB_CHACHA_ARCH
 	bool
-	depends on CRYPTO_LIB_CHACHA && !UML && !KMSAN
+	depends on CRYPTO_LIB_CHACHA && !UML && !KMSAN && !RUST
 	default y if ARM
 	default y if ARM64
 	default y if MIPS && CPU_MIPS32_R2

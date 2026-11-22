@@ -38,7 +38,8 @@
 //! 1. No call sites left: `git grep -nwE 'chacha_crypt|chacha20_crypt|hchacha_block'
 //!    -- '*.c' '*.h'` must show only `include/crypto/chacha.h`,
 //!    `lib/crypto/chacha.c` and pure comment or doc mentions.
-//!    Current: 11 call sites in 3 files (`crypto/chacha.c` :66 and :92,
+//!    Current: 12 call sites in 3 files (`chacha_crypt` at
+//!    `crypto/chacha.c` :66, `hchacha_block` at `crypto/chacha.c` :92,
 //!    `lib/crypto/chacha20poly1305.c` 7 x `chacha20_crypt` plus
 //!    `hchacha_block` at :46, `lib/crypto/tests/chacha20poly1305_kunit.c`
 //!    2 x `chacha20_crypt`).
@@ -62,15 +63,19 @@
 //!    the `lib/crypto/<arch>/chacha.h` SIMD dispatch (SSSE3/AVX2/AVX512VL
 //!    on x86_64, NEON on arm64, and so on) is not selected, and the
 //!    `chacha_mod_init_arch()` initcall that enables the SIMD static keys
-//!    is dropped. Correctness is unchanged; on SIMD-capable machines the
-//!    throughput falls back to the generic path. This is the project's
-//!    C-class decision that x86 SIMD/FPU hot paths stay out of scope, see
-//!    `design/draft-crypto-algo-candidates.md` section 3.4.
+//!    is dropped. `CONFIG_CRYPTO_LIB_CHACHA_ARCH` additionally depends on
+//!    `!RUST`, so the accelerated asm objects are not even compiled into
+//!    the `CONFIG_RUST=y` build. Correctness is unchanged; on
+//!    SIMD-capable machines the throughput falls back to the generic
+//!    path. The C-class table of `design/draft-crypto-algo-candidates.md`
+//!    section 3.4 keeps the x86 SIMD/FPU hot paths out of scope; this
+//!    unit's two-state adoption is the D13 (T0119) decision.
 //! 2. The round-count whitelist warning changes format: C's
 //!    `WARN_ON_ONCE(nrounds != 20 && nrounds != 12)` becomes a one-time
-//!    `pr_warn_once!` without the WARN stack trace. The trigger condition
-//!    and the once semantics are identical, and the permutation still runs
-//!    afterwards exactly like the C side.
+//!    `pr_warn_once!` without the WARN stack trace and without the
+//!    `TAINT_WARN` bit. The trigger condition and the once semantics are
+//!    identical, and the permutation still runs afterwards exactly like
+//!    the C side.
 //! 3. The keystream xor goes through `crypto_utils::__crypto_xor_rs()`,
 //!    the Rust half of the same `__crypto_xor()` the C side reaches
 //!    through the `crypto_xor_cpy()` inline. Under
