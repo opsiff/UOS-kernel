@@ -9,6 +9,17 @@
 #include <linux/kernel_stat.h>
 #include "internal.h"
 
+#ifdef CONFIG_RUST
+
+/*
+ * fs/proc/uptime.rs owns the show callback and the "uptime" entry below
+ * /proc. This file builds to an empty object on purpose, so that the entry is
+ * registered exactly once; the C implementation below is used when
+ * CONFIG_RUST=n.
+ */
+
+#else /* !CONFIG_RUST */
+
 static int uptime_proc_show(struct seq_file *m, void *v)
 {
 	struct timespec64 uptime;
@@ -39,3 +50,5 @@ static int __init proc_uptime_init(void)
 	return 0;
 }
 fs_initcall(proc_uptime_init);
+
+#endif /* CONFIG_RUST */
