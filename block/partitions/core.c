@@ -98,7 +98,9 @@ static int (*const check_part[])(struct parsed_partitions *) = {
 #elif defined(CONFIG_ULTRIX_PARTITION)
 	ultrix_partition,
 #endif
-#ifdef CONFIG_IBM_PARTITION
+#ifdef CONFIG_IBM_PARTITION_RUST
+	ibm_partition_rust,
+#elif defined(CONFIG_IBM_PARTITION)
 	ibm_partition,
 #endif
 #ifdef CONFIG_KARMA_PARTITION_RUST

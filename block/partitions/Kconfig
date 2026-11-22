@@ -162,6 +162,20 @@ config IBM_PARTITION
 	  partition table format used by IBM DASD disks operating under CMS.
 	  Otherwise, say N.
 
+config IBM_PARTITION_RUST
+	bool "IBM disk label and partition support in Rust"
+	depends on IBM_PARTITION
+	depends on RUST
+	help
+	  Say Y here to use the Rust implementation of the IBM DASD disk
+	  label partition parser instead of the C one.
+
+	  The Rust parser covers the whole VOL1/LNX1/CMS1 label handling, so
+	  ibm.c stays only as the CONFIG_RUST=n fallback. IBM_PARTITION is
+	  S390-only, so this option is likewise only selectable on s390.
+
+	  If unsure, say N.
+
 config MAC_PARTITION
 	bool "Macintosh partition map support" if PARTITION_ADVANCED
 	default y if (MAC || PPC_PMAC)
