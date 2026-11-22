@@ -161,6 +161,8 @@ pub mod serdev;
 #[cfg(CONFIG_CRYPTO_LIB_SHA3)]
 pub mod sha3;
 pub mod sizes;
+#[cfg(CONFIG_CRYPTO_LIB_SM3)]
+pub mod sm3;
 #[cfg(CONFIG_SOC_BUS)]
 pub mod soc;
 pub mod sort;
