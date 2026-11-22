@@ -11,6 +11,19 @@ struct timerqueue_node *timerqueue_iterate_next(struct timerqueue_node *node);
 
 bool timerqueue_linked_add(struct timerqueue_linked_head *head, struct timerqueue_linked_node *node);
 
+#ifdef CONFIG_RUST
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/timerqueue.rs; the declarations stay here so lib/timerqueue.c
+ * keeps the C ABI in one place (include/linux/lwq.h does the same).
+ */
+bool timerqueue_add_rs(struct timerqueue_head *head, struct timerqueue_node *node);
+bool timerqueue_del_rs(struct timerqueue_head *head, struct timerqueue_node *node);
+struct timerqueue_node *timerqueue_iterate_next_rs(struct timerqueue_node *node);
+bool timerqueue_linked_add_rs(struct timerqueue_linked_head *head,
+			      struct timerqueue_linked_node *node);
+#endif
+
 /**
  * timerqueue_getnext - Returns the timer with the earliest expiration time
  *
