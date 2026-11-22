@@ -68,6 +68,7 @@
 #include "fs.c"
 #include "fwctl.c"
 #include "gpu.c"
+#include "hugetlb.c"
 #include "interrupt.c"
 #include "io.c"
 #include "irq.c"
