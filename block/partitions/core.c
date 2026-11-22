@@ -42,8 +42,10 @@ static int (*const check_part[])(struct parsed_partitions *) = {
 	adfspart_check_ADFS,
 #endif
 
-#ifdef CONFIG_CMDLINE_PARTITION
-	cmdline_partition,
+#ifdef CONFIG_CMDLINE_PARTITION_RUST
+	cmdline_partition_rust,	/* cmdline have priority to OF */
+#elif defined(CONFIG_CMDLINE_PARTITION)
+	cmdline_partition,	/* cmdline have priority to OF */
 #endif
 #ifdef CONFIG_OF_PARTITION_RUST
 	of_partition_rust,	/* cmdline have priority to OF */
