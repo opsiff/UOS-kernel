@@ -6,6 +6,17 @@
 #include "xfs_platform.h"
 #include "xfs_error.h"
 
+#ifdef CONFIG_RUST
+
+/*
+ * fs/xfs/xfs_sysctl_rust.rs owns the table and the register/unregister pair
+ * that fs/xfs/xfs_super.c calls. This file builds to an empty object on
+ * purpose, so that the unit is registered exactly once; the C table below is
+ * used when CONFIG_RUST=n.
+ */
+
+#else /* !CONFIG_RUST */
+
 static struct ctl_table_header *xfs_table_header;
 
 #ifdef CONFIG_PROC_FS
@@ -195,3 +206,5 @@ xfs_sysctl_unregister(void)
 {
 	unregister_sysctl_table(xfs_table_header);
 }
+
+#endif /* CONFIG_RUST */
