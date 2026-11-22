@@ -1197,6 +1197,18 @@ config CRYPTO_SM3
 	  http://www.oscca.gov.cn/UpFile/20101222141857786.pdf
 	  https://datatracker.ietf.org/doc/html/draft-shen-sm3-hash
 
+config CRYPTO_SM3_RUST
+	tristate "SM3 (Rust)"
+	depends on RUST && CRYPTO_SM3
+	default CRYPTO_SM3
+	help
+	  This option enables the Rust implementation of the SM3 hash
+	  algorithm. It registers the same "sm3" shash with the same
+	  "sm3-lib" driver name as the C implementation. With RUST disabled
+	  or this symbol set to n the C implementation in crypto/sm3.c is
+	  used instead. Both register the same algorithm, so they must never
+	  be built together.
+
 config CRYPTO_STREEBOG
 	tristate "Streebog"
 	select CRYPTO_HASH

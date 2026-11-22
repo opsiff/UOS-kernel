@@ -94,4 +94,16 @@ void sm3_final(struct sm3_ctx *ctx, u8 out[at_least SM3_DIGEST_SIZE]);
  */
 void sm3(const u8 *data, size_t len, u8 out[at_least SM3_DIGEST_SIZE]);
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/algo/sm3.rs and lib/crypto/sm3.c forwards through these
+ * symbols.  Remove together with the forwarders.
+ */
+#ifdef CONFIG_RUST
+void sm3_init_rs(struct sm3_ctx *ctx);
+void sm3_update_rs(struct sm3_ctx *ctx, const u8 *data, size_t len);
+void sm3_final_rs(struct sm3_ctx *ctx, u8 out[at_least SM3_DIGEST_SIZE]);
+void sm3_rs(const u8 *data, size_t len, u8 out[at_least SM3_DIGEST_SIZE]);
+#endif /* CONFIG_RUST */
+
 #endif /* _CRYPTO_SM3_H */
