@@ -288,6 +288,16 @@ macro_rules! module_driver {
             type: DriverModule,
             $($f)*
         }
+
+        // Re-export the module metadata under the driver type as well, so that
+        // drivers can obtain `THIS_MODULE` without naming the generated
+        // `DriverModule`.
+        impl $crate::ModuleMetadata for $type {
+            const NAME: &'static $crate::str::CStr =
+                <DriverModule as $crate::ModuleMetadata>::NAME;
+            const THIS_MODULE: $crate::ThisModule =
+                <DriverModule as $crate::ModuleMetadata>::THIS_MODULE;
+        }
     }
 }
 
