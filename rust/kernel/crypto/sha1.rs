@@ -133,6 +133,13 @@ fn sha1_block(state: &mut bindings::sha1_block_state, data: &[u8]) {
     state.h[2] = state.h[2].wrapping_add(c);
     state.h[3] = state.h[3].wrapping_add(d);
     state.h[4] = state.h[4].wrapping_add(e);
+
+    // memzero_explicit(workspace, sizeof(workspace)) (lib/crypto/sha1.c
+    // :125): the W schedule can hold key-derived words (the ipad and opad
+    // blocks fed by preparekey), so wipe it like the C.  sha1_block runs
+    // once per block with a fresh local, which matches the per-batch wipe
+    // frequency of the C sha1_blocks.
+    zeroize(&mut w);
 }
 
 // sha1_init(), mirrors lib/crypto/sha1.c:134-139.
@@ -289,6 +296,10 @@ fn hmac_sha1_final(ctx: &mut bindings::hmac_sha1_ctx, out: &mut [u8]) {
     let mut inner = [0u8; SHA1_DIGEST_SIZE];
     sha1_final_inner(&mut ctx.sha_ctx, &mut inner);
     ctx.sha_ctx.buf[..SHA1_DIGEST_SIZE].copy_from_slice(&inner);
+    // The C writes the inner digest straight into sha_ctx.buf, so
+    // hmac_sha1_zeroize_ctx (C :278) wipes it with the ctx; the Rust
+    // stack copy is wiped here instead.
+    zeroize(&mut inner);
 
     // The outer hash input: zero run, 0x80 marker and the (block + digest)
     // bit count (C :267-271).
