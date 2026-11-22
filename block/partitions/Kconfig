@@ -421,6 +421,19 @@ config CMDLINE_PARTITION
 	  Say Y here if you want to read the partition table from bootargs.
 	  The format for the command line is just like mtdparts.
 
+config CMDLINE_PARTITION_RUST
+	bool "Command line partition support in Rust"
+	depends on CMDLINE_PARTITION
+	depends on RUST
+	help
+	  Say Y here to use the Rust implementation of the command line
+	  partition parser instead of the C one.
+
+	  The Rust parser covers the whole blkdevparts= format, so cmdline.c
+	  stays only as the CONFIG_RUST=n fallback.
+
+	  If unsure, say N.
+
 config OF_PARTITION
 	bool "Device Tree partition support" if PARTITION_ADVANCED
 	depends on OF
