@@ -578,7 +578,9 @@ int msdos_partition(struct parsed_partitions *state)
 	 */
 	if (aix_magic_present(state, data)) {
 		put_dev_sector(sect);
-#ifdef CONFIG_AIX_PARTITION
+#ifdef CONFIG_AIX_PARTITION_RUST
+		return aix_partition_rust(state);
+#elif defined(CONFIG_AIX_PARTITION)
 		return aix_partition(state);
 #else
 		seq_buf_puts(&state->pp_buf, " [AIX]");

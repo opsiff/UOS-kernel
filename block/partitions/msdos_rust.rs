@@ -28,6 +28,9 @@ const DOS_EXTENDED: u8 = 0x05;
 const LINUX_EXTENDED: u8 = 0x85;
 const WIN98_EXTENDED: u8 = 0x0f;
 const LINUX_RAID: u8 = 0xfd;
+const SOLARIS_X86: u8 = 0x82;
+const LINUX_DATA: u8 = 0x83;
+const LINUX_LVM: u8 = 0x8e;
 const DM6_PARTITION: u8 = 0x54;
 const EZD_PARTITION: u8 = 0x55;
 
@@ -148,10 +151,32 @@ fn magic_present(s: &[u8]) -> bool {
 	s[MAGIC_OFF] == 0x55 && s[MAGIC_OFF + 1] == 0xaa
 }
 
-/// AIX keeps its LVM label in the boot area; msdos.c hands those disks to the
-/// AIX parser before the 0xAA55 check, so we simply report "not ours".
-fn aix_magic_present(s: &[u8]) -> bool {
-	s[0] == 0xc9 && s[1] == 0xc2 && s[2] == 0xd4 && s[3] == 0xc1
+/// AIX keeps its LVM label in the boot area. C's aix_magic_present() hands the
+/// disk to the AIX parser only when slots 1-4 carry no Linux/RAID/LVM/extended
+/// partition and sector 7 starts with "_LVM"; otherwise msdos_partition()
+/// keeps scanning the MBR. Mirror that decision here so the shim can hand a
+/// deferred disk straight to the Rust AIX parser without losing the guard.
+fn aix_magic_present<R: SectorReader>(s: &[u8], rd: &mut R) -> bool {
+    if s[0] != 0xc9 || s[1] != 0xc2 || s[2] != 0xd4 || s[3] != 0xc1 {
+        return false;
+    }
+    for i in 0..4 {
+        let e = slot(s, i);
+        let si = sys_ind(e);
+
+        if si == SOLARIS_X86
+            || si == LINUX_RAID
+            || si == LINUX_DATA
+            || si == LINUX_LVM
+            || is_extended(e)
+        {
+            return false;
+        }
+    }
+    match rd.read(7) {
+        Some(d) => d[0] == b'_' && d[1] == b'L' && d[2] == b'V' && d[3] == b'M',
+        None => false,
+    }
 }
 
 /// fat_valid_media() from include/linux/msdos_fs.h.
@@ -292,12 +317,13 @@ pub fn parse<R: SectorReader>(
 	}
 	let data: &[u8] = &sec0;
 
-	// AIX labels are parsed by the AIX parser, which only exists in C for now.
-	// Report "defer" so the caller can hand the disk over instead of silently
-	// claiming it is not an MBR.
-	if aix_magic_present(data) {
-		return -2;
-	}
+    // AIX labels are parsed by the AIX parser. The full aix_magic_present()
+    // decision (slot conditions plus sector 7 "_LVM") runs here, mirroring
+    // msdos.c, so a sector that carries the AIX magic but is really an MBR
+    // still gets parsed as one.
+    if aix_magic_present(data, rd) {
+        return -2;
+    }
 	if !magic_present(data) {
 		return 0;
 	}
@@ -390,7 +416,7 @@ impl SectorReader for CReader {
 /// # Safety
 /// ctx/read must stay valid for the duration of the call, out must point to
 /// cap writable Entry slots, out_len must be a valid pointer.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rust_msdos_parse(
 	ctx: *mut c_void,
 	read: Option<ReadSectorFn>,
