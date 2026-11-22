@@ -41,27 +41,36 @@ _Static_assert(offsetof(struct acorn_rust_event, text) == 24,
 	       "acorn_rust_event text offset must match Ev in acorn_rust.rs");
 
 /*
- * One CUMANA loop iteration emits at most 49 events (marker, partition, one
- * linux sub-table of 3 texts and 44 partitions), and the loop runs at most
- * limit times, so limit * ACORN_EVENT_SLACK slots always suffice (see the
- * bound in acorn_rust.rs).
+ * The parser flushes full buffers through the replay callback, so this only
+ * bounds how many events each callback invocation replays; 1024 events is a
+ * 40 KiB GFP_KERNEL allocation, far below the order-7 block the worst-case
+ * single buffer would need.
  */
-#define ACORN_EVENT_SLACK 49
+#define ACORN_BUF_EVENTS 1024
+
+/* Replay callback: state is the parsed_partitions of the calling shim. */
+typedef void (*acorn_rust_flush_fn)(void *ctx,
+				    const struct acorn_rust_event *events,
+				    size_t n);
 
 int rust_adfspart_check_ICS(void *ctx, bool (*read)(void *, u64, u8 *),
-			    int limit, struct acorn_rust_event *out, int cap,
+			    acorn_rust_flush_fn flush, int limit,
+			    struct acorn_rust_event *out, int cap,
 			    size_t *out_len);
 int rust_adfspart_check_POWERTEC(void *ctx, bool (*read)(void *, u64, u8 *),
+				 acorn_rust_flush_fn flush,
 				 struct acorn_rust_event *out, int cap,
 				 size_t *out_len);
 int rust_adfspart_check_EESOX(void *ctx, bool (*read)(void *, u64, u8 *),
-			      u64 capacity, struct acorn_rust_event *out,
-			      int cap, size_t *out_len);
+			      acorn_rust_flush_fn flush, u64 capacity,
+			      struct acorn_rust_event *out, int cap,
+			      size_t *out_len);
 int rust_adfspart_check_CUMANA(void *ctx, bool (*read)(void *, u64, u8 *),
-			       int limit, struct acorn_rust_event *out,
-			       int cap, size_t *out_len);
+			       acorn_rust_flush_fn flush, int limit,
+			       struct acorn_rust_event *out, int cap,
+			       size_t *out_len);
 int rust_adfspart_check_ADFS(void *ctx, bool (*read)(void *, u64, u8 *),
-			     u64 capacity, int limit,
+			     acorn_rust_flush_fn flush, u64 capacity, int limit,
 			     struct acorn_rust_event *out, int cap,
 			     size_t *out_len);
 

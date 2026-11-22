@@ -192,20 +192,42 @@ pub trait SectorReader {
     fn read(&mut self, sector: u64) -> Option<&[u8]>;
 }
 
+/// Replays one full buffer of events; the kernel shim passes this so the
+/// parser can flush through a small fixed buffer instead of one sized for
+/// the worst case.
+pub type FlushFn = unsafe extern "C" fn(ctx: *mut c_void, events: *const Ev, len: usize);
+
 /// Collects events in emission order; the caller decides how to store them.
 pub struct Writer<'a> {
     buf: &'a mut [Ev],
     len: usize,
     full: bool,
+    ctx: *mut c_void,
+    flush: Option<FlushFn>,
 }
 
 impl<'a> Writer<'a> {
-    /// Creates a writer over a caller-owned buffer.
+    /// Creates a writer over a caller-owned buffer that must be able to hold
+    /// every event of one parse; an overflow is reported through is_full().
     pub fn new(buf: &'a mut [Ev]) -> Self {
         Self {
             buf,
             len: 0,
             full: false,
+            ctx: core::ptr::null_mut(),
+            flush: None,
+        }
+    }
+
+    /// Creates a writer that flushes full buffers through the callback, so
+    /// the buffer only bounds the events replayed per callback invocation.
+    pub fn new_flush(buf: &'a mut [Ev], ctx: *mut c_void, flush: FlushFn) -> Self {
+        Self {
+            buf,
+            len: 0,
+            full: false,
+            ctx,
+            flush: Some(flush),
         }
     }
 
@@ -263,13 +285,33 @@ impl<'a> Writer<'a> {
         });
     }
 
-    /// Appends one event, dropping it if the caller's buffer is full.
+    /// Appends one event, flushing the buffer through the callback first
+    /// when it is full, and dropping the event only when there is no
+    /// callback.
     fn push(&mut self, e: Ev) {
-        if self.len < self.buf.len() {
+        if self.len == self.buf.len() {
+            if self.buf.is_empty() {
+                self.full = true;
+                return;
+            }
+            match self.flush {
+                Some(f) => {
+                    // SAFETY: ctx is the state pointer the shim passed to the
+                    // entry point, and events points to len valid Ev entries
+                    // within buf, per the function contract.
+                    unsafe {
+                        f(self.ctx, self.buf.as_ptr(), self.len);
+                    }
+                    self.buf[0] = e;
+                    self.len = 1;
+                }
+                None => {
+                    self.full = true;
+                }
+            }
+        } else {
             self.buf[self.len] = e;
             self.len += 1;
-        } else {
-            self.full = true;
         }
     }
 }
@@ -295,7 +337,7 @@ fn adfs_partition(
     w: &mut Writer<'_>,
     name: Option<&[u8]>,
     data: &[u8],
-    first_sector: u64,
+    first_sector: usize,
     slot: i32,
 ) -> bool {
     if adfs_checkbblk(data) {
@@ -309,7 +351,7 @@ fn adfs_partition(
     if let Some(n) = name {
         w.text(n);
     }
-    w.part(slot, first_sector, nr_sects as u64);
+    w.part(slot, first_sector as u64, nr_sects as u64);
     true
 }
 
@@ -324,12 +366,12 @@ fn adfs_partition(
 fn riscix_partition<R: SectorReader>(
     rd: &mut R,
     w: &mut Writer<'_>,
-    first_sect: u64,
+    first_sect: usize,
     mut slot: i32,
-    nr_sects: u64,
+    nr_sects: usize,
 ) -> i32 {
     let mut sec = [0u8; SECTOR_LEN];
-    let Some(d) = rd.read(first_sect) else {
+    let Some(d) = rd.read(first_sect as u64) else {
         return -1;
     };
     sec.copy_from_slice(d);
@@ -337,7 +379,7 @@ fn riscix_partition<R: SectorReader>(
     if le32(&sec, RISCIX_MAGIC_OFF) == RISCIX_MAGIC {
         let size = nr_sects.min(2);
         w.text(b" <");
-        w.part(slot, first_sect, size);
+        w.part(slot, first_sect as u64, size as u64);
         slot += 1;
         for part in 0..8 {
             let off = RISCIX_PART_OFF + part * RISCIX_PART_LEN;
@@ -355,7 +397,7 @@ fn riscix_partition<R: SectorReader>(
         }
         w.text(b" >\n");
     } else {
-        w.part(slot, first_sect, nr_sects);
+        w.part(slot, first_sect as u64, nr_sects as u64);
         slot += 1;
     }
     slot
@@ -369,17 +411,17 @@ fn riscix_partition<R: SectorReader>(
 fn linux_partition<R: SectorReader>(
     rd: &mut R,
     w: &mut Writer<'_>,
-    first_sect: u64,
+    first_sect: usize,
     mut slot: i32,
-    nr_sects: u64,
+    nr_sects: usize,
     limit: i32,
 ) -> i32 {
     let size = nr_sects.min(2);
     w.text(b" [Linux]");
-    w.part(slot, first_sect, size);
+    w.part(slot, first_sect as u64, size as u64);
     slot += 1;
     let mut sec = [0u8; SECTOR_LEN];
-    let Some(d) = rd.read(first_sect) else {
+    let Some(d) = rd.read(first_sect as u64) else {
         return -1;
     };
     sec.copy_from_slice(d);
@@ -397,7 +439,11 @@ fn linux_partition<R: SectorReader>(
         }
         let start = le32_z(&sec, i * LINUX_PART_LEN + LINUX_START_OFF);
         let nr = le32_z(&sec, i * LINUX_PART_LEN + LINUX_NR_OFF);
-        w.part(slot, first_sect.wrapping_add(start as u64), nr as u64);
+        w.part(
+            slot,
+            first_sect.wrapping_add(start as usize) as u64,
+            nr as u64,
+        );
         slot += 1;
     }
     w.text(b" >");
@@ -561,7 +607,7 @@ pub fn parse_eesox<R: SectorReader>(rd: &mut R, w: &mut Writer<'_>, capacity: u6
 /// would then read forever (see the commit message).
 #[cfg(CONFIG_ACORN_PARTITION_CUMANA)]
 pub fn parse_cumana<R: SectorReader>(rd: &mut R, w: &mut Writer<'_>, limit: i32) -> i32 {
-    let mut first_sector: u64 = 0;
+    let mut first_sector: usize = 0;
     let mut start_blk: u32 = 0;
     let mut first: bool = true;
     let mut slot: i32 = 1;
@@ -595,7 +641,7 @@ pub fn parse_cumana<R: SectorReader>(rd: &mut R, w: &mut Writer<'_>, limit: i32)
             break;
         }
         first = false;
-        first_sector = first_sector.wrapping_add(nr_sects as u64);
+        first_sector = first_sector.wrapping_add(nr_sects as usize);
         start_blk = start_blk.wrapping_add(nr_sects >> 1);
         // acorn.c zeroes nr_sects before the switch ("hmm - should be
         // partition size"), so the sub-parsers always see a zero size here.
@@ -642,14 +688,16 @@ pub fn parse_adfs<R: SectorReader>(
         return 0;
     }
     slot += 1;
-    let heads = sec[DR_HEADS_OFF] as u64 + (((sec[DR_LOWSECTOR_OFF] >> 6) & 1) as u64);
-    let sectscyl = (sec[DR_SECSPERTRACK_OFF] as u64).wrapping_mul(heads);
+    let heads = sec[DR_HEADS_OFF] as usize + (((sec[DR_LOWSECTOR_OFF] >> 6) & 1) as usize);
+    let sectscyl = (sec[DR_SECSPERTRACK_OFF] as usize).wrapping_mul(heads);
     let start_sect = {
-        let v = ((sec[0x1fe] as u64) << 8) + (sec[0x1fd] as u64);
+        let v = ((sec[0x1fe] as usize) << 8) + (sec[0x1fd] as usize);
         v.wrapping_mul(sectscyl)
     };
     let id = sec[0x1fc] & 15;
-    let nr_sects = capacity.wrapping_sub(start_sect);
+    // acorn.c stores the u64 sector_t difference back into unsigned long,
+    // truncating on 32-bit kernels; usize reproduces that width.
+    let nr_sects = capacity.wrapping_sub(start_sect as u64) as usize;
     if start_sect != 0 {
         match id {
             PARTITION_RISCIX_SCSI | PARTITION_RISCIX_MFM => {
@@ -701,19 +749,24 @@ impl SectorReader for CReader {
 /// Entry point called from the C shim for the ICS variant.
 ///
 /// # Safety
-/// ctx/read must stay valid for the duration of the call, out must point to
-/// cap writable Ev slots and out_len must be a valid pointer.
+/// ctx/read/flush must stay valid for the duration of the call, out must
+/// point to cap writable Ev slots and out_len must be a valid pointer.
 #[cfg(CONFIG_ACORN_PARTITION_ICS)]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rust_adfspart_check_ICS(
     ctx: *mut c_void,
     read: Option<ReadSectorFn>,
+    flush: Option<FlushFn>,
     limit: i32,
     out: *mut Ev,
     cap: i32,
     out_len: *mut usize,
 ) -> i32 {
     let read = match read {
+        Some(f) => f,
+        None => return 0,
+    };
+    let flush = match flush {
         Some(f) => f,
         None => return 0,
     };
@@ -729,7 +782,7 @@ pub unsafe extern "C" fn rust_adfspart_check_ICS(
     // SAFETY: the caller guarantees out points to cap writable Ev slots and
     // out_len is a valid pointer, per the function contract.
     let out_slice = unsafe { core::slice::from_raw_parts_mut(out, cap as usize) };
-    let mut w = Writer::new(out_slice);
+    let mut w = Writer::new_flush(out_slice, ctx, flush);
     let ret = parse_ics(&mut rd, &mut w, limit);
     // SAFETY: out_len is a valid pointer, per the function contract.
     unsafe {
@@ -744,18 +797,23 @@ pub unsafe extern "C" fn rust_adfspart_check_ICS(
 /// Entry point called from the C shim for the PowerTec variant.
 ///
 /// # Safety
-/// ctx/read must stay valid for the duration of the call, out must point to
-/// cap writable Ev slots and out_len must be a valid pointer.
+/// ctx/read/flush must stay valid for the duration of the call, out must
+/// point to cap writable Ev slots and out_len must be a valid pointer.
 #[cfg(CONFIG_ACORN_PARTITION_POWERTEC)]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rust_adfspart_check_POWERTEC(
     ctx: *mut c_void,
     read: Option<ReadSectorFn>,
+    flush: Option<FlushFn>,
     out: *mut Ev,
     cap: i32,
     out_len: *mut usize,
 ) -> i32 {
     let read = match read {
+        Some(f) => f,
+        None => return 0,
+    };
+    let flush = match flush {
         Some(f) => f,
         None => return 0,
     };
@@ -771,7 +829,7 @@ pub unsafe extern "C" fn rust_adfspart_check_POWERTEC(
     // SAFETY: the caller guarantees out points to cap writable Ev slots and
     // out_len is a valid pointer, per the function contract.
     let out_slice = unsafe { core::slice::from_raw_parts_mut(out, cap as usize) };
-    let mut w = Writer::new(out_slice);
+    let mut w = Writer::new_flush(out_slice, ctx, flush);
     let ret = parse_powertec(&mut rd, &mut w);
     // SAFETY: out_len is a valid pointer, per the function contract.
     unsafe {
@@ -786,19 +844,24 @@ pub unsafe extern "C" fn rust_adfspart_check_POWERTEC(
 /// Entry point called from the C shim for the EESOX variant.
 ///
 /// # Safety
-/// ctx/read must stay valid for the duration of the call, out must point to
-/// cap writable Ev slots and out_len must be a valid pointer.
+/// ctx/read/flush must stay valid for the duration of the call, out must
+/// point to cap writable Ev slots and out_len must be a valid pointer.
 #[cfg(CONFIG_ACORN_PARTITION_EESOX)]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rust_adfspart_check_EESOX(
     ctx: *mut c_void,
     read: Option<ReadSectorFn>,
+    flush: Option<FlushFn>,
     capacity: u64,
     out: *mut Ev,
     cap: i32,
     out_len: *mut usize,
 ) -> i32 {
     let read = match read {
+        Some(f) => f,
+        None => return 0,
+    };
+    let flush = match flush {
         Some(f) => f,
         None => return 0,
     };
@@ -814,7 +877,7 @@ pub unsafe extern "C" fn rust_adfspart_check_EESOX(
     // SAFETY: the caller guarantees out points to cap writable Ev slots and
     // out_len is a valid pointer, per the function contract.
     let out_slice = unsafe { core::slice::from_raw_parts_mut(out, cap as usize) };
-    let mut w = Writer::new(out_slice);
+    let mut w = Writer::new_flush(out_slice, ctx, flush);
     let ret = parse_eesox(&mut rd, &mut w, capacity);
     // SAFETY: out_len is a valid pointer, per the function contract.
     unsafe {
@@ -829,19 +892,24 @@ pub unsafe extern "C" fn rust_adfspart_check_EESOX(
 /// Entry point called from the C shim for the Cumana variant.
 ///
 /// # Safety
-/// ctx/read must stay valid for the duration of the call, out must point to
-/// cap writable Ev slots and out_len must be a valid pointer.
+/// ctx/read/flush must stay valid for the duration of the call, out must
+/// point to cap writable Ev slots and out_len must be a valid pointer.
 #[cfg(CONFIG_ACORN_PARTITION_CUMANA)]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rust_adfspart_check_CUMANA(
     ctx: *mut c_void,
     read: Option<ReadSectorFn>,
+    flush: Option<FlushFn>,
     limit: i32,
     out: *mut Ev,
     cap: i32,
     out_len: *mut usize,
 ) -> i32 {
     let read = match read {
+        Some(f) => f,
+        None => return 0,
+    };
+    let flush = match flush {
         Some(f) => f,
         None => return 0,
     };
@@ -857,7 +925,7 @@ pub unsafe extern "C" fn rust_adfspart_check_CUMANA(
     // SAFETY: the caller guarantees out points to cap writable Ev slots and
     // out_len is a valid pointer, per the function contract.
     let out_slice = unsafe { core::slice::from_raw_parts_mut(out, cap as usize) };
-    let mut w = Writer::new(out_slice);
+    let mut w = Writer::new_flush(out_slice, ctx, flush);
     let ret = parse_cumana(&mut rd, &mut w, limit);
     // SAFETY: out_len is a valid pointer, per the function contract.
     unsafe {
@@ -872,13 +940,14 @@ pub unsafe extern "C" fn rust_adfspart_check_CUMANA(
 /// Entry point called from the C shim for the ADFS variant.
 ///
 /// # Safety
-/// ctx/read must stay valid for the duration of the call, out must point to
-/// cap writable Ev slots and out_len must be a valid pointer.
+/// ctx/read/flush must stay valid for the duration of the call, out must
+/// point to cap writable Ev slots and out_len must be a valid pointer.
 #[cfg(CONFIG_ACORN_PARTITION_ADFS)]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rust_adfspart_check_ADFS(
     ctx: *mut c_void,
     read: Option<ReadSectorFn>,
+    flush: Option<FlushFn>,
     capacity: u64,
     limit: i32,
     out: *mut Ev,
@@ -886,6 +955,10 @@ pub unsafe extern "C" fn rust_adfspart_check_ADFS(
     out_len: *mut usize,
 ) -> i32 {
     let read = match read {
+        Some(f) => f,
+        None => return 0,
+    };
+    let flush = match flush {
         Some(f) => f,
         None => return 0,
     };
@@ -901,7 +974,7 @@ pub unsafe extern "C" fn rust_adfspart_check_ADFS(
     // SAFETY: the caller guarantees out points to cap writable Ev slots and
     // out_len is a valid pointer, per the function contract.
     let out_slice = unsafe { core::slice::from_raw_parts_mut(out, cap as usize) };
-    let mut w = Writer::new(out_slice);
+    let mut w = Writer::new_flush(out_slice, ctx, flush);
     let ret = parse_adfs(&mut rd, &mut w, capacity, limit);
     // SAFETY: out_len is a valid pointer, per the function contract.
     unsafe {

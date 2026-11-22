@@ -15,6 +15,9 @@
 #include "check.h"
 #include "acorn_rust.h"
 
+#if defined(CONFIG_ACORN_PARTITION_ICS) || defined(CONFIG_ACORN_PARTITION_POWERTEC) || \
+	defined(CONFIG_ACORN_PARTITION_EESOX) || defined(CONFIG_ACORN_PARTITION_CUMANA) || \
+	defined(CONFIG_ACORN_PARTITION_ADFS)
 /*
  * The parser only needs 512-byte sectors, so copy out of the folio instead of
  * handing out a pointer that could outlive the sector.
@@ -34,20 +37,23 @@ static bool acorn_rust_read(void *ctx, u64 sector, u8 *out)
 }
 
 /*
- * Replay the event stream in order. put_partition() reproduces the
+ * Replay one buffer of events in order. put_partition() reproduces the
  * " nameN" text and the TEXT fragments reproduce the seq_buf_puts() calls of
  * acorn.c, so pp_buf ends byte for byte identical. NAME events reproduce the
  * seq_buf_printf("(%s)") call; the 16 raw name bytes are copied into a local
  * NUL-terminated buffer, which bounds the "%s" replay on images whose
- * on-disk name lacks a terminator (acorn.c over-reads there).
+ * on-disk name lacks a terminator (acorn.c over-reads there). The parser
+ * flushes full buffers through this same callback, so the replay order is
+ * exactly the emission order.
  */
-static void acorn_rust_replay(struct parsed_partitions *state,
-			      struct acorn_rust_event *events, size_t n)
+static void acorn_rust_replay(void *ctx, const struct acorn_rust_event *events,
+			      size_t n)
 {
+	struct parsed_partitions *state = ctx;
 	size_t i;
 
 	for (i = 0; i < n; i++) {
-		struct acorn_rust_event *e = &events[i];
+		const struct acorn_rust_event *e = &events[i];
 
 		switch (e->kind) {
 		case ACORN_EV_PART:
@@ -72,6 +78,7 @@ static void acorn_rust_replay(struct parsed_partitions *state,
 		}
 	}
 }
+#endif
 
 #ifdef CONFIG_ACORN_PARTITION_ICS
 int adfspart_check_ICS_rust(struct parsed_partitions *state)
@@ -80,20 +87,20 @@ int adfspart_check_ICS_rust(struct parsed_partitions *state)
 	size_t n = 0;
 	int ret;
 
-	events = kcalloc(state->limit * ACORN_EVENT_SLACK, sizeof(*events),
-			 GFP_KERNEL);
+	events = kcalloc(ACORN_BUF_EVENTS, sizeof(*events), GFP_KERNEL);
 	if (!events)
-		return -1;
-	ret = rust_adfspart_check_ICS(state, acorn_rust_read, state->limit,
-				      events, state->limit * ACORN_EVENT_SLACK,
+		/*
+		 * Memory pressure: report "not recognised" and let the other
+		 * parsers run instead of fabricating the I/O error the C
+		 * parser (which allocates nothing here) would never report.
+		 */
+		return 0;
+	ret = rust_adfspart_check_ICS(state, acorn_rust_read, acorn_rust_replay,
+				      state->limit, events, ACORN_BUF_EVENTS,
 				      &n);
 	acorn_rust_replay(state, events, n);
 	kfree(events);
 	if (ret == -3)
-		/*
-		 * Event buffer exhausted: unreachable by the cap bound above,
-		 * but a truncated table must never be claimed as recognised.
-		 */
 		return 0;
 	return ret;
 }
@@ -106,13 +113,12 @@ int adfspart_check_POWERTEC_rust(struct parsed_partitions *state)
 	size_t n = 0;
 	int ret;
 
-	events = kcalloc(state->limit * ACORN_EVENT_SLACK, sizeof(*events),
-			 GFP_KERNEL);
+	events = kcalloc(ACORN_BUF_EVENTS, sizeof(*events), GFP_KERNEL);
 	if (!events)
-		return -1;
-	ret = rust_adfspart_check_POWERTEC(state, acorn_rust_read, events,
-					   state->limit * ACORN_EVENT_SLACK,
-					   &n);
+		return 0;
+	ret = rust_adfspart_check_POWERTEC(state, acorn_rust_read,
+					   acorn_rust_replay, events,
+					   ACORN_BUF_EVENTS, &n);
 	acorn_rust_replay(state, events, n);
 	kfree(events);
 	if (ret == -3)
@@ -128,13 +134,13 @@ int adfspart_check_EESOX_rust(struct parsed_partitions *state)
 	size_t n = 0;
 	int ret;
 
-	events = kcalloc(state->limit * ACORN_EVENT_SLACK, sizeof(*events),
-			 GFP_KERNEL);
+	events = kcalloc(ACORN_BUF_EVENTS, sizeof(*events), GFP_KERNEL);
 	if (!events)
-		return -1;
+		return 0;
 	ret = rust_adfspart_check_EESOX(state, acorn_rust_read,
+					acorn_rust_replay,
 					get_capacity(state->disk), events,
-					state->limit * ACORN_EVENT_SLACK, &n);
+					ACORN_BUF_EVENTS, &n);
 	acorn_rust_replay(state, events, n);
 	kfree(events);
 	if (ret == -3)
@@ -150,13 +156,12 @@ int adfspart_check_CUMANA_rust(struct parsed_partitions *state)
 	size_t n = 0;
 	int ret;
 
-	events = kcalloc(state->limit * ACORN_EVENT_SLACK, sizeof(*events),
-			 GFP_KERNEL);
+	events = kcalloc(ACORN_BUF_EVENTS, sizeof(*events), GFP_KERNEL);
 	if (!events)
-		return -1;
-	ret = rust_adfspart_check_CUMANA(state, acorn_rust_read, state->limit,
-					 events,
-					 state->limit * ACORN_EVENT_SLACK, &n);
+		return 0;
+	ret = rust_adfspart_check_CUMANA(state, acorn_rust_read,
+					 acorn_rust_replay, state->limit,
+					 events, ACORN_BUF_EVENTS, &n);
 	acorn_rust_replay(state, events, n);
 	kfree(events);
 	if (ret == -3)
@@ -172,14 +177,12 @@ int adfspart_check_ADFS_rust(struct parsed_partitions *state)
 	size_t n = 0;
 	int ret;
 
-	events = kcalloc(state->limit * ACORN_EVENT_SLACK, sizeof(*events),
-			 GFP_KERNEL);
+	events = kcalloc(ACORN_BUF_EVENTS, sizeof(*events), GFP_KERNEL);
 	if (!events)
-		return -1;
-	ret = rust_adfspart_check_ADFS(state, acorn_rust_read,
+		return 0;
+	ret = rust_adfspart_check_ADFS(state, acorn_rust_read, acorn_rust_replay,
 				       get_capacity(state->disk), state->limit,
-				       events,
-				       state->limit * ACORN_EVENT_SLACK, &n);
+				       events, ACORN_BUF_EVENTS, &n);
 	acorn_rust_replay(state, events, n);
 	kfree(events);
 	if (ret == -3)
