@@ -65,6 +65,9 @@
 #include "drm.c"
 #include "drm_gpuvm.c"
 #include "err.c"
+#ifdef CONFIG_FAULT_INJECTION_USERCOPY
+#include "fault_inject_usercopy.c"
+#endif
 #include "fs.c"
 #include "fwctl.c"
 #include "gpu.c"

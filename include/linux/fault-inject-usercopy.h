@@ -13,6 +13,16 @@
 
 bool should_fail_usercopy(void);
 
+#ifdef CONFIG_RUST
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/fault_inject_usercopy.rs; the declaration stays here so
+ * lib/fault-inject-usercopy.c keeps the C ABI in one place
+ * (crypto/md5.h does the same).
+ */
+bool should_fail_usercopy_rs(void);
+#endif /* CONFIG_RUST */
+
 #else
 
 static inline bool should_fail_usercopy(void) { return false; }
