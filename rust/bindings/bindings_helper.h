@@ -39,6 +39,7 @@
 #include <crypto/internal/hash.h>
 #include <crypto/md5.h>
 #include <crypto/sha1.h>
+#include <crypto/sha2.h>
 #include <crypto/sha3.h>
 #include <crypto/serpent.h>
 #include <crypto/skcipher.h>
