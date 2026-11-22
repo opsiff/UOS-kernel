@@ -201,6 +201,19 @@ config CRYPTO_NULL
 	help
 	  These are 'Null' algorithms, used by IPsec, which do nothing.
 
+config CRYPTO_NULL_RUST
+	tristate "Null algorithms (Rust)"
+	depends on RUST && CRYPTO_NULL
+	default CRYPTO_NULL
+	help
+	  This option enables the Rust implementation of the null hash and
+	  cipher algorithms. It registers the same "digest_null" shash and
+	  "ecb(cipher_null)" skcipher with the same "digest_null-generic"
+	  and "ecb-cipher_null" driver names as the C implementation. With
+	  RUST disabled or this symbol set to n the C implementation in
+	  crypto/crypto_null.c is used instead. Both register the same
+	  algorithms, so they must never be built together.
+
 config CRYPTO_PCRYPT
 	tristate "Parallel crypto engine"
 	depends on SMP
