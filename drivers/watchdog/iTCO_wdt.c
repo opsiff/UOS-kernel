@@ -63,6 +63,7 @@
 #include <linux/stringify.h>		/* For __stringify */
 #include <linux/platform_data/itco_wdt.h>
 #include <linux/mfd/intel_pmc_bxt.h>
+#include <linux/platform_data/itco_wdt_regs.h>
 
 /* Address definitions for the TCO */
 /* TCO base address */
@@ -70,22 +71,17 @@
 /* SMI Control and Enable Register */
 #define SMI_EN(p)	((p)->smi_res->start)
 
-#define TCO_RLD(p)	(TCOBASE(p) + 0x00) /* TCO Timer Reload/Curr. Value */
-#define TCOv1_TMR(p)	(TCOBASE(p) + 0x01) /* TCOv1 Timer Initial Value*/
-#define TCO_DAT_IN(p)	(TCOBASE(p) + 0x02) /* TCO Data In Register	*/
-#define TCO_DAT_OUT(p)	(TCOBASE(p) + 0x03) /* TCO Data Out Register	*/
-#define TCO1_STS(p)	(TCOBASE(p) + 0x04) /* TCO1 Status Register	*/
-#define TCO2_STS(p)	(TCOBASE(p) + 0x06) /* TCO2 Status Register	*/
-#define TCO1_CNT(p)	(TCOBASE(p) + 0x08) /* TCO1 Control Register	*/
-#define TCO2_CNT(p)	(TCOBASE(p) + 0x0a) /* TCO2 Control Register	*/
-#define TCOv2_TMR(p)	(TCOBASE(p) + 0x12) /* TCOv2 Timer Initial Value*/
+#define TCO_RLD(p)	(TCOBASE(p) + TCO_RLD_OFF)
+#define TCOv1_TMR(p)	(TCOBASE(p) + TCO_V1_TMR_OFF)
+#define TCO_DAT_IN(p)	(TCOBASE(p) + TCO_DAT_IN_OFF)
+#define TCO_DAT_OUT(p)	(TCOBASE(p) + TCO_DAT_OUT_OFF)
+#define TCO1_STS(p)	(TCOBASE(p) + TCO1_STS_OFF)
+#define TCO2_STS(p)	(TCOBASE(p) + TCO2_STS_OFF)
+#define TCO1_CNT(p)	(TCOBASE(p) + TCO1_CNT_OFF)
+#define TCO2_CNT(p)	(TCOBASE(p) + TCO2_CNT_OFF)
+#define TCOv2_TMR(p)	(TCOBASE(p) + TCO_V2_TMR_OFF)
 
-/*
- * NMI_NOW is bit 8 of TCO1_CNT register
- * Read/Write
- * This bit is implemented as RW but has no effect on HW.
- */
-#define NMI_NOW		BIT(8)
+#define NMI_NOW		TCO_NMI_NOW
 
 /* internal variables */
 struct iTCO_wdt_private {
@@ -156,16 +152,18 @@ static inline u32 no_reboot_bit(struct iTCO_wdt_private *p)
 
 	switch (p->iTCO_version) {
 	case 5:
+		enable_bit = TCO_NO_REBOOT_BIT_V5;
+		break;
 	case 3:
-		enable_bit = 0x00000010;
+		enable_bit = TCO_NO_REBOOT_BIT_V3;
 		break;
 	case 2:
-		enable_bit = 0x00000020;
+		enable_bit = TCO_NO_REBOOT_BIT_V2;
 		break;
 	case 4:
 	case 1:
 	default:
-		enable_bit = 0x00000002;
+		enable_bit = TCO_NO_REBOOT_BIT_DEF;
 		break;
 	}
 
@@ -297,11 +295,11 @@ static int iTCO_wdt_start(struct watchdog_device *wd_dev)
 
 	/* Bit 11: TCO Timer Halt -> 0 = The TCO timer is enabled to count */
 	val = inw(TCO1_CNT(p));
-	val &= 0xf7ff;
+	val &= ~TCO1_CNT_HALT;
 	outw(val, TCO1_CNT(p));
 	val = inw(TCO1_CNT(p));
 
-	if (val & 0x0800)
+	if (val & TCO1_CNT_HALT)
 		return -1;
 	return 0;
 }
@@ -313,14 +311,14 @@ static int iTCO_wdt_stop(struct watchdog_device *wd_dev)
 
 	/* Bit 11: TCO Timer Halt -> 1 = The TCO timer is disabled */
 	val = inw(TCO1_CNT(p));
-	val |= 0x0800;
+	val |= TCO1_CNT_HALT;
 	outw(val, TCO1_CNT(p));
 	val = inw(TCO1_CNT(p));
 
 	/* Set the NO_REBOOT bit to prevent later reboots, just for sure */
 	p->update_no_reboot_bit(p->no_reboot_priv, true);
 
-	if ((val & 0x0800) == 0)
+	if ((val & TCO1_CNT_HALT) == 0)
 		return -1;
 	return 0;
 }
@@ -335,7 +333,7 @@ static int iTCO_wdt_ping(struct watchdog_device *wd_dev)
 	} else if (p->iTCO_version == 1) {
 		/* Reset the timeout status bit so that the timer
 		 * needs to count down twice again before rebooting */
-		outw(0x0008, TCO1_STS(p));	/* write 1 to clear bit */
+		outw(TCO1_STS_TIMEOUT, TCO1_STS(p));	/* write 1 to clear bit */
 
 		outb(0x01, TCO_RLD(p));
 	}
@@ -360,28 +358,28 @@ static int iTCO_wdt_set_timeout(struct watchdog_device *wd_dev, unsigned int t)
 	/* "Values of 0h-3h are ignored and should not be attempted" */
 	if (tmrval < 0x04)
 		return -EINVAL;
-	if ((p->iTCO_version >= 2 && tmrval > 0x3ff) ||
-	    (p->iTCO_version == 1 && tmrval > 0x03f))
+	if ((p->iTCO_version >= 2 && tmrval > TCO_TMR_V2_MASK) ||
+	    (p->iTCO_version == 1 && tmrval > TCO_TMR_V1_MASK))
 		return -EINVAL;
 
 	/* Write new heartbeat to watchdog */
 	if (p->iTCO_version >= 2) {
 		val16 = inw(TCOv2_TMR(p));
-		val16 &= 0xfc00;
+		val16 &= TCO_TMR_V2_KEEP;
 		val16 |= tmrval;
 		outw(val16, TCOv2_TMR(p));
 		val16 = inw(TCOv2_TMR(p));
 
-		if ((val16 & 0x3ff) != tmrval)
+		if ((val16 & TCO_TMR_V2_MASK) != tmrval)
 			return -EINVAL;
 	} else if (p->iTCO_version == 1) {
 		val8 = inb(TCOv1_TMR(p));
-		val8 &= 0xc0;
+		val8 &= TCO_TMR_V1_KEEP;
 		val8 |= (tmrval & 0xff);
 		outb(val8, TCOv1_TMR(p));
 		val8 = inb(TCOv1_TMR(p));
 
-		if ((val8 & 0x3f) != tmrval)
+		if ((val8 & TCO_TMR_V1_MASK) != tmrval)
 			return -EINVAL;
 	}
 
@@ -399,14 +397,14 @@ static unsigned int iTCO_wdt_get_timeleft(struct watchdog_device *wd_dev)
 	/* read the TCO Timer */
 	if (p->iTCO_version >= 2) {
 		val16 = inw(TCO_RLD(p));
-		val16 &= 0x3ff;
+		val16 &= TCO_TMR_V2_MASK;
 
 		time_left = ticks_to_seconds(p, val16);
 	} else if (p->iTCO_version == 1) {
 		val8 = inb(TCO_RLD(p));
-		val8 &= 0x3f;
-		if (!(inw(TCO1_STS(p)) & 0x0008))
-			val8 += (inb(TCOv1_TMR(p)) & 0x3f);
+		val8 &= TCO_TMR_V1_MASK;
+		if (!(inw(TCO1_STS(p)) & TCO1_STS_TIMEOUT))
+			val8 += (inb(TCOv1_TMR(p)) & TCO_TMR_V1_MASK);
 
 		time_left = ticks_to_seconds(p, val8);
 	}
@@ -420,7 +418,7 @@ static bool iTCO_wdt_set_running(struct iTCO_wdt_private *p)
 
 	/* Bit 11: TCO Timer Halt -> 0 = The TCO timer is enabled */
 	val = inw(TCO1_CNT(p));
-	if (!(val & BIT(11))) {
+	if (!(val & TCO1_CNT_HALT)) {
 		set_bit(WDOG_HW_RUNNING, &p->wddev.status);
 		return true;
 	}
@@ -513,7 +511,7 @@ static int iTCO_wdt_probe(struct platform_device *pdev)
 		 * Disables TCO logic generating an SMI#
 		 */
 		val32 = inl(SMI_EN(p));
-		val32 &= 0xffffdfff;	/* Turn off SMI clearing watchdog */
+		val32 &= ~TCO_SMI_EN_TCO_EN;	/* Turn off SMI clearing watchdog */
 		outl(val32, SMI_EN(p));
 	}
 
@@ -533,18 +531,18 @@ static int iTCO_wdt_probe(struct platform_device *pdev)
 	case 6:
 	case 5:
 	case 4:
-		outw(0x0008, TCO1_STS(p)); /* Clear the Time Out Status bit */
-		outw(0x0002, TCO2_STS(p)); /* Clear SECOND_TO_STS bit */
+		outw(TCO1_STS_TIMEOUT, TCO1_STS(p)); /* Clear the Time Out Status bit */
+		outw(TCO2_STS_SECOND_TO, TCO2_STS(p)); /* Clear SECOND_TO_STS bit */
 		break;
 	case 3:
-		outl(0x20008, TCO1_STS(p));
+		outl(TCO1_STS_V3_CLEAR, TCO1_STS(p));
 		break;
 	case 2:
 	case 1:
 	default:
-		outw(0x0008, TCO1_STS(p)); /* Clear the Time Out Status bit */
-		outw(0x0002, TCO2_STS(p)); /* Clear SECOND_TO_STS bit */
-		outw(0x0004, TCO2_STS(p)); /* Clear BOOT_STS bit */
+		outw(TCO1_STS_TIMEOUT, TCO1_STS(p)); /* Clear the Time Out Status bit */
+		outw(TCO2_STS_SECOND_TO, TCO2_STS(p)); /* Clear SECOND_TO_STS bit */
+		outw(TCO2_STS_BOOT, TCO2_STS(p)); /* Clear BOOT_STS bit */
 		break;
 	}
 
