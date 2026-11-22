@@ -11,6 +11,17 @@
 #include <linux/time.h>
 #include "internal.h"
 
+#ifdef CONFIG_RUST
+
+/*
+ * fs/proc/loadavg_rust.rs owns the /proc/loadavg entry, its show function and
+ * proc_loadavg_init(). This file builds to an empty object on purpose, so
+ * that the entry is registered exactly once; the C implementation below is
+ * used when CONFIG_RUST=n.
+ */
+
+#else /* !CONFIG_RUST */
+
 static int loadavg_proc_show(struct seq_file *m, void *v)
 {
 	unsigned long avnrun[3];
@@ -35,3 +46,5 @@ static int __init proc_loadavg_init(void)
 	return 0;
 }
 fs_initcall(proc_loadavg_init);
+
+#endif /* CONFIG_RUST */

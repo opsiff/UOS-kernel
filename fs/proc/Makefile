@@ -20,6 +20,18 @@ ifneq ($(CONFIG_GENERIC_IRQ_SHOW),y)
 proc-y += interrupts.o
 endif
 proc-y	+= loadavg.o
+
+# fs/proc/loadavg_rust.rs is the CONFIG_RUST=y half of the unit;
+# fs/proc/loadavg.c then builds to an empty object. It is built as
+# loadavg_rust.o because kbuild picks the C rule for a loadavg.o that has both
+# a .c and a .rs source next to it. The Rust object lands in the same built-in
+# proc.o as the other /proc entries.
+ifeq ($(CONFIG_RUST),y)
+proc-y	+= loadavg_rust.o
+$(obj)/loadavg_rust.o: $(src)/loadavg_rust.rs FORCE
+	+$(call if_changed_rule,rustc_o_rs)
+endif
+
 proc-y	+= meminfo.o
 proc-y	+= stat.o
 proc-y	+= uptime.o
