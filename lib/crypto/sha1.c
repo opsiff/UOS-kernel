@@ -14,6 +14,22 @@
 #include <linux/wordpart.h>
 #include "fips-sha.h"
 
+/*
+ * The digest of the empty message.  Exported for the hardware drivers that
+ * short-circuit a zero-length hash (drivers/crypto/ccp,
+ * drivers/crypto/inside-secure, drivers/crypto/rockchip,
+ * drivers/crypto/inside-secure/safexcel and drivers/crypto/sa2ul).
+ * Defined here, in the always-built library object, so it stays available
+ * in every configuration, including the CRYPTO_SHA1_RUST one that excludes
+ * crypto/sha1.c.
+ */
+const u8 sha1_zero_message_hash[SHA1_DIGEST_SIZE] = {
+	0xda, 0x39, 0xa3, 0xee, 0x5e, 0x6b, 0x4b, 0x0d,
+	0x32, 0x55, 0xbf, 0xef, 0x95, 0x60, 0x18, 0x90,
+	0xaf, 0xd8, 0x07, 0x09
+};
+EXPORT_SYMBOL_GPL(sha1_zero_message_hash);
+
 static const struct sha1_block_state sha1_iv = {
 	.h = { SHA1_H0, SHA1_H1, SHA1_H2, SHA1_H3, SHA1_H4 },
 };
