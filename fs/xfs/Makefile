@@ -148,6 +148,20 @@ xfs-$(CONFIG_XFS_RT)		+= xfs_rtalloc.o \
 
 xfs-$(CONFIG_XFS_POSIX_ACL)	+= xfs_acl.o
 xfs-$(CONFIG_SYSCTL)		+= xfs_sysctl.o
+
+# fs/xfs/xfs_sysctl_rust.rs is the CONFIG_RUST=y half of the unit;
+# fs/xfs/xfs_sysctl.c then builds to an empty object. The Rust source is
+# named xfs_sysctl_rust.rs so kbuild picks the Rust rule for
+# xfs_sysctl_rust.o instead of the C rule for an xfs_sysctl.o that has both
+# a .c and a .rs source next to it. The Rust object is linked into the same
+# xfs.o / xfs.ko as xfs_super.o, which calls the two entry points, so it
+# works in both the built-in and the module configuration.
+ifeq ($(CONFIG_RUST),y)
+xfs-$(CONFIG_SYSCTL)		+= xfs_sysctl_rust.o
+$(obj)/xfs_sysctl_rust.o: $(src)/xfs_sysctl_rust.rs FORCE
+	+$(call if_changed_rule,rustc_o_rs)
+endif
+
 xfs-$(CONFIG_COMPAT)		+= xfs_ioctl32.o
 xfs-$(CONFIG_EXPORTFS_BLOCK_OPS)	+= xfs_pnfs.o
 
