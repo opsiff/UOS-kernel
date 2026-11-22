@@ -1163,6 +1163,20 @@ config CRYPTO_SHA512
 	  SHA-384 and SHA-512 secure hash algorithms (FIPS 180, ISO/IEC
 	  10118-3), including HMAC support.
 
+config CRYPTO_SHA512_RUST
+	tristate "SHA-384 and SHA-512 (Rust)"
+	depends on RUST && CRYPTO_SHA512
+	default CRYPTO_SHA512
+	help
+	  This option enables the Rust implementation of the SHA-384 and
+	  SHA-512 hash algorithms. It registers the same "sha384",
+	  "sha512", "hmac(sha384)" and "hmac(sha512)" shashes with the same
+	  "sha384-lib", "sha512-lib", "hmac-sha384-lib" and
+	  "hmac-sha512-lib" driver names as the C implementation. With RUST
+	  disabled or this symbol set to n the C implementation in
+	  crypto/sha512.c is used instead. Both register the same
+	  algorithms, so they must never be built together.
+
 config CRYPTO_SHA3
 	tristate "SHA-3"
 	select CRYPTO_HASH
