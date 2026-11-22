@@ -156,6 +156,13 @@ pub unsafe extern "C" fn timerqueue_iterate_next_rs(
 
 /// `__node_2_tq_linked()` (lib/timerqueue.c:86-87): `container_of()`
 /// for the `node` member of `struct timerqueue_linked_node`.
+///
+/// The C spelling applies `container_of()` twice (`rb_entry()` into
+/// `rb_node_linked`, then into `timerqueue_linked_node`); both
+/// members are the first field of their containers
+/// (include/linux/rbtree_types.h and timerqueue_types.h), so the two
+/// subtractions are zero today and collapse into this single
+/// `offset_of!`, which stays correct if the layout ever changes.
 unsafe fn tq_linked_node_of(rb: *mut bindings::rb_node) -> *mut bindings::timerqueue_linked_node {
     // SAFETY: as in tq_node_of().
     unsafe {
