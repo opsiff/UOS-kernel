@@ -15,6 +15,31 @@
 
 #include "try-catch-impl.h"
 
+/*
+ * With CONFIG_RUST the implementation lives in
+ * rust/kernel/kunit_try_catch.rs and this file keeps the C ABI and the
+ * EXPORT_SYMBOL_GPL()s. With CONFIG_RUST=n the original C implementation
+ * below is used instead, so a kernel without Rust support still links.
+ * Both exports are GPL-only, so the end state is whole-file deletion;
+ * the executable removal path lives in the module docs of
+ * rust/kernel/kunit_try_catch.rs.
+ */
+
+#ifdef CONFIG_RUST
+
+void __noreturn kunit_try_catch_throw(struct kunit_try_catch *try_catch)
+{
+	kunit_try_catch_throw_rs(try_catch);
+}
+EXPORT_SYMBOL_GPL(kunit_try_catch_throw);
+
+void kunit_try_catch_run(struct kunit_try_catch *try_catch, void *context)
+{
+	kunit_try_catch_run_rs(try_catch, context);
+}
+EXPORT_SYMBOL_GPL(kunit_try_catch_run);
+
+#else /* !CONFIG_RUST */
 void __noreturn kunit_try_catch_throw(struct kunit_try_catch *try_catch)
 {
 	try_catch->try_result = -EFAULT;
@@ -89,3 +114,4 @@ void kunit_try_catch_run(struct kunit_try_catch *try_catch, void *context)
 	try_catch->catch(try_catch->context);
 }
 EXPORT_SYMBOL_GPL(kunit_try_catch_run);
+#endif /* !CONFIG_RUST */
