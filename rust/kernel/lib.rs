@@ -87,6 +87,7 @@ pub mod dma_buf;
 pub mod driver;
 #[cfg(CONFIG_DRM = "y")]
 pub mod drm;
+pub mod efi_guid;
 pub mod error;
 #[cfg(CONFIG_FAULT_INJECTION_USERCOPY)]
 pub mod fault_inject_usercopy;
