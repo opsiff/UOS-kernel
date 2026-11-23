@@ -114,6 +114,7 @@
 #include "task.c"
 #include "time.c"
 #include "uaccess.c"
+#include "uptime.c"
 #include "usb.c"
 #include "utsname.c"
 #include "vmalloc.c"

@@ -59,3 +59,13 @@ proc-$(CONFIG_PROC_VMCORE)	+= vmcore.o
 proc-$(CONFIG_PRINTK)	+= kmsg.o
 proc-$(CONFIG_PROC_PAGE_MONITOR)	+= page.o
 proc-$(CONFIG_BOOT_CONFIG)	+= bootconfig.o
+
+# fs/proc/uptime.rs is the CONFIG_RUST=y half of the unit; fs/proc/uptime.c
+# then builds to an empty object. It is built as uptime_rust.o because kbuild
+# picks the C rule for an uptime.o that has both a .c and a .rs source next to
+# it.
+ifeq ($(CONFIG_RUST),y)
+proc-y	+= uptime_rust.o
+$(obj)/uptime_rust.o: $(src)/uptime.rs FORCE
+	+$(call if_changed_rule,rustc_o_rs)
+endif
