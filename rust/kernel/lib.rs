@@ -64,6 +64,7 @@ pub mod chacha;
 #[cfg(CONFIG_GENERIC_CSUM)]
 pub mod checksum;
 pub mod clk;
+pub mod cmpxchg_emu;
 #[cfg(CONFIG_CONFIGFS_FS)]
 pub mod configfs;
 pub mod cpu;
