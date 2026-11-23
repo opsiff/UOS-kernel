@@ -9,6 +9,10 @@
 use crate::fmt;
 use crate::prelude::*;
 
+/// KUnit static stub (function redirection) implementation, the C ABI
+/// facade for `lib/kunit/static_stub.c`.
+pub mod static_stub;
+
 /// Prints a KUnit error-level message.
 ///
 /// Public but hidden since it should only be used from KUnit generated code.
