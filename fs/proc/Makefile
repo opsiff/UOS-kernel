@@ -25,6 +25,17 @@ proc-y	+= stat.o
 proc-y	+= uptime.o
 proc-y	+= util.o
 proc-y	+= version.o
+
+# fs/proc/version_rust.rs is the CONFIG_RUST=y half of the unit;
+# fs/proc/version.c then builds to an empty object. The Rust source is named
+# version_rust.rs so kbuild picks the Rust rule for version_rust.o instead of
+# the C rule for a version.o that has both a .c and a .rs source next to it.
+ifeq ($(CONFIG_RUST),y)
+proc-y				+= version_rust.o
+$(obj)/version_rust.o: $(src)/version_rust.rs FORCE
+	+$(call if_changed_rule,rustc_o_rs)
+endif
+
 proc-y	+= softirqs.o
 proc-y	+= namespaces.o
 proc-y	+= self.o
