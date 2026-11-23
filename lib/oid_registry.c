@@ -3,6 +3,11 @@
  *
  * Copyright (C) 2012 Red Hat, Inc. All Rights Reserved.
  * Written by David Howells (dhowells@redhat.com)
+ *
+ * With CONFIG_RUST the implementation lives in rust/kernel/oid_registry.rs
+ * and this file keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  With
+ * CONFIG_RUST=n the original C implementation below is used instead, so a
+ * kernel without Rust support still links.
  */
 
 #include <linux/module.h>
@@ -12,11 +17,34 @@
 #include <linux/errno.h>
 #include <linux/bug.h>
 #include <linux/asn1.h>
-#include "oid_registry_data.c"
 
 MODULE_DESCRIPTION("OID Registry");
 MODULE_AUTHOR("Red Hat, Inc.");
 MODULE_LICENSE("GPL");
+
+#ifdef CONFIG_RUST
+
+enum OID look_up_OID(const void *data, size_t datasize)
+{
+	return look_up_OID_rs(data, datasize);
+}
+EXPORT_SYMBOL_GPL(look_up_OID);
+
+int parse_OID(const void *data, size_t datasize, enum OID *oid)
+{
+	return parse_OID_rs(data, datasize, oid);
+}
+EXPORT_SYMBOL_GPL(parse_OID);
+
+int sprint_oid(const void *data, size_t datasize, char *buffer, size_t bufsize)
+{
+	return sprint_oid_rs(data, datasize, buffer, bufsize);
+}
+EXPORT_SYMBOL_GPL(sprint_oid);
+
+#else /* !CONFIG_RUST */
+
+#include "oid_registry_data.c"
 
 /**
  * look_up_OID - Find an OID registration for the specified data
@@ -173,3 +201,5 @@ bad:
 	return -EBADMSG;
 }
 EXPORT_SYMBOL_GPL(sprint_oid);
+
+#endif /* !CONFIG_RUST */
