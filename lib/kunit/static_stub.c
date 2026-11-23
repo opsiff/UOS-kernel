@@ -4,13 +4,39 @@
  *
  * Copyright (C) 2022, Google LLC.
  * Author: David Gow <davidgow@google.com>
+ *
+ * With CONFIG_RUST the implementation lives in
+ * rust/kernel/kunit/static_stub.rs and this file keeps the C ABI and the
+ * EXPORT_SYMBOL_GPL()s.  With CONFIG_RUST=n the original C implementation
+ * below is used instead, so a kernel without Rust support still links.
  */
 
 #include <kunit/test.h>
 #include <kunit/static_stub.h>
 #include "hooks-impl.h"
 
+#ifdef CONFIG_RUST
 
+void *__kunit_get_static_stub_address_impl(struct kunit *test, void *real_fn_addr)
+{
+	return __kunit_get_static_stub_address_impl_rs(test, real_fn_addr);
+}
+
+void __kunit_activate_static_stub(struct kunit *test,
+				  void *real_fn_addr,
+				  void *replacement_addr)
+{
+	__kunit_activate_static_stub_rs(test, real_fn_addr, replacement_addr);
+}
+EXPORT_SYMBOL_GPL(__kunit_activate_static_stub);
+
+void kunit_deactivate_static_stub(struct kunit *test, void *real_fn_addr)
+{
+	kunit_deactivate_static_stub_rs(test, real_fn_addr);
+}
+EXPORT_SYMBOL_GPL(kunit_deactivate_static_stub);
+
+#else /* !CONFIG_RUST */
 /* Context for a static stub. This is stored in the resource data. */
 struct kunit_static_stub_ctx {
 	void *real_fn_addr;
@@ -121,3 +147,4 @@ void __kunit_activate_static_stub(struct kunit *test,
 	}
 }
 EXPORT_SYMBOL_GPL(__kunit_activate_static_stub);
+#endif /* !CONFIG_RUST */
