@@ -64,6 +64,7 @@ int atari_partition_rust(struct parsed_partitions *state);
 int cmdline_partition(struct parsed_partitions *state);
 int cmdline_partition_rust(struct parsed_partitions *state);
 int efi_partition(struct parsed_partitions *state);
+int efi_partition_rust(struct parsed_partitions *state);
 int ibm_partition(struct parsed_partitions *);
 int ibm_partition_rust(struct parsed_partitions *state);
 int karma_partition(struct parsed_partitions *state);
