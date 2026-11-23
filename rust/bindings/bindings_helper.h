@@ -34,6 +34,7 @@
 #include <crypto/blowfish.h>
 #include <crypto/cast5.h>
 #include <crypto/cast6.h>
+#include <crypto/chacha.h>
 #include <crypto/des.h>
 #include <crypto/hash.h>
 #include <crypto/internal/hash.h>
