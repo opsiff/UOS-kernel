@@ -9,6 +9,19 @@
 #include <linux/seq_file.h>
 #include <linux/tty_driver.h>
 
+#ifdef CONFIG_RUST
+
+/*
+ * fs/proc/consoles_rust.rs owns the seq_operations and the registration
+ * below /proc/consoles. This file keeps only the fs_initcall that runs the
+ * Rust half, so that the unit is registered exactly once; the C handlers
+ * below are used when CONFIG_RUST=n.
+ */
+extern int proc_consoles_init(void);
+fs_initcall(proc_consoles_init);
+
+#else /* !CONFIG_RUST */
+
 /*
  * This is handler for /proc/consoles
  */
@@ -114,3 +127,5 @@ static int __init proc_consoles_init(void)
 	return 0;
 }
 fs_initcall(proc_consoles_init);
+
+#endif /* CONFIG_RUST */
