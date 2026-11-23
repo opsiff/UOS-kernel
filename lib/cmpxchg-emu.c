@@ -17,6 +17,30 @@
 #include <asm-generic/rwonce.h>
 #include <linux/cmpxchg-emu.h>
 
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the emulation lives in rust/kernel/algo/cmpxchg_emu.rs;
+ * this file keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  With CONFIG_RUST=n
+ * the original C implementation below is used instead, so a kernel without
+ * Rust support still links.  The comments describing the emulation stay with
+ * the original C implementation below, like lib/sort.c does.
+ */
+
+uintptr_t cmpxchg_emu_u8(volatile u8 *p, uintptr_t old, uintptr_t new)
+{
+	return cmpxchg_emu_u8_rs(p, old, new);
+}
+EXPORT_SYMBOL_GPL(cmpxchg_emu_u8);
+
+unsigned long cmpxchg_emu_u16(volatile u16 *p, unsigned long old, unsigned long new)
+{
+	return cmpxchg_emu_u16_rs(p, old, new);
+}
+EXPORT_SYMBOL_GPL(cmpxchg_emu_u16);
+
+#else /* !CONFIG_RUST */
+
 union u8_32 {
 	u8 b[4];
 	u32 w;
@@ -73,3 +97,4 @@ unsigned long cmpxchg_emu_u16(volatile u16 *p, unsigned long old, unsigned long 
 	return (u16)old;
 }
 EXPORT_SYMBOL_GPL(cmpxchg_emu_u16);
+#endif /* !CONFIG_RUST */
