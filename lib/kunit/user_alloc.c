@@ -7,6 +7,34 @@
 #include <linux/kthread.h>
 #include <linux/mm.h>
 
+#ifdef CONFIG_RUST
+/*
+ * lib/kunit/user_alloc_rust.rs owns the two functions below and is linked
+ * into the same kunit.o / kunit.ko as this file. The thin wrappers here keep
+ * the exported symbols and their MODVERSIONS CRCs identical in both states,
+ * so the ksymtab is emitted exactly once.
+ */
+int kunit_attach_mm_rs(void);
+unsigned long kunit_vm_mmap_rs(struct kunit *test, struct file *file,
+			       unsigned long addr, unsigned long len,
+			       unsigned long prot, unsigned long flag,
+			       unsigned long offset);
+
+int kunit_attach_mm(void)
+{
+	return kunit_attach_mm_rs();
+}
+EXPORT_SYMBOL_GPL(kunit_attach_mm);
+
+unsigned long kunit_vm_mmap(struct kunit *test, struct file *file,
+			    unsigned long addr, unsigned long len,
+			    unsigned long prot, unsigned long flag,
+			    unsigned long offset)
+{
+	return kunit_vm_mmap_rs(test, file, addr, len, prot, flag, offset);
+}
+EXPORT_SYMBOL_GPL(kunit_vm_mmap);
+#else /* !CONFIG_RUST */
 struct kunit_vm_mmap_resource {
 	unsigned long addr;
 	size_t size;
@@ -113,5 +141,6 @@ unsigned long kunit_vm_mmap(struct kunit *test, struct file *file,
 	return 0;
 }
 EXPORT_SYMBOL_GPL(kunit_vm_mmap);
+#endif /* CONFIG_RUST */
 
 MODULE_IMPORT_NS("EXPORTED_FOR_KUNIT_TESTING");

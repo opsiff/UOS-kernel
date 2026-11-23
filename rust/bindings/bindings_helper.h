@@ -60,6 +60,7 @@
 #include <drm/drm_gpuvm.h>
 #include <drm/drm_ioctl.h>
 #include <keys/user-type.h>
+#include <kunit/resource.h>
 #include <kunit/test.h>
 #include <linux/auxiliary_bus.h>
 #include <linux/bitmap.h>
@@ -103,6 +104,7 @@
 #include <linux/kallsyms.h>
 #include <linux/key-type.h>
 #include <linux/key.h>
+#include <linux/kthread.h>
 #include <linux/lwq.h>
 #include <linux/mdio.h>
 #include <linux/mfd/intel_pmc_bxt.h>
