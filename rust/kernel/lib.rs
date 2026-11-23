@@ -135,6 +135,7 @@ pub mod net;
 pub mod nmi_backtrace;
 pub mod num;
 pub mod of;
+pub mod oid_registry;
 #[cfg(CONFIG_PM_OPP)]
 pub mod opp;
 pub mod page;
