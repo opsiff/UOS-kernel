@@ -46,10 +46,15 @@ put_partition(struct parsed_partitions *p, int n, sector_t from, sector_t size)
 
 /* detection routines go here in alphabetical order: */
 int adfspart_check_ADFS(struct parsed_partitions *state);
+int adfspart_check_ADFS_rust(struct parsed_partitions *state);
 int adfspart_check_CUMANA(struct parsed_partitions *state);
+int adfspart_check_CUMANA_rust(struct parsed_partitions *state);
 int adfspart_check_EESOX(struct parsed_partitions *state);
+int adfspart_check_EESOX_rust(struct parsed_partitions *state);
 int adfspart_check_ICS(struct parsed_partitions *state);
+int adfspart_check_ICS_rust(struct parsed_partitions *state);
 int adfspart_check_POWERTEC(struct parsed_partitions *state);
+int adfspart_check_POWERTEC_rust(struct parsed_partitions *state);
 int aix_partition(struct parsed_partitions *state);
 int aix_partition_rust(struct parsed_partitions *state);
 int amiga_partition(struct parsed_partitions *state);

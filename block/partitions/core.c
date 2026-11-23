@@ -19,13 +19,19 @@ static int (*const check_part[])(struct parsed_partitions *) = {
 	 * Probe partition formats with tables at disk address 0
 	 * that also have an ADFS boot block at 0xdc0.
 	 */
-#ifdef CONFIG_ACORN_PARTITION_ICS
+#if defined(CONFIG_ACORN_PARTITION_ICS) && defined(CONFIG_ACORN_PARTITION_RUST)
+	adfspart_check_ICS_rust,
+#elif defined(CONFIG_ACORN_PARTITION_ICS)
 	adfspart_check_ICS,
 #endif
-#ifdef CONFIG_ACORN_PARTITION_POWERTEC
+#if defined(CONFIG_ACORN_PARTITION_POWERTEC) && defined(CONFIG_ACORN_PARTITION_RUST)
+	adfspart_check_POWERTEC_rust,
+#elif defined(CONFIG_ACORN_PARTITION_POWERTEC)
 	adfspart_check_POWERTEC,
 #endif
-#ifdef CONFIG_ACORN_PARTITION_EESOX
+#if defined(CONFIG_ACORN_PARTITION_EESOX) && defined(CONFIG_ACORN_PARTITION_RUST)
+	adfspart_check_EESOX_rust,
+#elif defined(CONFIG_ACORN_PARTITION_EESOX)
 	adfspart_check_EESOX,
 #endif
 
@@ -35,10 +41,14 @@ static int (*const check_part[])(struct parsed_partitions *) = {
 	 * PC/BIOS partition tables, they need to come before
 	 * the msdos entry.
 	 */
-#ifdef CONFIG_ACORN_PARTITION_CUMANA
+#if defined(CONFIG_ACORN_PARTITION_CUMANA) && defined(CONFIG_ACORN_PARTITION_RUST)
+	adfspart_check_CUMANA_rust,
+#elif defined(CONFIG_ACORN_PARTITION_CUMANA)
 	adfspart_check_CUMANA,
 #endif
-#ifdef CONFIG_ACORN_PARTITION_ADFS
+#if defined(CONFIG_ACORN_PARTITION_ADFS) && defined(CONFIG_ACORN_PARTITION_RUST)
+	adfspart_check_ADFS_rust,
+#elif defined(CONFIG_ACORN_PARTITION_ADFS)
 	adfspart_check_ADFS,
 #endif
 

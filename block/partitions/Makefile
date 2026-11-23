@@ -4,7 +4,8 @@
 #
 
 obj-$(CONFIG_BLOCK) += core.o
-obj-$(CONFIG_ACORN_PARTITION) += acorn.o
+obj-$(if $(CONFIG_ACORN_PARTITION_RUST),,$(CONFIG_ACORN_PARTITION)) += acorn.o
+obj-$(CONFIG_ACORN_PARTITION_RUST) += acorn_rust.o acorn_rust_shim.o
 obj-$(if $(CONFIG_AMIGA_PARTITION_RUST),,$(CONFIG_AMIGA_PARTITION)) += amiga.o
 obj-$(CONFIG_AMIGA_PARTITION_RUST) += amiga_rust.o amiga_rust_shim.o
 obj-$(if $(CONFIG_ATARI_PARTITION_RUST),,$(CONFIG_ATARI_PARTITION)) += atari.o

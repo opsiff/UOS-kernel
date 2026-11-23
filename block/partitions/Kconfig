@@ -23,6 +23,21 @@ config ACORN_PARTITION
 	help
 	  Support hard disks partitioned under Acorn operating systems.
 
+config ACORN_PARTITION_RUST
+	bool "Acorn partition support in Rust"
+	depends on ACORN_PARTITION
+	depends on RUST
+	help
+	  Say Y here to use the Rust implementations of the Acorn partition
+	  table parsers (ICS, PowerTec, EESOX, Cumana and ADFS) instead of
+	  the C ones.
+
+	  The Rust parsers cover the whole acorn.c format family, so acorn.c
+	  stays only as the CONFIG_RUST=n fallback. Each parser follows its
+	  own CONFIG_ACORN_PARTITION_* switch, exactly like the C file does.
+
+	  If unsure, say N.
+
 config ACORN_PARTITION_CUMANA
 	bool "Cumana partition support" if PARTITION_ADVANCED
 	default y if ARCH_ACORN
