@@ -7,6 +7,11 @@
  *
  *  NOTE: All of the following functions need to be serialized
  *  to avoid races. No locking is done by this library code.
+ *
+ *  With CONFIG_RUST the implementation lives in rust/kernel/timerqueue.rs
+ *  and this file keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  With
+ *  CONFIG_RUST=n the original C implementation below is used instead, so a
+ *  kernel without Rust support still links.
  */
 
 #include <linux/bug.h>
@@ -14,6 +19,33 @@
 #include <linux/rbtree.h>
 #include <linux/export.h>
 
+#ifdef CONFIG_RUST
+
+bool timerqueue_add(struct timerqueue_head *head, struct timerqueue_node *node)
+{
+	return timerqueue_add_rs(head, node);
+}
+EXPORT_SYMBOL_GPL(timerqueue_add);
+
+bool timerqueue_del(struct timerqueue_head *head, struct timerqueue_node *node)
+{
+	return timerqueue_del_rs(head, node);
+}
+EXPORT_SYMBOL_GPL(timerqueue_del);
+
+struct timerqueue_node *timerqueue_iterate_next(struct timerqueue_node *node)
+{
+	return timerqueue_iterate_next_rs(node);
+}
+EXPORT_SYMBOL_GPL(timerqueue_iterate_next);
+
+bool timerqueue_linked_add(struct timerqueue_linked_head *head, struct timerqueue_linked_node *node)
+{
+	return timerqueue_linked_add_rs(head, node);
+}
+EXPORT_SYMBOL_GPL(timerqueue_linked_add);
+
+#else /* !CONFIG_RUST */
 #define __node_2_tq(_n) \
 	rb_entry((_n), struct timerqueue_node, node)
 
@@ -96,3 +128,5 @@ bool timerqueue_linked_add(struct timerqueue_linked_head *head, struct timerqueu
 	return rb_add_linked(&node->node, &head->rb_root, __tq_linked_less);
 }
 EXPORT_SYMBOL_GPL(timerqueue_linked_add);
+
+#endif /* CONFIG_RUST */

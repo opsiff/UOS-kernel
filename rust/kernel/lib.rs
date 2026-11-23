@@ -175,6 +175,7 @@ pub mod str;
 pub mod sync;
 pub mod task;
 pub mod time;
+pub mod timerqueue;
 #[cfg(CONFIG_TRACE_MMIO_ACCESS)]
 pub mod trace_readwrite;
 pub mod tracepoint;
