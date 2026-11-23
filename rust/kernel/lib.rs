@@ -180,6 +180,7 @@ pub mod types;
 pub mod uaccess;
 #[cfg(CONFIG_USB = "y")]
 pub mod usb;
+#[cfg(CONFIG_WATCHDOG_CORE = "y")]
 pub mod watchdog;
 pub mod workqueue;
 pub mod xarray;
