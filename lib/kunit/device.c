@@ -5,6 +5,11 @@
  * Implementation of struct kunit_device helpers for fake devices whose
  * lifecycle is managed by KUnit.
  *
+ * With CONFIG_RUST the implementation lives in rust/kernel/kunit_device.rs
+ * and this file keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  With
+ * CONFIG_RUST=n the original C implementation below is used instead, so a
+ * kernel without Rust support still links.
+ *
  * Copyright (C) 2023, Google LLC.
  * Author: David Gow <davidgow@google.com>
  */
@@ -18,6 +23,45 @@
 
 #include "device-impl.h"
 
+#ifdef CONFIG_RUST
+
+int kunit_bus_init(void)
+{
+	return kunit_bus_init_rs(THIS_MODULE);
+}
+
+void kunit_bus_shutdown(void)
+{
+	kunit_bus_shutdown_rs();
+}
+
+struct device_driver *kunit_driver_create(struct kunit *test, const char *name)
+{
+	return kunit_driver_create_rs(test, name, THIS_MODULE);
+}
+EXPORT_SYMBOL_GPL(kunit_driver_create);
+
+struct device *kunit_device_register_with_driver(struct kunit *test,
+						 const char *name,
+						 const struct device_driver *drv)
+{
+	return kunit_device_register_with_driver_rs(test, name, drv);
+}
+EXPORT_SYMBOL_GPL(kunit_device_register_with_driver);
+
+struct device *kunit_device_register(struct kunit *test, const char *name)
+{
+	return kunit_device_register_rs(test, name, THIS_MODULE);
+}
+EXPORT_SYMBOL_GPL(kunit_device_register);
+
+void kunit_device_unregister(struct kunit *test, struct device *dev)
+{
+	kunit_device_unregister_rs(test, dev);
+}
+EXPORT_SYMBOL_GPL(kunit_device_unregister);
+
+#else /* !CONFIG_RUST */
 /* Wrappers for use with kunit_add_action() */
 KUNIT_DEFINE_ACTION_WRAPPER(device_unregister_wrapper, device_unregister, struct device *);
 KUNIT_DEFINE_ACTION_WRAPPER(driver_unregister_wrapper, driver_unregister, struct device_driver *);
@@ -199,3 +243,4 @@ void kunit_device_unregister(struct kunit *test, struct device *dev)
 }
 EXPORT_SYMBOL_GPL(kunit_device_unregister);
 
+#endif /* CONFIG_RUST */
