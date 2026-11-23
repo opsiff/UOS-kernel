@@ -14,6 +14,20 @@ kunit-objs +=				test.o \
 					fwnode.o \
 					bug.o
 
+# lib/kunit/bug_rust.rs is the CONFIG_RUST=y half of the bug.o unit;
+# lib/kunit/bug.c then keeps only the EXPORT_SYMBOL_GPL()s and forwards them
+# to the Rust half.  The Rust object is linked into the same kunit.o as
+# bug.o, so the built-in configuration is covered.  With KUnit built as a
+# module the C implementation is used even when CONFIG_RUST=y, because the
+# Rust half relies on the built-in rust/helpers objects.
+ifeq ($(CONFIG_RUST),y)
+ifeq ($(CONFIG_KUNIT),y)
+kunit-objs +=				bug_rust.o
+$(obj)/bug_rust.o: $(src)/bug_rust.rs FORCE
+	+$(call if_changed_rule,rustc_o_rs)
+endif
+endif
+
 ifeq ($(CONFIG_KUNIT_DEBUGFS),y)
 kunit-objs +=				debugfs.o
 endif
