@@ -28,6 +28,7 @@
  */
 #include <linux/hrtimer_types.h>
 
+#include <crypto/aead.h>
 #include <crypto/arc4.h>
 #include <crypto/aria.h>
 #include <crypto/blake2b.h>
