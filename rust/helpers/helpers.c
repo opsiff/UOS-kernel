@@ -74,6 +74,7 @@
 #include "gpu.c"
 #include "hugetlb.c"
 #include "interrupt.c"
+#include "interval_tree.c"
 #include "io.c"
 #include "irq.c"
 #include "jump_label.c"
