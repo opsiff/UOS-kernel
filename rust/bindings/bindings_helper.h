@@ -60,6 +60,7 @@
 #include <drm/drm_gpuvm.h>
 #include <drm/drm_ioctl.h>
 #include <keys/user-type.h>
+#include <kunit/resource.h>
 #include <kunit/test.h>
 #include <linux/auxiliary_bus.h>
 #include <linux/bitmap.h>
@@ -159,6 +160,15 @@
  * structures.
  */
 #include <../../drivers/base/base.h>
+
+/*
+ * lib/kunit/bug.c keeps the suppression list head and spinlock in C (their
+ * LIST_HEAD() / DEFINE_SPINLOCK() initializers have no Rust equivalent);
+ * lib/kunit/bug_rust.rs reaches them through these accessors when
+ * CONFIG_RUST=y and CONFIG_KUNIT=y.
+ */
+struct list_head *kunit_suppress_warnings_list(void);
+spinlock_t *kunit_suppress_warnings_lock(void);
 
 #if defined(CONFIG_DRM_PANIC_SCREEN_QR_CODE)
 // Used by `#[export]` in `drivers/gpu/drm/drm_panic_helper_qr.rs`.
