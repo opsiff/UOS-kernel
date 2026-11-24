@@ -688,4 +688,19 @@ size_t zstd_compress_sequences_and_literals(zstd_cctx *cctx, void* dst, size_t d
 					    const void* literals, size_t lit_size, size_t lit_capacity,
 					    size_t decompressed_size);
 
+#ifdef CONFIG_RUST
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/zstd_common.rs; the declarations stay here so
+ * lib/zstd/common/zstd_common.c keeps the C ABI in one place
+ * (include/linux/timerqueue.h does the same).
+ */
+unsigned int zstd_version_number_rs(void);
+const char *zstd_version_string_rs(void);
+unsigned int zstd_is_error_rs(size_t code);
+const char *zstd_get_error_name_rs(size_t code);
+ZSTD_ErrorCode zstd_get_error_code_rs(size_t code);
+const char *zstd_get_error_string_rs(ZSTD_ErrorCode code);
+#endif
+
 #endif  /* LINUX_ZSTD_H */
