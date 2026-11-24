@@ -76,6 +76,7 @@ pub mod crc;
 pub mod crc32;
 pub mod cred;
 pub mod crypto_utils;
+pub mod debug_locks;
 pub mod debugfs;
 pub mod device;
 pub mod device_id;
