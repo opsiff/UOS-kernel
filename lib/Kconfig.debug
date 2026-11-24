@@ -3011,6 +3011,25 @@ config BASE64_KUNIT
 
 	  If unsure, say N.
 
+config LDM_PARTITION_KUNIT_TEST
+	bool "KUnit test for the LDM partition parser" if !KUNIT_ALL_TESTS
+	depends on KUNIT
+	depends on LDM_PARTITION_RUST
+	default KUNIT_ALL_TESTS
+	help
+	  This builds the LDM (Windows Logical Disk Manager) partition parser
+	  unit tests.
+
+	  The tests drive the Rust parser through the rust_ldm_parse() entry
+	  point with a synthetic in-memory dynamic disk: a valid database,
+	  a plain non-dynamic disk, corrupt and mismatching metadata, and a
+	  dynamic disk without data partitions.
+
+	  For more information on KUnit and unit tests in general please refer
+	  to the KUnit documentation in Documentation/dev-tools/kunit/.
+
+	  If unsure, say N.
+
 config BITS_TEST
 	tristate "KUnit test for bit functions and macros" if !KUNIT_ALL_TESTS
 	depends on KUNIT
