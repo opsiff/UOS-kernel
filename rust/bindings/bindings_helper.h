@@ -28,6 +28,14 @@
  */
 #include <linux/hrtimer_types.h>
 
+#include <crypto/aes-cbc-macs.h>
+#include <crypto/aes-cbc.h>
+#include <crypto/aes-ccm.h>
+#include <crypto/aes-ctr.h>
+#include <crypto/aes-ecb.h>
+#include <crypto/aes-gcm.h>
+#include <crypto/aes-xts.h>
+#include <crypto/aes.h>
 #include <crypto/arc4.h>
 #include <crypto/aria.h>
 #include <crypto/blake2b.h>
@@ -37,6 +45,7 @@
 #include <crypto/chacha.h>
 #include <crypto/des.h>
 #include <crypto/hash.h>
+#include <crypto/internal/aead.h>
 #include <crypto/internal/hash.h>
 #include <crypto/internal/skcipher.h>
 #include <crypto/md5.h>
