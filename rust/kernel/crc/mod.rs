@@ -43,6 +43,8 @@ pub(crate) mod crc_t10diftable;
 mod tests {
     use super::*;
 
+    #[cfg(CONFIG_CRC16)]
+    #[test]
     fn crc16_check() {
         // CRC-16/ARC check value for "123456789".
         assert_eq!(crc16::crc16(0, b"123456789"), 0xBB3D);
@@ -50,6 +52,8 @@ mod tests {
         assert_eq!(crc16::crc16(0, b"A"), 0x30C0);
     }
 
+    #[cfg(CONFIG_CRC16)]
+    #[test]
     fn crc16_matches_bitwise_reference() {
         // Mirrors crc_ref() in lib/crc/tests/crc_kunit.c for the crc16
         // variant: 16 bits, little-endian, poly 0xa001.
@@ -78,12 +82,16 @@ mod tests {
         }
     }
 
+    #[cfg(CONFIG_CRC8)]
+    #[test]
     fn crc8_check() {
         // CRC-8 (poly 0x07) check value for "123456789".
         assert_eq!(crc8::crc8(&crc8table::CRC8_TABLE, b"123456789", 0), 0xf4);
         assert_eq!(crc8::crc8(&crc8table::CRC8_TABLE, b"", 0), 0x00);
     }
 
+    #[cfg(CONFIG_CRC8)]
+    #[test]
     fn crc8_matches_bitwise_reference() {
         // Mirrors the msb-first CRC-8 bit-at-a-time reference for poly 0x07.
         fn crc8_ref(mut crc: u8, data: &[u8], poly: u8) -> u8 {
@@ -114,6 +122,8 @@ mod tests {
         }
     }
 
+    #[cfg(CONFIG_CRC7)]
+    #[test]
     fn crc7_be_check() {
         // CRC-7/MMC (poly 0x09) check value for "123456789", left-aligned.
         assert_eq!(crc7::crc7_be(0, b"123456789"), 0xea);
@@ -122,6 +132,8 @@ mod tests {
         assert_eq!(crc7::crc7_be(0, &[0x40, 0x00, 0x00, 0x00, 0x00]), 0x94);
     }
 
+    #[cfg(CONFIG_CRC7)]
+    #[test]
     fn crc7_be_matches_bitwise_reference() {
         // Mirrors crc_ref() in lib/crc/tests/crc_kunit.c for the crc7
         // variant: 7 bits, big-endian, poly 0x09. crc7_be() left-aligns the
@@ -156,12 +168,16 @@ mod tests {
         }
     }
 
+    #[cfg(CONFIG_CRC4)]
+    #[test]
     fn crc4_check() {
         assert_eq!(crc4::crc4(0, 0x123, 12), 0x3);
         assert_eq!(crc4::crc4(0, 1, 1), 0x7);
         assert_eq!(crc4::crc4(0, 0, 0), 0x0);
     }
 
+    #[cfg(CONFIG_CRC4)]
+    #[test]
     fn crc4_matches_bitwise_reference() {
         // Mirrors the msb-first CRC-4 bit-at-a-time reference for poly
         // 0b10111 (register feedback 0x07).
@@ -197,6 +213,8 @@ mod tests {
         }
     }
 
+    #[cfg(CONFIG_CRC_CCITT)]
+    #[test]
     fn crc_ccitt_check() {
         // CRC-CCITT (X.25) check value for "123456789", seeded with 0xffff.
         assert_eq!(crc_ccitt::crc_ccitt(0xffff, b"123456789"), 0x6f91);
@@ -206,6 +224,8 @@ mod tests {
         assert_eq!(crc_ccitt::crc_ccitt(0x0000, b""), 0x0000);
     }
 
+    #[cfg(CONFIG_CRC_CCITT)]
+    #[test]
     fn crc_ccitt_matches_bitwise_reference() {
         // Mirrors the bit-at-a-time reflected CRC-CCITT reference for poly
         // 0x8408 (the reflected form of 0x1021).
@@ -234,6 +254,8 @@ mod tests {
         }
     }
 
+    #[cfg(CONFIG_CRC_ITU_T)]
+    #[test]
     fn crc_itu_t_check() {
         // CRC-16/XMODEM check value for "123456789", seeded with 0x0000.
         assert_eq!(crc_itu_t::crc_itu_t(0x0000, b"123456789"), 0x31c3);
@@ -243,6 +265,8 @@ mod tests {
         assert_eq!(crc_itu_t::crc_itu_t(0x0000, b""), 0x0000);
     }
 
+    #[cfg(CONFIG_CRC_ITU_T)]
+    #[test]
     fn crc_itu_t_matches_bitwise_reference() {
         // Mirrors the bit-at-a-time MSB-first CRC-ITU-T reference for poly
         // 0x1021.
@@ -271,18 +295,24 @@ mod tests {
         }
     }
 
+    #[cfg(CONFIG_CRC64)]
+    #[test]
     fn crc64_be_check() {
         // CRC-64/ECMA-182 check value for "123456789", seeded with 0.
         assert_eq!(crc64::crc64_be(0, b"123456789"), 0x6c40_df5f_0b49_7347);
         assert_eq!(crc64::crc64_be(0, b""), 0);
     }
 
+    #[cfg(CONFIG_CRC64)]
+    #[test]
     fn crc64_nvme_check() {
         // CRC64-NVMe of "123456789" seeded with 0, from the bit oracle.
         assert_eq!(crc64::crc64_nvme(0, b"123456789"), 0xae8b_1486_0a79_9888);
         assert_eq!(crc64::crc64_nvme(0, b""), 0);
     }
 
+    #[cfg(CONFIG_CRC64)]
+    #[test]
     fn crc64_be_matches_bitwise_reference() {
         // Mirrors the bit-at-a-time MSB-first ECMA-182 reference for poly
         // 0x42f0e1eba9ea3693.
@@ -316,6 +346,8 @@ mod tests {
         }
     }
 
+    #[cfg(CONFIG_CRC64)]
+    #[test]
     fn crc64_nvme_matches_bitwise_reference() {
         // Mirrors the bit-at-a-time LSB-first NVMe reference for poly
         // 0x9a6c9329ac4bc9b5, with the seed and result inversion.
@@ -350,12 +382,16 @@ mod tests {
         }
     }
 
+    #[cfg(CONFIG_CRC_T10DIF)]
+    #[test]
     fn crc_t10dif_check() {
         // CRC-16/T10-DIF check value for "123456789", seeded with 0.
         assert_eq!(crc_t10dif::crc_t10dif_update(0, b"123456789"), 0xd0db);
         assert_eq!(crc_t10dif::crc_t10dif_update(0, b""), 0);
     }
 
+    #[cfg(CONFIG_CRC_T10DIF)]
+    #[test]
     fn crc_t10dif_matches_bitwise_reference() {
         // Mirrors the bit-at-a-time MSB-first CRC-T10-DIF reference for poly
         // 0x8bb7.
