@@ -191,6 +191,19 @@ config IBM_PARTITION_RUST
 
 	  If unsure, say N.
 
+config LDM_PARTITION_RUST
+	bool "Windows Logical Disk Manager support in Rust"
+	depends on LDM_PARTITION
+	depends on RUST
+	help
+	  Say Y here to use the Rust implementation of the Windows Logical
+	  Disk Manager (dynamic disk) partition parser instead of the C one.
+
+	  The Rust parser covers the whole PRIVHEAD/TOCBLOCK/VMDB/VBLK
+	  database walk, so ldm.c stays only as the CONFIG_RUST=n fallback.
+
+	  If unsure, say N.
+
 config MAC_PARTITION
 	bool "Macintosh partition map support" if PARTITION_ADVANCED
 	default y if (MAC || PPC_PMAC)
