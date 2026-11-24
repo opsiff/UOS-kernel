@@ -28,6 +28,22 @@ $(obj)/bug_rust.o: $(src)/bug_rust.rs FORCE
 endif
 endif
 
+# lib/kunit/assert_rust.rs is the CONFIG_RUST=y half of the assert.o unit;
+# lib/kunit/assert.c then keeps only the EXPORT_SYMBOL_GPL()s (and the
+# VISIBLE_IF_KUNIT symbols called from assert_test.c) and forwards them to
+# the Rust half.  The Rust object is linked into the same kunit.o as
+# assert.o, so the built-in configuration is covered; both halves format
+# through the same string_stream_add() backend.  With KUnit built as a
+# module the C implementation is used even when CONFIG_RUST=y, mirroring
+# the bug_rust.o gate.
+ifeq ($(CONFIG_RUST),y)
+ifeq ($(CONFIG_KUNIT),y)
+kunit-objs +=				assert_rust.o
+$(obj)/assert_rust.o: $(src)/assert_rust.rs FORCE
+	+$(call if_changed_rule,rustc_o_rs)
+endif
+endif
+
 ifeq ($(CONFIG_KUNIT_DEBUGFS),y)
 kunit-objs +=				debugfs.o
 endif
