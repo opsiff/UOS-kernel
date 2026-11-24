@@ -831,6 +831,18 @@ config CRYPTO_CHACHA20
 	  reduced security margin but increased performance.  It can be needed
 	  in some performance-sensitive scenarios.
 
+config CRYPTO_CHACHA20_RUST
+	tristate "ChaCha stream ciphers (Rust)"
+	depends on RUST && CRYPTO_CHACHA20
+	default CRYPTO_CHACHA20
+	help
+	  This option enables the Rust implementation of the ChaCha20,
+	  XChaCha20, and XChaCha12 stream ciphers. It registers the same
+	  "chacha20", "xchacha20", and "xchacha12" skciphers with the same
+	  "*-lib" driver names as the C implementation. With RUST disabled
+	  or this symbol set to n the C implementation in crypto/chacha.c
+	  is used instead.
+
 config CRYPTO_CBC
 	tristate "CBC (Cipher Block Chaining)"
 	select CRYPTO_SKCIPHER
