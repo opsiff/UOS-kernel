@@ -45,3 +45,24 @@ __rust_helper bool rust_helper_kunit_is_err_or_null(const void *ptr)
 {
 	return IS_ERR_OR_NULL(ptr);
 }
+__rust_helper void rust_helper_kunit_try_catch_fault_loc(struct kunit *test,
+							 const char *file, int line)
+{
+	kunit_err(test, "try faulted: last line seen %s:%d\n", file, line);
+}
+
+__rust_helper void rust_helper_kunit_try_catch_fault(struct kunit *test)
+{
+	kunit_err(test, "try faulted\n");
+}
+
+__rust_helper void rust_helper_kunit_try_catch_timeout(struct kunit *test)
+{
+	kunit_err(test, "try timed out\n");
+}
+
+__rust_helper void rust_helper_kunit_try_catch_unknown(struct kunit *test,
+						       int exit_code)
+{
+	kunit_err(test, "Unknown error: %d\n", exit_code);
+}

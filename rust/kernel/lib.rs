@@ -120,6 +120,8 @@ pub mod irq;
 pub mod jump_label;
 #[cfg(CONFIG_KUNIT)]
 pub mod kunit;
+#[cfg(CONFIG_KUNIT)]
+pub mod kunit_try_catch;
 pub mod list;
 pub mod lwq;
 pub mod maple_tree;

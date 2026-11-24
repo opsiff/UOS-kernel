@@ -55,6 +55,19 @@ void kunit_try_catch_run(struct kunit_try_catch *try_catch, void *context);
 
 void __noreturn kunit_try_catch_throw(struct kunit_try_catch *try_catch);
 
+#ifdef CONFIG_RUST
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/kunit_try_catch.rs and lib/kunit/try-catch.c forwards to
+ * these entry points. The names disappear once the C file is deleted
+ * (see the removal path in the module docs of
+ * rust/kernel/kunit_try_catch.rs).
+ */
+void kunit_try_catch_run_rs(struct kunit_try_catch *try_catch, void *context);
+
+void __noreturn kunit_try_catch_throw_rs(struct kunit_try_catch *try_catch);
+#endif /* CONFIG_RUST */
+
 static inline int kunit_try_catch_get_result(struct kunit_try_catch *try_catch)
 {
 	return try_catch->try_result;
