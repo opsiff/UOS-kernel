@@ -54,6 +54,7 @@ obj-$(CONFIG_CRYPTO_WP512_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_SHA512_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_SHA256_RUST) += kernel/crypto/
 obj-$(CONFIG_CRYPTO_NULL_RUST) += kernel/crypto/
+obj-$(CONFIG_CRYPTO_AES_RUST) += kernel/crypto/
 obj-$(CONFIG_LWQ_TEST) += kernel/
 
 always-$(CONFIG_RUST) += uapi/uapi_generated.rs

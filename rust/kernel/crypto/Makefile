@@ -29,4 +29,5 @@ obj-$(CONFIG_CRYPTO_WP512_RUST) += wp512_shash.o
 obj-$(CONFIG_CRYPTO_SHA512_RUST) += sha512.o
 obj-$(CONFIG_CRYPTO_SHA256_RUST) += sha256.o
 obj-$(CONFIG_CRYPTO_NULL_RUST) += crypto_null.o
+obj-$(CONFIG_CRYPTO_AES_RUST) += aes.o
 obj-$(CONFIG_CRYPTO_CHACHA20_RUST) += chacha_skcipher.o
