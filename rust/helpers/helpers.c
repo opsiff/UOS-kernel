@@ -125,3 +125,4 @@
 #include "wait.c"
 #include "workqueue.c"
 #include "xarray.c"
+#include "zstd.c"
