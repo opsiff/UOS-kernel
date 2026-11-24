@@ -109,5 +109,20 @@ void __kunit_activate_static_stub(struct kunit *test,
  */
 void kunit_deactivate_static_stub(struct kunit *test, void *real_fn_addr);
 
+#ifdef CONFIG_RUST
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/kunit/static_stub.rs; the declarations stay here so
+ * lib/kunit/static_stub.c keeps the C ABI in one place
+ * (include/linux/lwq.h does the same).
+ */
+void *__kunit_get_static_stub_address_impl_rs(struct kunit *test,
+					      void *real_fn_addr);
+void __kunit_activate_static_stub_rs(struct kunit *test,
+				     void *real_fn_addr,
+				     void *replacement_addr);
+void kunit_deactivate_static_stub_rs(struct kunit *test, void *real_fn_addr);
+#endif
+
 #endif
 #endif
