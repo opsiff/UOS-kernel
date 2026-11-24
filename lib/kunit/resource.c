@@ -9,7 +9,7 @@
 #include <kunit/resource.h>
 #include <kunit/test.h>
 #include <linux/kref.h>
-
+#if !defined(CONFIG_RUST)
 /*
  * Used for static resources and when a kunit_resource * has been created by
  * kunit_alloc_resource().  When an init function is supplied, @data is passed
@@ -176,3 +176,85 @@ void kunit_release_action(struct kunit *test,
 	}
 }
 EXPORT_SYMBOL_GPL(kunit_release_action);
+#endif /* !CONFIG_RUST */
+
+#ifdef CONFIG_RUST
+/*
+ * With CONFIG_RUST the implementation lives in resource_rust.rs, which is
+ * linked into the same kunit.o / kunit.ko as this file (the
+ * user_alloc_rust.rs precedent).  This block keeps the seven
+ * EXPORT_SYMBOL_GPL()s as the C ABI carrier in every state, so the
+ * ksymtab entries and the MODVERSIONS CRCs stay identical between the
+ * two states.  With CONFIG_RUST=n the original implementation above is
+ * used instead, and the KUNIT_ASSERT_NOT_NULL_MSG() location it reports
+ * keeps the exact __FILE__/__LINE__ values of the pre-Rust file, which
+ * the Rust half also reports.
+ */
+int __kunit_add_resource_rs(struct kunit *test,
+			    kunit_resource_init_t init,
+			    kunit_resource_free_t free,
+			    struct kunit_resource *res,
+			    void *data);
+void kunit_remove_resource_rs(struct kunit *test, struct kunit_resource *res);
+int kunit_destroy_resource_rs(struct kunit *test, kunit_resource_match_t match,
+			      void *match_data);
+int kunit_add_action_rs(struct kunit *test, void (*action)(void *), void *ctx);
+int kunit_add_action_or_reset_rs(struct kunit *test, void (*action)(void *),
+				 void *ctx);
+void kunit_remove_action_rs(struct kunit *test, void (*action)(void *),
+			    void *ctx);
+void kunit_release_action_rs(struct kunit *test, void (*action)(void *),
+			     void *ctx);
+
+int __kunit_add_resource(struct kunit *test,
+			 kunit_resource_init_t init,
+			 kunit_resource_free_t free,
+			 struct kunit_resource *res,
+			 void *data)
+{
+	return __kunit_add_resource_rs(test, init, free, res, data);
+}
+EXPORT_SYMBOL_GPL(__kunit_add_resource);
+
+void kunit_remove_resource(struct kunit *test, struct kunit_resource *res)
+{
+	kunit_remove_resource_rs(test, res);
+}
+EXPORT_SYMBOL_GPL(kunit_remove_resource);
+
+int kunit_destroy_resource(struct kunit *test, kunit_resource_match_t match,
+			   void *match_data)
+{
+	return kunit_destroy_resource_rs(test, match, match_data);
+}
+EXPORT_SYMBOL_GPL(kunit_destroy_resource);
+
+int kunit_add_action(struct kunit *test, void (*action)(void *), void *ctx)
+{
+	return kunit_add_action_rs(test, action, ctx);
+}
+EXPORT_SYMBOL_GPL(kunit_add_action);
+
+int kunit_add_action_or_reset(struct kunit *test, void (*action)(void *),
+			      void *ctx)
+{
+	return kunit_add_action_or_reset_rs(test, action, ctx);
+}
+EXPORT_SYMBOL_GPL(kunit_add_action_or_reset);
+
+void kunit_remove_action(struct kunit *test,
+			void (*action)(void *),
+			void *ctx)
+{
+	kunit_remove_action_rs(test, action, ctx);
+}
+EXPORT_SYMBOL_GPL(kunit_remove_action);
+
+void kunit_release_action(struct kunit *test,
+			 void (*action)(void *),
+			 void *ctx)
+{
+	kunit_release_action_rs(test, action, ctx);
+}
+EXPORT_SYMBOL_GPL(kunit_release_action);
+#endif /* CONFIG_RUST */

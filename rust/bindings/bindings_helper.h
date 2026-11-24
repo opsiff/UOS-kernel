@@ -115,6 +115,7 @@
 #include <linux/kallsyms.h>
 #include <linux/key-type.h>
 #include <linux/key.h>
+#include <linux/kref.h>
 #include <linux/kthread.h>
 #include <linux/lwq.h>
 #include <linux/mdio.h>

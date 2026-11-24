@@ -22,6 +22,16 @@ __rust_helper void rust_helper_list_add_rcu(struct list_head *new, struct list_h
 	list_add_rcu(new, head);
 }
 
+__rust_helper void rust_helper_list_del_init(struct list_head *entry)
+{
+	list_del_init(entry);
+}
+
+__rust_helper int rust_helper_list_empty(const struct list_head *head)
+{
+	return list_empty(head);
+}
+
 __rust_helper void rust_helper_list_del_rcu(struct list_head *entry)
 {
 	list_del_rcu(entry);
