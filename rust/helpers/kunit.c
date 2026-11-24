@@ -4,6 +4,7 @@
 #include <kunit/test-bug.h>
 #include <kunit/test.h>
 #include <linux/err.h>
+#include <linux/mm.h>
 #include <linux/slab.h>
 
 __rust_helper struct kunit *rust_helper_kunit_get_current_test(void)
@@ -65,4 +66,8 @@ __rust_helper void rust_helper_kunit_try_catch_unknown(struct kunit *test,
 						       int exit_code)
 {
 	kunit_err(test, "Unknown error: %d\n", exit_code);
+}
+__rust_helper void rust_helper_kunit_set_task_size(struct mm_struct *mm)
+{
+	mm->task_size = TASK_SIZE;
 }
