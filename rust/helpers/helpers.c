@@ -107,6 +107,9 @@
 #include "scatterlist.c"
 #include "sched.c"
 #include "security.c"
+#ifdef CONFIG_SG_POOL
+#include "sg_pool.c"
+#endif
 #include "serdev.c"
 #include "signal.c"
 #include "slab.c"
