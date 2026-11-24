@@ -112,6 +112,7 @@ pub mod impl_flags;
 pub mod init;
 pub mod interop;
 pub mod interrupt;
+pub mod interval_tree;
 pub mod io;
 pub mod ioctl;
 pub mod iommu;
