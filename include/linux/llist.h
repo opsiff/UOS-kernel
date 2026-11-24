@@ -314,4 +314,16 @@ extern bool llist_del_first_this(struct llist_head *head,
 
 struct llist_node *llist_reverse_order(struct llist_node *head);
 
+#ifdef CONFIG_RUST
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/llist.rs; the declarations stay here so lib/llist.c
+ * keeps the C ABI in one place (include/linux/lwq.h and
+ * include/linux/timerqueue.h do the same).
+ */
+struct llist_node *llist_del_first_rs(struct llist_head *head);
+bool llist_del_first_this_rs(struct llist_head *head, struct llist_node *this);
+struct llist_node *llist_reverse_order_rs(struct llist_node *head);
+#endif
+
 #endif /* LLIST_H */

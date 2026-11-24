@@ -9,10 +9,38 @@
  *
  * Copyright 2010,2011 Intel Corp.
  *   Author: Huang Ying <ying.huang@intel.com>
+ *
+ * With CONFIG_RUST the implementation lives in rust/kernel/llist.rs
+ * and this file keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  With
+ * CONFIG_RUST=n the original C implementation below is used instead, so a
+ * kernel without Rust support still links.
  */
 #include <linux/kernel.h>
 #include <linux/export.h>
 #include <linux/llist.h>
+
+#ifdef CONFIG_RUST
+
+struct llist_node *llist_del_first(struct llist_head *head)
+{
+	return llist_del_first_rs(head);
+}
+EXPORT_SYMBOL_GPL(llist_del_first);
+
+bool llist_del_first_this(struct llist_head *head,
+			  struct llist_node *this)
+{
+	return llist_del_first_this_rs(head, this);
+}
+EXPORT_SYMBOL_GPL(llist_del_first_this);
+
+struct llist_node *llist_reverse_order(struct llist_node *head)
+{
+	return llist_reverse_order_rs(head);
+}
+EXPORT_SYMBOL_GPL(llist_reverse_order);
+
+#else /* !CONFIG_RUST */
 
 /**
  * llist_del_first - delete the first entry of lock-less list
@@ -92,3 +120,5 @@ struct llist_node *llist_reverse_order(struct llist_node *head)
 	return new_head;
 }
 EXPORT_SYMBOL_GPL(llist_reverse_order);
+
+#endif /* !CONFIG_RUST */
