@@ -190,6 +190,7 @@ pub mod workqueue;
 pub mod xarray;
 #[cfg(CONFIG_XXHASH)]
 pub mod xxhash;
+pub mod zstd_common;
 
 #[doc(hidden)]
 pub use bindings;
