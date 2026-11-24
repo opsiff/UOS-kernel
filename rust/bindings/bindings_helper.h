@@ -171,6 +171,15 @@
 struct list_head *kunit_suppress_warnings_list(void);
 spinlock_t *kunit_suppress_warnings_lock(void);
 
+/*
+ * lib/kunit/string-stream.h lives outside the include paths visible to
+ * bindgen; lib/kunit/assert_rust.rs reaches the KUnit string_stream printer
+ * through this declaration when CONFIG_RUST=y and CONFIG_KUNIT=y.  The
+ * stream struct itself stays opaque: the Rust half only passes pointers.
+ */
+struct string_stream;
+int string_stream_add(struct string_stream *stream, const char *fmt, ...);
+
 #if defined(CONFIG_DRM_PANIC_SCREEN_QR_CODE)
 // Used by `#[export]` in `drivers/gpu/drm/drm_panic_helper_qr.rs`.
 #include <drm/drm_panic_helper.h>

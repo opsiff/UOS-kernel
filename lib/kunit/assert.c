@@ -10,6 +10,9 @@
 #include <kunit/visibility.h>
 
 #include "string-stream.h"
+#include "assert-impl.h"
+
+#if !(defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_KUNIT))
 
 void kunit_assert_prologue(const struct kunit_loc *loc,
 			   enum kunit_assert_type type,
@@ -273,3 +276,109 @@ void kunit_mem_assert_format(const struct kunit_assert *assert,
 	}
 }
 EXPORT_SYMBOL_GPL(kunit_mem_assert_format);
+#endif /* !CONFIG_RUST or KUnit as a module */
+
+#if defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_KUNIT)
+/*
+ * With CONFIG_RUST the implementation lives in assert_rust.rs;
+ * assert-impl.h declares the twelve *_rs C ABI symbols, mirroring the
+ * original functions one-to-one.  This block keeps the exported API (and
+ * the VISIBLE_IF_KUNIT symbols still called from lib/kunit/assert_test.c)
+ * as the C ABI carrier and forwards every call to the Rust half.  With
+ * CONFIG_RUST=n, or with KUnit built as a module, the original
+ * implementation above is used instead.  Both halves format through the
+ * same string_stream_add() backend, so the produced text is
+ * byte-identical across the two states.
+ */
+
+void kunit_assert_prologue(const struct kunit_loc *loc,
+			   enum kunit_assert_type type,
+			   struct string_stream *stream)
+{
+	kunit_assert_prologue_rs(loc, type, stream);
+}
+EXPORT_SYMBOL_GPL(kunit_assert_prologue);
+
+VISIBLE_IF_KUNIT
+void kunit_assert_print_msg(const struct va_format *message,
+			    struct string_stream *stream)
+{
+	kunit_assert_print_msg_rs(message, stream);
+}
+
+void kunit_fail_assert_format(const struct kunit_assert *assert,
+			      const struct va_format *message,
+			      struct string_stream *stream)
+{
+	kunit_fail_assert_format_rs(assert, message, stream);
+}
+EXPORT_SYMBOL_GPL(kunit_fail_assert_format);
+
+void kunit_unary_assert_format(const struct kunit_assert *assert,
+			       const struct va_format *message,
+			       struct string_stream *stream)
+{
+	kunit_unary_assert_format_rs(assert, message, stream);
+}
+EXPORT_SYMBOL_GPL(kunit_unary_assert_format);
+
+void kunit_ptr_not_err_assert_format(const struct kunit_assert *assert,
+				     const struct va_format *message,
+				     struct string_stream *stream)
+{
+	kunit_ptr_not_err_assert_format_rs(assert, message, stream);
+}
+EXPORT_SYMBOL_GPL(kunit_ptr_not_err_assert_format);
+
+VISIBLE_IF_KUNIT bool is_literal(const char *text, long long value)
+{
+	return is_literal_rs(text, value);
+}
+
+void kunit_binary_assert_format(const struct kunit_assert *assert,
+				const struct va_format *message,
+				struct string_stream *stream)
+{
+	kunit_binary_assert_format_rs(assert, message, stream);
+}
+EXPORT_SYMBOL_GPL(kunit_binary_assert_format);
+
+void kunit_binary_ptr_assert_format(const struct kunit_assert *assert,
+				    const struct va_format *message,
+				    struct string_stream *stream)
+{
+	kunit_binary_ptr_assert_format_rs(assert, message, stream);
+}
+EXPORT_SYMBOL_GPL(kunit_binary_ptr_assert_format);
+
+VISIBLE_IF_KUNIT bool is_str_literal(const char *text, const char *value)
+{
+	return is_str_literal_rs(text, value);
+}
+
+void kunit_binary_str_assert_format(const struct kunit_assert *assert,
+				    const struct va_format *message,
+				    struct string_stream *stream)
+{
+	kunit_binary_str_assert_format_rs(assert, message, stream);
+}
+EXPORT_SYMBOL_GPL(kunit_binary_str_assert_format);
+
+VISIBLE_IF_KUNIT
+void kunit_assert_hexdump(struct string_stream *stream,
+			  const void *buf,
+			  const void *compared_buf,
+			  const size_t len)
+{
+	kunit_assert_hexdump_rs(stream, buf, compared_buf, len);
+}
+
+void kunit_mem_assert_format(const struct kunit_assert *assert,
+			     const struct va_format *message,
+			     struct string_stream *stream)
+{
+	kunit_mem_assert_format_rs(assert, message, stream);
+}
+EXPORT_SYMBOL_GPL(kunit_mem_assert_format);
+
+#endif /* defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_KUNIT) */
