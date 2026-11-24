@@ -17,6 +17,7 @@
 
 struct device;
 struct device_driver;
+struct module;
 
 /**
  * kunit_driver_create() - Create a struct device_driver attached to the kunit_bus
@@ -74,6 +75,22 @@ struct device *kunit_device_register_with_driver(struct kunit *test,
  * a driver, cleans it up as well.
  */
 void kunit_device_unregister(struct kunit *test, struct device *dev);
+
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/kunit_device.rs and lib/kunit/device.c forwards through these
+ * symbols.  Remove together with the forwarders.
+ */
+#ifdef CONFIG_RUST
+struct device_driver *kunit_driver_create_rs(struct kunit *test, const char *name,
+					     struct module *owner);
+struct device *kunit_device_register_with_driver_rs(struct kunit *test,
+						    const char *name,
+						    const struct device_driver *drv);
+struct device *kunit_device_register_rs(struct kunit *test, const char *name,
+					struct module *owner);
+void kunit_device_unregister_rs(struct kunit *test, struct device *dev);
+#endif
 
 #endif
 
