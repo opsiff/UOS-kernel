@@ -10,6 +10,7 @@
 //! | --- | --- | --- |
 //! | `sort` | `sort_r()` in `lib/sort.c` | Rust owns the algorithm; `kernel::sort` is the C-ABI facade |
 //! | [`rcuref`] | `rcuref_get_slowpath()` / `rcuref_put_slowpath()` in `lib/rcuref.c` | Rust owns the slowpaths; `kernel::rcuref` is the C-ABI facade |
+//! | [`cmpxchg_emu`] | `cmpxchg_emu_u8()` / `cmpxchg_emu_u16()` in `lib/cmpxchg-emu.c` | Rust owns the emulation; `kernel::cmpxchg_emu` is the C-ABI facade |
 //! | [`blake2b`] | `blake2b_update()` / `blake2b_final()` in `lib/crypto/blake2b.c` | Rust owns the algorithm; `kernel::blake2b` is the C-ABI facade |
 //! | [`sha3`] | `__sha3_update()` / `sha3_final()` / `shake_squeeze()` / `sha3_*()` / `shake*()` in `lib/crypto/sha3.c` | Rust owns the algorithm; `kernel::sha3` is the C-ABI facade |
 //! | [`crc32table`] | `crc32_le()` / `crc32_be()` / `crc32c()` in `lib/crc/crc32-main.c` | Rust owns the tables; `kernel::crc32` is the C-ABI facade |
@@ -68,6 +69,7 @@ pub mod bsearch;
 pub mod bitrevtable;
 #[cfg(CONFIG_CRYPTO_LIB_BLAKE2B)]
 pub mod blake2b;
+pub mod cmpxchg_emu;
 #[cfg(CONFIG_CRC32)]
 pub mod crc32table;
 pub mod div64;
@@ -475,5 +477,83 @@ mod tests {
         let a = Atomic::new(RELEASED as i32);
         assert!(!put_slowpath(&a, NOREF));
         assert_eq!(a.load(Relaxed), RELEASED as i32);
+    }
+
+    #[test]
+    fn cmpxchg_u8_success_and_mismatch() {
+        let mut word: u32 = 0;
+        let p = core::ptr::addr_of_mut!(word).cast::<u8>();
+        let init: [u8; 4] = [0xaa, 0xbb, 0xcc, 0xdd];
+        for i in 0..4usize {
+            word = u32::from_ne_bytes(init);
+
+            // SAFETY: p.add(i) stays inside the live 4-byte word; the
+            // emulation accesses the word atomically, as its contract
+            // requires.
+            let ret = unsafe { cmpxchg_emu::cmpxchg_u8(p.add(i), init[i] as usize, 0x77) };
+            assert_eq!(ret, init[i] as usize);
+            let mut expected = init;
+            expected[i] = 0x77;
+            assert_eq!(word, u32::from_ne_bytes(expected));
+
+            // Mismatch: the byte keeps its value and the word is untouched.
+            word = u32::from_ne_bytes(init);
+
+            // SAFETY: as above.
+            let ret = unsafe { cmpxchg_emu::cmpxchg_u8(p.add(i), (init[i] ^ 0xff) as usize, 0x77) };
+            assert_eq!(ret, init[i] as usize);
+            assert_eq!(word, u32::from_ne_bytes(init));
+
+            // Full-width old whose low byte matches: the C compares at full
+            // width, so this must not write, and the byte value comes back.
+            word = u32::from_ne_bytes(init);
+
+            // SAFETY: as above.
+            let ret = unsafe { cmpxchg_emu::cmpxchg_u8(p.add(i), 0x100 | init[i] as usize, 0x77) };
+            assert_eq!(ret, init[i] as usize);
+            assert_eq!(word, u32::from_ne_bytes(init));
+        }
+    }
+
+    #[test]
+    fn cmpxchg_u16_success_and_mismatch() {
+        let mut word: u32 = 0;
+        let p = core::ptr::addr_of_mut!(word).cast::<u16>();
+        let init: [u16; 2] = [0xaabb, 0xccdd];
+        // Build the word from the halfwords' native-endian bytes, so the
+        // layout matches on every endianness (to_ne_bytes addresses the
+        // same bytes the emulation's view does).
+        let init_word = {
+            let [b0, b1] = [init[0].to_ne_bytes(), init[1].to_ne_bytes()];
+            u32::from_ne_bytes([b0[0], b0[1], b1[0], b1[1]])
+        };
+        for i in 0..2usize {
+            word = init_word;
+
+            // SAFETY: p.add(i) stays inside the live 4-byte word; the
+            // emulation accesses the word atomically, as its contract
+            // requires.  The unaligned-pointer warning path is not
+            // exercised: it would trip the suite's warning bookkeeping; the
+            // differential harness covers it.
+            let ret = unsafe { cmpxchg_emu::cmpxchg_u16(p.add(i), init[i] as usize, 0x1234) };
+            assert_eq!(ret, init[i] as usize);
+            let mut expected = init;
+            expected[i] = 0x1234;
+            let expected_word = {
+                let [b0, b1] = [expected[0].to_ne_bytes(), expected[1].to_ne_bytes()];
+                u32::from_ne_bytes([b0[0], b0[1], b1[0], b1[1]])
+            };
+            assert_eq!(word, expected_word);
+
+            // Mismatch: the halfword keeps its value and the word is
+            // untouched.
+            word = init_word;
+
+            // SAFETY: as above.
+            let ret =
+                unsafe { cmpxchg_emu::cmpxchg_u16(p.add(i), (init[i] ^ 0xffff) as usize, 0x1234) };
+            assert_eq!(ret, init[i] as usize);
+            assert_eq!(word, init_word);
+        }
     }
 }
