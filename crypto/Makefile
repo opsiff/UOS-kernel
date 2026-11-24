@@ -139,7 +139,7 @@ obj-$(if $(CONFIG_CRYPTO_KHAZAD_RUST),,$(CONFIG_CRYPTO_KHAZAD)) += khazad.o
 obj-$(if $(CONFIG_CRYPTO_ANUBIS_RUST),,$(CONFIG_CRYPTO_ANUBIS)) += anubis.o
 obj-$(if $(CONFIG_CRYPTO_SEED_RUST),,$(CONFIG_CRYPTO_SEED)) += seed.o
 obj-$(CONFIG_CRYPTO_ARIA) += aria_generic.o
-obj-$(CONFIG_CRYPTO_CHACHA20) += chacha.o
+obj-$(if $(CONFIG_CRYPTO_CHACHA20_RUST),,$(CONFIG_CRYPTO_CHACHA20)) += chacha.o
 CFLAGS_chacha.o += -DARCH=$(ARCH)
 obj-$(CONFIG_CRYPTO_DEFLATE) += deflate.o
 obj-$(if $(CONFIG_CRYPTO_CRC32C_RUST),,$(CONFIG_CRYPTO_CRC32C)) += crc32c-cryptoapi.o

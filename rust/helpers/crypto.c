@@ -5,6 +5,7 @@
 
 #include <crypto/algapi.h>
 #include <crypto/hash.h>
+#include <crypto/internal/aead.h>
 #include <crypto/internal/hash.h>
 #include <crypto/internal/skcipher.h>
 
@@ -91,6 +92,28 @@ __rust_helper int rust_helper_crypto_register_lskcipher(struct lskcipher_alg *al
 __rust_helper void rust_helper_crypto_unregister_lskcipher(struct lskcipher_alg *alg)
 {
 	crypto_unregister_lskcipher(alg);
+}
+
+__rust_helper int rust_helper_crypto_register_skcipher(struct skcipher_alg *alg)
+{
+	return crypto_register_skcipher(alg);
+}
+
+__rust_helper int rust_helper_crypto_register_skciphers(struct skcipher_alg *algs,
+						       int count)
+{
+	return crypto_register_skciphers(algs, count);
+}
+
+__rust_helper void rust_helper_crypto_unregister_skciphers(struct skcipher_alg *algs,
+						   int count)
+{
+	crypto_unregister_skciphers(algs, count);
+}
+
+__rust_helper int rust_helper_crypto_register_aeads(struct aead_alg *algs, int count)
+{
+	return crypto_register_aeads(algs, count);
 }
 
 __rust_helper void rust_helper_lskcipher_set_name(struct lskcipher_alg *alg,
