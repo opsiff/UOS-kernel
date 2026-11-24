@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
+ * KUnit resource management helpers for firmware nodes.
+ *
+ * With CONFIG_RUST the implementation lives in rust/kernel/kunit_fwnode.rs
+ * and this file keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  With
+ * CONFIG_RUST=n the original C implementation below is used instead, so a
+ * kernel without Rust support still links.
+ *
  * Copyright (C) Qualcomm Technologies, Inc. and/or its subsidiaries
  */
 
@@ -9,6 +16,42 @@
 #include <linux/fwnode.h>
 #include <linux/property.h>
 
+#include "fwnode-impl.h"
+
+#ifdef CONFIG_RUST
+
+struct fwnode_handle *
+kunit_fwnode_create_software_node(struct kunit *test,
+				  const struct property_entry *properties,
+				  const struct fwnode_handle *parent)
+{
+	return kunit_fwnode_create_software_node_rs(test, properties, parent);
+}
+EXPORT_SYMBOL_GPL(kunit_fwnode_create_software_node);
+
+struct fwnode_handle *
+kunit_software_node_register(struct kunit *test,
+			     const struct software_node *swnode)
+{
+	return kunit_software_node_register_rs(test, swnode);
+}
+EXPORT_SYMBOL_GPL(kunit_software_node_register);
+
+int kunit_software_node_register_node_group(struct kunit *test,
+					    const struct software_node *const *nodes)
+{
+	return kunit_software_node_register_node_group_rs(test, nodes);
+}
+EXPORT_SYMBOL_GPL(kunit_software_node_register_node_group);
+
+int kunit_device_add_software_node(struct kunit *test, struct device *dev,
+				   const struct software_node *node)
+{
+	return kunit_device_add_software_node_rs(test, dev, node);
+}
+EXPORT_SYMBOL_GPL(kunit_device_add_software_node);
+
+#else /* !CONFIG_RUST */
 KUNIT_DEFINE_ACTION_WRAPPER(fwnode_remove_software_node_wrapper,
 			    fwnode_remove_software_node,
 			    struct fwnode_handle *);
@@ -144,3 +187,4 @@ int kunit_device_add_software_node(struct kunit *test, struct device *dev,
 	return kunit_add_action_or_reset(test, device_remove_software_node_wrapper, dev);
 }
 EXPORT_SYMBOL_GPL(kunit_device_add_software_node);
+#endif /* CONFIG_RUST */
