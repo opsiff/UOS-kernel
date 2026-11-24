@@ -9,6 +9,12 @@
 //! original C implementation in `lib/kunit/try-catch.c` is used instead,
 //! so a kernel without Rust support still links.
 //!
+//! The module is compiled only under `#[cfg(CONFIG_KUNIT)]` (see
+//! `rust/kernel/lib.rs`): the `kunit_err()` helpers it calls live in
+//! `rust/helpers/kunit.c`, which is gated on `CONFIG_KUNIT` together with
+//! the rest of the KUnit helpers, and with `CONFIG_KUNIT=n` no
+//! `kunit.ko` forwarder exists to reference the entry points.
+//!
 //! `CONFIG_KUNIT` is tristate, so both entry points keep the automatic
 //! GPL export (the `rust_exports` denylist in `rust/Makefile` does not
 //! name them), the same deliberate tristate exception as

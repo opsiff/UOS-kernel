@@ -77,7 +77,9 @@
 #include "irq.c"
 #include "jump_label.c"
 #include "kthread.c"
+#ifdef CONFIG_KUNIT
 #include "kunit.c"
+#endif
 #include "list.c"
 #include "loadavg.c"
 #include "lwq.c"

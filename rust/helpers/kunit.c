@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 
+#ifdef CONFIG_KUNIT
 #include <kunit/resource.h>
 #include <kunit/test-bug.h>
 #include <kunit/test.h>
@@ -71,3 +72,4 @@ __rust_helper void rust_helper_kunit_set_task_size(struct mm_struct *mm)
 {
 	mm->task_size = TASK_SIZE;
 }
+#endif /* CONFIG_KUNIT */

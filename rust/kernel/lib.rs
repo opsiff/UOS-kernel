@@ -122,6 +122,7 @@ pub mod jump_label;
 pub mod kunit;
 #[cfg(CONFIG_KUNIT)]
 pub mod kunit_device;
+#[cfg(CONFIG_KUNIT)]
 pub mod kunit_try_catch;
 pub mod list;
 pub mod lwq;
