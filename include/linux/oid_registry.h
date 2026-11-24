@@ -157,4 +157,17 @@ extern enum OID look_up_OID(const void *data, size_t datasize);
 extern int parse_OID(const void *data, size_t datasize, enum OID *oid);
 extern int sprint_oid(const void *, size_t, char *, size_t);
 
+#ifdef CONFIG_RUST
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/oid_registry.rs; the declarations stay here so
+ * lib/oid_registry.c keeps the C ABI in one place (include/linux/lwq.h
+ * and include/linux/timerqueue.h do the same).
+ */
+enum OID look_up_OID_rs(const void *data, size_t datasize);
+int parse_OID_rs(const void *data, size_t datasize, enum OID *oid);
+int sprint_oid_rs(const void *data, size_t datasize, char *buffer,
+		  size_t bufsize);
+#endif
+
 #endif /* _LINUX_OID_REGISTRY_H */
