@@ -130,6 +130,7 @@ pub mod kunit_fwnode;
 #[cfg(CONFIG_KUNIT)]
 pub mod kunit_try_catch;
 pub mod list;
+pub mod llist;
 pub mod lwq;
 pub mod maple_tree;
 pub mod math;
