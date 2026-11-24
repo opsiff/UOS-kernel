@@ -109,28 +109,19 @@ static ASSERT_TEXT: AssertText = AssertText(bindings::kunit_binary_assert_text {
     right_text: kernel::str::as_char_ptr_in_const_context(ASSERT_RIGHT),
 });
 
+/// `_KUNIT_FAILED()` half of the
 /// `KUNIT_ASSERT_NOT_NULL_MSG(test, action, "Tried to action a NULL
-/// function!")` of `lib/kunit/resource.c`, replicated for the Rust
-/// half: it reports a failed `KUNIT_ASSERTION` through
-/// `__kunit_do_failed_assertion()` and aborts the current test case.
+/// function!")` macro of `lib/kunit/resource.c`: it reports a failed
+/// `KUNIT_ASSERTION` through `__kunit_do_failed_assertion()` and
+/// aborts the current test case.  The `_KUNIT_SAVE_LOC()` half lives
+/// in `kunit_add_action()`, because the C macro runs it on every call,
+/// not only on failure.
 ///
 /// # Safety
 ///
 /// `test` must be a valid `struct kunit` of the currently running
 /// test.
 unsafe fn fail_null_action(test: *mut bindings::kunit) {
-    // SAFETY: `_KUNIT_SAVE_LOC()` from include/kunit/test.h runs before
-    // `_KUNIT_FAILED()`; WRITE_ONCE() is mirrored by volatile stores so
-    // the try-catch "last line seen" diagnostic reports the failing
-    // location.
-    unsafe {
-        core::ptr::write_volatile(
-            &raw mut (*test).last_seen.file,
-            kernel::str::as_char_ptr_in_const_context(FILE),
-        );
-        core::ptr::write_volatile(&raw mut (*test).last_seen.line, NULL_ACTION_LINE);
-    }
-
     let loc = bindings::kunit_loc {
         line: NULL_ACTION_LINE,
         file: kernel::str::as_char_ptr_in_const_context(FILE),
@@ -290,6 +281,20 @@ pub unsafe extern "C" fn kunit_add_action(
     action: bindings::kunit_action_t,
     ctx: *mut c_void,
 ) -> c_int {
+    // `_KUNIT_SAVE_LOC()` from include/kunit/test.h runs on every
+    // KUNIT_ASSERT_NOT_NULL_MSG() call, not only on failure; WRITE_ONCE()
+    // is mirrored by volatile stores so the try-catch "last line seen"
+    // diagnostic reports the same location in both states.
+    // SAFETY: `test` is the live test context of the entry point
+    // contract.
+    unsafe {
+        core::ptr::write_volatile(
+            &raw mut (*test).last_seen.file,
+            kernel::str::as_char_ptr_in_const_context(FILE),
+        );
+        core::ptr::write_volatile(&raw mut (*test).last_seen.line, NULL_ACTION_LINE);
+    }
+
     if action.is_none() {
         // SAFETY: `test` is the current test context; this aborts the
         // test case like the C `KUNIT_ASSERT_NOT_NULL_MSG()`.
