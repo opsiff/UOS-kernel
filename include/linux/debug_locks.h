@@ -72,4 +72,14 @@ debug_check_no_locks_held(void)
 }
 #endif
 
+#ifdef CONFIG_RUST
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/debug_locks.rs; the declaration stays here so
+ * lib/debug_locks.c keeps the C ABI in one place
+ * (include/linux/timerqueue.h does the same).
+ */
+int debug_locks_off_rs(void);
+#endif
+
 #endif

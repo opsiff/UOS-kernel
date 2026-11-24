@@ -33,6 +33,15 @@ EXPORT_SYMBOL_GPL(debug_locks);
 int debug_locks_silent __read_mostly;
 EXPORT_SYMBOL_GPL(debug_locks_silent);
 
+#ifdef CONFIG_RUST
+/*
+ * With CONFIG_RUST the implementation lives in rust/kernel/debug_locks.rs;
+ * this file keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  With
+ * CONFIG_RUST=n the original C implementation below stays the fallback,
+ * byte identical to the baseline body.
+ */
+int debug_locks_off(void) { return debug_locks_off_rs(); }
+#else /* !CONFIG_RUST */
 /*
  * Generic 'turn off all lock debugging' function:
  */
@@ -46,4 +55,5 @@ int debug_locks_off(void)
 	}
 	return 0;
 }
+#endif /* CONFIG_RUST */
 EXPORT_SYMBOL_GPL(debug_locks_off);
