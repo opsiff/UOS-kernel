@@ -4,6 +4,81 @@
 #include <linux/compiler.h>
 #include <linux/export.h>
 
+#ifdef CONFIG_RUST
+/*
+ * With CONFIG_RUST the implementation lives in rust/kernel/interval_tree.rs
+ * and this file keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  With
+ * CONFIG_RUST=n the original C implementation below is used instead, so a
+ * kernel without Rust support still links.
+ */
+
+void interval_tree_insert(struct interval_tree_node *node,
+			  struct rb_root_cached *root)
+{
+	interval_tree_insert_rs(node, root);
+}
+EXPORT_SYMBOL_GPL(interval_tree_insert);
+
+void interval_tree_remove(struct interval_tree_node *node,
+			  struct rb_root_cached *root)
+{
+	interval_tree_remove_rs(node, root);
+}
+EXPORT_SYMBOL_GPL(interval_tree_remove);
+
+struct interval_tree_node *
+interval_tree_subtree_search(struct interval_tree_node *node,
+			     unsigned long start, unsigned long last)
+{
+	return interval_tree_subtree_search_rs(node, start, last);
+}
+EXPORT_SYMBOL_GPL(interval_tree_subtree_search);
+
+struct interval_tree_node *
+interval_tree_iter_first(struct rb_root_cached *root,
+			 unsigned long start, unsigned long last)
+{
+	return interval_tree_iter_first_rs(root, start, last);
+}
+EXPORT_SYMBOL_GPL(interval_tree_iter_first);
+
+struct interval_tree_node *
+interval_tree_iter_next(struct interval_tree_node *node,
+			unsigned long start, unsigned long last)
+{
+	return interval_tree_iter_next_rs(node, start, last);
+}
+EXPORT_SYMBOL_GPL(interval_tree_iter_next);
+
+#ifdef CONFIG_INTERVAL_TREE_SPAN_ITER
+
+void interval_tree_span_iter_first(struct interval_tree_span_iter *iter,
+				   struct rb_root_cached *itree,
+				   unsigned long first_index,
+				   unsigned long last_index)
+{
+	interval_tree_span_iter_first_rs(iter, itree, first_index,
+					 last_index);
+}
+EXPORT_SYMBOL_GPL(interval_tree_span_iter_first);
+
+void interval_tree_span_iter_next(struct interval_tree_span_iter *iter)
+{
+	interval_tree_span_iter_next_rs(iter);
+}
+EXPORT_SYMBOL_GPL(interval_tree_span_iter_next);
+
+void interval_tree_span_iter_advance(struct interval_tree_span_iter *iter,
+				     struct rb_root_cached *itree,
+				     unsigned long new_index)
+{
+	interval_tree_span_iter_advance_rs(iter, itree, new_index);
+}
+EXPORT_SYMBOL_GPL(interval_tree_span_iter_advance);
+
+#endif /* CONFIG_INTERVAL_TREE_SPAN_ITER */
+
+#else /* !CONFIG_RUST */
 #define START(node) ((node)->start)
 #define LAST(node)  ((node)->last)
 
@@ -154,3 +229,4 @@ void interval_tree_span_iter_advance(struct interval_tree_span_iter *iter,
 }
 EXPORT_SYMBOL_GPL(interval_tree_span_iter_advance);
 #endif
+#endif /* !CONFIG_RUST */

@@ -89,4 +89,34 @@ interval_tree_span_iter_done(struct interval_tree_span_iter *state)
 	     !interval_tree_span_iter_done(span);                              \
 	     interval_tree_span_iter_next(span))
 
+#ifdef CONFIG_RUST
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/interval_tree.rs; the declarations stay here so
+ * lib/interval_tree.c keeps the C ABI in one place (include/linux/lwq.h:74-78
+ * does the same).
+ */
+void interval_tree_insert_rs(struct interval_tree_node *node,
+			     struct rb_root_cached *root);
+void interval_tree_remove_rs(struct interval_tree_node *node,
+			     struct rb_root_cached *root);
+struct interval_tree_node *
+interval_tree_subtree_search_rs(struct interval_tree_node *node,
+				unsigned long start, unsigned long last);
+struct interval_tree_node *
+interval_tree_iter_first_rs(struct rb_root_cached *root,
+			    unsigned long start, unsigned long last);
+struct interval_tree_node *
+interval_tree_iter_next_rs(struct interval_tree_node *node,
+			   unsigned long start, unsigned long last);
+void interval_tree_span_iter_first_rs(struct interval_tree_span_iter *iter,
+				      struct rb_root_cached *itree,
+				      unsigned long first_index,
+				      unsigned long last_index);
+void interval_tree_span_iter_next_rs(struct interval_tree_span_iter *iter);
+void interval_tree_span_iter_advance_rs(struct interval_tree_span_iter *iter,
+					struct rb_root_cached *itree,
+					unsigned long new_index);
+#endif /* CONFIG_RUST */
+
 #endif	/* _LINUX_INTERVAL_TREE_H */
