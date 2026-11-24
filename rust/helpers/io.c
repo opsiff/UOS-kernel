@@ -78,6 +78,23 @@ __rust_helper void rust_helper_writeq(u64 value, void __iomem *addr)
 }
 #endif
 
+__rust_helper u32 rust_helper___raw_readl(const void __iomem *addr)
+{
+	return __raw_readl(addr);
+}
+
+__rust_helper void rust_helper___raw_writel(u32 value, void __iomem *addr)
+{
+	__raw_writel(value, addr);
+}
+
+#ifdef CONFIG_64BIT
+__rust_helper void rust_helper___raw_writeq(u64 value, void __iomem *addr)
+{
+	__raw_writeq(value, addr);
+}
+#endif
+
 __rust_helper u8 rust_helper_readb_relaxed(const void __iomem *addr)
 {
 	return readb_relaxed(addr);
