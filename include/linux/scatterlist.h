@@ -559,6 +559,19 @@ void sg_free_table_chained(struct sg_table *table,
 int sg_alloc_table_chained(struct sg_table *table, int nents,
 			   struct scatterlist *first_chunk,
 			   unsigned nents_first_chunk);
+#ifdef CONFIG_RUST
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/sg_pool.rs; the declarations stay here so lib/sg_pool.c keeps
+ * the C ABI in one place (include/linux/lwq.h does the same).
+ */
+void sg_free_table_chained_rs(struct sg_table *table,
+			      unsigned int nents_first_chunk);
+int sg_alloc_table_chained_rs(struct sg_table *table, int nents,
+			      struct scatterlist *first_chunk,
+			      unsigned int nents_first_chunk);
+int sg_pool_init_rs(void);
+#endif
 #endif
 
 /*

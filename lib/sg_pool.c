@@ -4,6 +4,41 @@
 #include <linux/mempool.h>
 #include <linux/slab.h>
 
+/*
+ * With CONFIG_RUST the pool table, the subsys_initcall() setup, the
+ * sg_pool_alloc()/sg_pool_free() callbacks and the chained alloc/free logic
+ * live in rust/kernel/sg_pool.rs; this file keeps the C ABI and the
+ * EXPORT_SYMBOL_GPL()s.  With CONFIG_RUST=n the original C implementation
+ * below is used instead, so a kernel without Rust support still links.  This
+ * is the A2 shape of the project's lib harvest candidates scheme (its
+ * section 1).
+ */
+
+#ifdef CONFIG_RUST
+
+int sg_alloc_table_chained(struct sg_table *table, int nents,
+		struct scatterlist *first_chunk, unsigned nents_first_chunk)
+{
+	return sg_alloc_table_chained_rs(table, nents, first_chunk,
+					 nents_first_chunk);
+}
+EXPORT_SYMBOL_GPL(sg_alloc_table_chained);
+
+void sg_free_table_chained(struct sg_table *table,
+		unsigned nents_first_chunk)
+{
+	sg_free_table_chained_rs(table, nents_first_chunk);
+}
+EXPORT_SYMBOL_GPL(sg_free_table_chained);
+
+static int __init sg_pool_init(void)
+{
+	return sg_pool_init_rs();
+}
+subsys_initcall(sg_pool_init);
+
+#else /* !CONFIG_RUST */
+
 #define SG_MEMPOOL_NR		ARRAY_SIZE(sg_pools)
 #define SG_MEMPOOL_SIZE		2
 
@@ -178,3 +213,4 @@ cleanup_sdb:
 }
 
 subsys_initcall(sg_pool_init);
+#endif /* !CONFIG_RUST */
