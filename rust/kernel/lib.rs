@@ -115,6 +115,8 @@ pub mod interop;
 pub mod interrupt;
 pub mod io;
 pub mod ioctl;
+#[cfg(CONFIG_HAS_IOMEM)]
+pub mod iomap_copy;
 pub mod iommu;
 pub mod iov;
 pub mod irq;
