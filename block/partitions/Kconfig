@@ -448,6 +448,21 @@ config EFI_PARTITION
 	  Say Y here if you would like to use hard disks under Linux which
 	  were partitioned using EFI GPT.
 
+config EFI_PARTITION_RUST
+	bool "EFI GUID Partition support in Rust"
+	depends on EFI_PARTITION
+	depends on RUST
+	help
+	  Say Y here to use the Rust implementation of the EFI GUID
+	  Partition Table (GPT) parser instead of the C one.
+
+	  The Rust parser covers the whole efi.c format, so efi.c stays
+	  only as the CONFIG_RUST=n fallback. The 'gpt' kernel command line
+	  option and the alternative_gpt_sector hand-off behave exactly
+	  like the C parser.
+
+	  If unsure, say N.
+
 config SYSV68_PARTITION
 	bool "SYSV68 partition table support" if PARTITION_ADVANCED
 	default y if VME

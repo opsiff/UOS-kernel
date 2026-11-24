@@ -62,7 +62,9 @@ static int (*const check_part[])(struct parsed_partitions *) = {
 #elif defined(CONFIG_OF_PARTITION)
 	of_partition,		/* cmdline have priority to OF */
 #endif
-#ifdef CONFIG_EFI_PARTITION
+#ifdef CONFIG_EFI_PARTITION_RUST
+	efi_partition_rust,	/* this must come before msdos */
+#elif defined(CONFIG_EFI_PARTITION)
 	efi_partition,		/* this must come before msdos */
 #endif
 #ifdef CONFIG_SGI_PARTITION_RUST
