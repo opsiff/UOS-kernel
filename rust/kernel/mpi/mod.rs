@@ -23,10 +23,11 @@
 //! IS_BUILTIN() the same way, so a modular MPILIB never references
 //! the vmlinux `_rs` symbols.
 
-use core::ffi::c_int;
+use core::ffi::{c_int, c_uint};
 
 use crate::bindings;
 
+pub mod mpi_bit;
 pub mod mpiutil;
 
 /// Copies the tail of the source limb array, the `leave` path of the
@@ -274,4 +275,49 @@ pub unsafe fn mpihelp_cmp(
         i -= 1;
     }
     0
+}
+
+/// mpihelp_rshift (lib/crypto/mpi/generic_mpih-rshift.c): shifts the
+/// `usize`-limb operand at `up` right by `cnt` bits into `wp` and
+/// returns the bits shifted out.
+///
+/// The declaration lives in mpi-internal.h, which bindgen does not
+/// see, so the C object stays the provider for the still-C files and
+/// the Rust side of the group shares this copy so the consumers do
+/// not reimplement the loop per file.
+///
+/// # Safety
+///
+/// `up` and `wp` must each point to at least `usize` limbs, with
+/// `usize >= 1`; they may alias when the original `wp` does not lie
+/// above `up` (the in-place case).  `cnt` must satisfy
+/// 0 < cnt < BITS_PER_MPI_LIMB.
+#[inline]
+pub unsafe fn mpihelp_rshift(
+    wp: *mut bindings::mpi_limb_t,
+    up: *mut bindings::mpi_limb_t,
+    usize: c_int,
+    cnt: c_uint,
+) -> bindings::mpi_limb_t {
+    let sh_1 = cnt as usize;
+    let sh_2 = usize::BITS as usize - sh_1;
+    // SAFETY: mirrors the C, which reads up[0] before the loop; the
+    // contract guarantees at least one limb.
+    let mut high_limb = unsafe { *up };
+    let retval = high_limb << sh_2;
+    let mut low_limb = high_limb;
+    // The C pre-decrements wp and writes wp[i] for i in 1..=usize, so
+    // the result lands in wp[0..usize] of the original pointer; the
+    // spelling here avoids pointer arithmetic below the array start.
+    for i in 1..usize as usize {
+        // SAFETY: `i - 1` and `i` stay inside the `usize`-limb
+        // window; the forward walk matches the in-place aliasing
+        // constraint of the C.
+        high_limb = unsafe { *up.add(i) };
+        unsafe { *wp.add(i - 1) = (low_limb >> sh_1) | (high_limb << sh_2) };
+        low_limb = high_limb;
+    }
+    // SAFETY: the last result limb lands at wp[usize - 1].
+    unsafe { *wp.add(usize as usize - 1) = low_limb >> sh_1 };
+    retval
 }
