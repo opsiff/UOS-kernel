@@ -14,8 +14,9 @@
 //! so a kernel without Rust support still links.
 //!
 //! CONFIG_MPILIB is a promptless tristate (lib/Kconfig) that only the
-//! selectors CRYPTO_RSA, CRYPTO_DH, ASYMMETRIC_PUBLIC_KEY_SUBTYPE and
-//! SIGNATURE can turn on.  It can become m: a tristate selector such
+//! selectors CRYPTO_RSA, CRYPTO_DH, ASYMMETRIC_PUBLIC_KEY_SUBTYPE,
+//! SIGNATURE and CRYPTO_DEV_VIRTIO can turn on.  It can become m: a
+//! tristate selector such
 //! as CRYPTO_DH=m propagates the module state.  That state falls back
 //! to the C bodies by design: the `= "y"` gate in lib.rs keeps the
 //! Rust side to the built-in state, and the C shell switches on
