@@ -27,6 +27,7 @@ use core::ffi::{c_int, c_uint};
 
 use crate::bindings;
 
+pub mod mpi_add;
 pub mod mpi_bit;
 pub mod mpi_cmp;
 pub mod mpiutil;
