@@ -76,6 +76,22 @@ int mpi_read_buffer(MPI a, uint8_t *buf, unsigned buf_len, unsigned *nbytes,
 int mpi_write_to_sgl(MPI a, struct scatterlist *sg, unsigned nbytes,
 		     int *sign);
 
+/*
+ * Transitional: with CONFIG_RUST the implementations live in
+ * rust/kernel/mpi/mpicoder.rs and the C file forwards to these entry
+ * points.  With CONFIG_RUST=n the C implementations are used instead.
+ */
+#ifdef CONFIG_RUST
+MPI mpi_read_raw_data_rs(const void *xbuffer, size_t nbytes);
+MPI mpi_read_from_buffer_rs(const void *buffer, unsigned int *ret_nread);
+MPI mpi_read_raw_from_sgl_rs(struct scatterlist *sgl, unsigned int len);
+void *mpi_get_buffer_rs(MPI a, unsigned int *nbytes, int *sign);
+int mpi_read_buffer_rs(MPI a, uint8_t *buf, unsigned int buf_len,
+		       unsigned int *nbytes, int *sign);
+int mpi_write_to_sgl_rs(MPI a, struct scatterlist *sg, unsigned int nbytes,
+			int *sign);
+#endif
+
 /*-- mpi-mod.c --*/
 int mpi_mod(MPI rem, MPI dividend, MPI divisor);
 
