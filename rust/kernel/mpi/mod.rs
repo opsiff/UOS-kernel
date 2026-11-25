@@ -27,6 +27,7 @@ use core::ffi::c_int;
 
 use crate::bindings;
 
+pub mod mpi_add;
 pub mod mpiutil;
 
 /// Copies the tail of the source limb array, the `leave` path of the
