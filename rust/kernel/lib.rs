@@ -129,6 +129,8 @@ pub mod kunit_device;
 #[cfg(CONFIG_KUNIT)]
 pub mod kunit_fwnode;
 #[cfg(CONFIG_KUNIT)]
+pub mod kunit_platform;
+#[cfg(CONFIG_KUNIT)]
 pub mod kunit_try_catch;
 pub mod list;
 pub mod llist;

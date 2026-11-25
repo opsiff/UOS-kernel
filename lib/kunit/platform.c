@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
  * Test managed platform driver
+ *
+ * With CONFIG_RUST the implementation lives in rust/kernel/kunit_platform.rs
+ * and this file keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  With
+ * CONFIG_RUST=n the original C implementation below is used instead, so a
+ * kernel without Rust support still links.
  */
 
 #include <linux/completion.h>
@@ -12,6 +17,55 @@
 #include <kunit/platform_device.h>
 #include <kunit/resource.h>
 
+#include "platform-impl.h"
+
+#ifdef CONFIG_RUST
+
+struct platform_device *
+kunit_platform_device_alloc(struct kunit *test, const char *name, int id)
+{
+	return kunit_platform_device_alloc_rs(test, name, id);
+}
+EXPORT_SYMBOL_GPL(kunit_platform_device_alloc);
+
+int kunit_platform_device_add(struct kunit *test, struct platform_device *pdev)
+{
+	return kunit_platform_device_add_rs(test, pdev);
+}
+EXPORT_SYMBOL_GPL(kunit_platform_device_add);
+
+struct platform_device *
+kunit_platform_device_register_full(struct kunit *test,
+				    const struct platform_device_info *pdevinfo)
+{
+	return kunit_platform_device_register_full_rs(test, pdevinfo);
+}
+EXPORT_SYMBOL_GPL(kunit_platform_device_register_full);
+
+void kunit_platform_device_unregister(struct kunit *test,
+				      struct platform_device *pdev)
+{
+	kunit_platform_device_unregister_rs(test, pdev);
+}
+EXPORT_SYMBOL_GPL(kunit_platform_device_unregister);
+
+int kunit_platform_device_prepare_wait_for_probe(struct kunit *test,
+						 struct platform_device *pdev,
+						 struct completion *x)
+{
+	return kunit_platform_device_prepare_wait_for_probe_rs(test, pdev, x);
+}
+EXPORT_SYMBOL_GPL(kunit_platform_device_prepare_wait_for_probe);
+
+int kunit_platform_driver_register(struct kunit *test,
+				   struct platform_driver *drv)
+{
+	return kunit_platform_driver_register_rs(test, drv, THIS_MODULE,
+						 KBUILD_MODNAME);
+}
+EXPORT_SYMBOL_GPL(kunit_platform_driver_register);
+
+#else /* !CONFIG_RUST */
 struct kunit_platform_device_alloc_params {
 	const char *name;
 	int id;
@@ -364,3 +418,4 @@ int kunit_platform_driver_register(struct kunit *test,
 	return kunit_add_action_or_reset(test, platform_driver_unregister_wrapper, drv);
 }
 EXPORT_SYMBOL_GPL(kunit_platform_driver_register);
+#endif /* CONFIG_RUST */

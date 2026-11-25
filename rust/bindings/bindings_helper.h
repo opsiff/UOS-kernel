@@ -90,6 +90,7 @@
 #include <linux/crypto.h>
 #include <linux/debugfs.h>
 #include <linux/delay.h>
+#include <linux/device/bus.h>
 #include <linux/device/faux.h>
 #include <linux/digsig.h>
 #include <linux/dma-direction.h>
