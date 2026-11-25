@@ -50,6 +50,15 @@ static inline void memregion_free(int id)
 #ifdef CONFIG_ARCH_HAS_CPU_CACHE_INVALIDATE_MEMREGION
 int cpu_cache_invalidate_memregion(phys_addr_t start, size_t len);
 bool cpu_cache_has_invalidate_memregion(void);
+#ifdef CONFIG_RUST
+/*
+ * Transitional: with CONFIG_RUST the generic implementation lives in
+ * rust/kernel/cache_maint.rs on CONFIG_GENERIC_CPU_CACHE_MAINTENANCE
+ * architectures; lib/cache_maint.c keeps the DEVMEM namespace exports.
+ */
+int cpu_cache_invalidate_memregion_rs(phys_addr_t start, size_t len);
+bool cpu_cache_has_invalidate_memregion_rs(void);
+#endif /* CONFIG_RUST */
 #else
 static inline bool cpu_cache_has_invalidate_memregion(void)
 {

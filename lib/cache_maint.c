@@ -10,6 +10,16 @@
  * will return false. If this runs concurrently with unregistration then a
  * race exists but this is no worse than the case where the operations instance
  * responsible for a given memory region has not yet registered.
+ *
+ * With CONFIG_RUST the implementation lives in rust/kernel/cache_maint.rs and
+ * this file keeps the C ABI and the exports: one EXPORT_SYMBOL_GPL() and five
+ * EXPORT_SYMBOL_NS_GPL()s (three CACHE_COHERENCY, two DEVMEM) that rust/exports.c
+ * cannot emit, so the export lines stay here and forward to the _rs entry
+ * points (the lib/sort.c permanent-C-side-export shape for the GPL-only
+ * namespaced exports).  The framework list and the rwsem storage move to
+ * rust/helpers/cache_maint.c with CONFIG_RUST=y.  With CONFIG_RUST=n the
+ * original C implementation below is used instead, so a kernel without Rust
+ * support still links.
  */
 #include <linux/cache_coherency.h>
 #include <linux/cleanup.h>
@@ -22,6 +32,47 @@
 #include <linux/rwsem.h>
 #include <linux/slab.h>
 
+#ifdef CONFIG_RUST
+
+void cache_coherency_ops_instance_put(struct cache_coherency_ops_inst *cci)
+{
+	cache_coherency_ops_instance_put_rs(cci);
+}
+EXPORT_SYMBOL_GPL(cache_coherency_ops_instance_put);
+
+struct cache_coherency_ops_inst *
+_cache_coherency_ops_instance_alloc(const struct cache_coherency_ops *ops,
+				    size_t size)
+{
+	return _cache_coherency_ops_instance_alloc_rs(ops, size);
+}
+EXPORT_SYMBOL_NS_GPL(_cache_coherency_ops_instance_alloc, "CACHE_COHERENCY");
+
+int cache_coherency_ops_instance_register(struct cache_coherency_ops_inst *cci)
+{
+	return cache_coherency_ops_instance_register_rs(cci);
+}
+EXPORT_SYMBOL_NS_GPL(cache_coherency_ops_instance_register, "CACHE_COHERENCY");
+
+void cache_coherency_ops_instance_unregister(struct cache_coherency_ops_inst *cci)
+{
+	cache_coherency_ops_instance_unregister_rs(cci);
+}
+EXPORT_SYMBOL_NS_GPL(cache_coherency_ops_instance_unregister, "CACHE_COHERENCY");
+
+int cpu_cache_invalidate_memregion(phys_addr_t start, size_t len)
+{
+	return cpu_cache_invalidate_memregion_rs(start, len);
+}
+EXPORT_SYMBOL_NS_GPL(cpu_cache_invalidate_memregion, "DEVMEM");
+
+bool cpu_cache_has_invalidate_memregion(void)
+{
+	return cpu_cache_has_invalidate_memregion_rs();
+}
+EXPORT_SYMBOL_NS_GPL(cpu_cache_has_invalidate_memregion, "DEVMEM");
+
+#else /* !CONFIG_RUST */
 static LIST_HEAD(cache_ops_instance_list);
 static DECLARE_RWSEM(cache_ops_instance_list_lock);
 
@@ -136,3 +187,4 @@ bool cpu_cache_has_invalidate_memregion(void)
 	return !list_empty(&cache_ops_instance_list);
 }
 EXPORT_SYMBOL_NS_GPL(cpu_cache_has_invalidate_memregion, "DEVMEM");
+#endif /* CONFIG_RUST */
