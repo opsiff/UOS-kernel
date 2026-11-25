@@ -22,6 +22,32 @@
 
 #include "mpi-internal.h"
 
+#if defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_MPILIB)
+
+/*
+ * Transitional: with CONFIG_RUST=y and CONFIG_MPILIB built-in the
+ * implementations live in rust/kernel/mpi/mpi_cmp.rs, and this file
+ * keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  With CONFIG_RUST=n,
+ * or CONFIG_MPILIB=m where the Rust side is gated off (the kernel
+ * crate is always built in, and its non-exported mpi_normalize()
+ * dependency would land in the mpi.ko module), the original C
+ * implementation below is used instead, so a kernel without Rust
+ * support still links.
+ */
+int mpi_cmp_ui(MPI u, unsigned long v)
+{
+	return mpi_cmp_ui_rs(u, v);
+}
+EXPORT_SYMBOL_GPL(mpi_cmp_ui);
+
+int mpi_cmp(MPI u, MPI v)
+{
+	return mpi_cmp_rs(u, v);
+}
+EXPORT_SYMBOL_GPL(mpi_cmp);
+
+#else /* !(CONFIG_RUST && IS_BUILTIN(CONFIG_MPILIB)) */
+
 int mpi_cmp_ui(MPI u, unsigned long v)
 {
 	mpi_limb_t limb = v;
@@ -72,3 +98,5 @@ int mpi_cmp(MPI u, MPI v)
 	return cmp;
 }
 EXPORT_SYMBOL_GPL(mpi_cmp);
+
+#endif /* !(CONFIG_RUST && IS_BUILTIN(CONFIG_MPILIB)) */

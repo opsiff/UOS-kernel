@@ -85,6 +85,10 @@ int mpi_powm(MPI res, MPI base, MPI exp, MPI mod);
 /*-- mpi-cmp.c --*/
 int mpi_cmp_ui(MPI u, ulong v);
 int mpi_cmp(MPI u, MPI v);
+#ifdef CONFIG_RUST
+int mpi_cmp_ui_rs(MPI u, unsigned long v);
+int mpi_cmp_rs(MPI u, MPI v);
+#endif
 
 /*-- mpi-sub-ui.c --*/
 int mpi_sub_ui(MPI w, MPI u, unsigned long vval);
