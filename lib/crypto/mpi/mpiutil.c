@@ -22,6 +22,57 @@
 
 #include "mpi-internal.h"
 
+#if defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_MPILIB)
+
+/*
+ * Transitional: with CONFIG_RUST=y and CONFIG_MPILIB built-in the
+ * implementations live in rust/kernel/mpi/mpiutil.rs, and this file
+ * keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  The limb-space
+ * helpers and mpi_copy() are forwarded the same way, so the whole
+ * file surface runs in Rust.  With CONFIG_RUST=n, or CONFIG_MPILIB=m
+ * where a module cannot link the vmlinux _rs symbols, the original C
+ * implementation below is used instead, so a kernel without Rust
+ * support still links.
+ */
+MPI mpi_alloc(unsigned nlimbs)
+{
+	return mpi_alloc_rs(nlimbs);
+}
+EXPORT_SYMBOL_GPL(mpi_alloc);
+
+mpi_ptr_t mpi_alloc_limb_space(unsigned nlimbs)
+{
+	return mpi_alloc_limb_space_rs(nlimbs);
+}
+
+void mpi_free_limb_space(mpi_ptr_t a)
+{
+	mpi_free_limb_space_rs(a);
+}
+
+void mpi_assign_limb_space(MPI a, mpi_ptr_t ap, unsigned nlimbs)
+{
+	mpi_assign_limb_space_rs(a, ap, nlimbs);
+}
+
+int mpi_resize(MPI a, unsigned nlimbs)
+{
+	return mpi_resize_rs(a, nlimbs);
+}
+
+void mpi_free(MPI a)
+{
+	mpi_free_rs(a);
+}
+EXPORT_SYMBOL_GPL(mpi_free);
+
+MPI mpi_copy(MPI a)
+{
+	return mpi_copy_rs(a);
+}
+
+#else /* !(CONFIG_RUST && IS_BUILTIN(CONFIG_MPILIB)) */
+
 /****************
  * Note:  It was a bad idea to use the number of limbs to allocate
  *	  because on a alpha the limbs are large but we normally need
@@ -147,6 +198,8 @@ MPI mpi_copy(MPI a)
 		b = NULL;
 	return b;
 }
+
+#endif /* !(CONFIG_RUST && IS_BUILTIN(CONFIG_MPILIB)) */
 
 MODULE_DESCRIPTION("Multiprecision maths library");
 MODULE_LICENSE("GPL");
