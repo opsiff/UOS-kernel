@@ -137,6 +137,24 @@ unsigned char *font_data_rotate(font_data_t *fd, unsigned int width, unsigned in
 				unsigned char *buf, size_t *bufsize);
 
 /*
+ * Transitional: with CONFIG_RUST the implementations live in
+ * rust/kernel/font_rotate.rs and lib/fonts/font_rotate.c forwards
+ * through these symbols. Remove together with the forwarders and the
+ * transition-symbols.md entries.
+ */
+#ifdef CONFIG_RUST
+void font_glyph_rotate_90_rs(const unsigned char *glyph, unsigned int width,
+			     unsigned int height, unsigned char *out);
+void font_glyph_rotate_180_rs(const unsigned char *glyph, unsigned int width,
+			      unsigned int height, unsigned char *out);
+void font_glyph_rotate_270_rs(const unsigned char *glyph, unsigned int width,
+			      unsigned int height, unsigned char *out);
+unsigned char *font_data_rotate_rs(font_data_t *fd, unsigned int width, unsigned int height,
+				   unsigned int charcount, unsigned int steps,
+				   unsigned char *buf, size_t *bufsize);
+#endif /* CONFIG_RUST */
+
+/*
  * Font description
  */
 

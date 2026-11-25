@@ -18,6 +18,120 @@
 
 #include "font.h"
 
+/*
+ * With CONFIG_RUST the implementation lives in
+ * rust/kernel/font_rotate.rs; this file keeps the EXPORT_SYMBOL_GPL()
+ * ABI and forwards through the font_*_rs entry points. The original
+ * implementation stays as the CONFIG_RUST=n fallback below because
+ * the four consumers in drivers/video/fbdev/core/ are not gated on
+ * CONFIG_RUST. This is the A2 shape of the project's lib harvest
+ * candidates scheme (its section 1); the end state is whole-file
+ * deletion, see the module docs of rust/kernel/font_rotate.rs.
+ */
+
+/**
+ * font_glyph_rotate_90 - Rotate a glyph pattern by 90 degrees in clockwise direction
+ * @glyph: The glyph to rotate
+ * @width: The glyph width in bits per scanline
+ * @height: The number of scanlines in the glyph
+ * @out: The rotated glyph bitmap
+ *
+ * The parameters @width and @height refer to the input glyph given in @glyph.
+ * The caller has to provide the output buffer @out of sufficient size to hold
+ * the rotated glyph. Rotating by 90 degrees flips the width and height for the output
+ * glyph. Depending on the glyph pitch, the size of the output glyph can be
+ * different than the size of the input. Callers have to take this into account
+ * when allocating the output memory.
+ */
+
+/**
+ * font_glyph_rotate_180 - Rotate a glyph pattern by 180 degrees
+ * @glyph: The glyph to rotate
+ * @width: The glyph width in bits per scanline
+ * @height: The number of scanlines in the glyph
+ * @out: The rotated glyph bitmap
+ *
+ * The parameters @width and @height refer to the input glyph given in @glyph.
+ * The caller has to provide the output buffer @out of sufficient size to hold
+ * the rotated glyph.
+ */
+
+/**
+ * font_glyph_rotate_270 - Rotate a glyph pattern by 270 degrees in clockwise direction
+ * @glyph: The glyph to rotate
+ * @width: The glyph width in bits per scanline
+ * @height: The number of scanlines in the glyph
+ * @out: The rotated glyph bitmap
+ *
+ * The parameters @width and @height refer to the input glyph given in @glyph.
+ * The caller has to provide the output buffer @out of sufficient size to hold
+ * the rotated glyph. Rotating by 270 degrees flips the width and height for the output
+ * glyph. Depending on the glyph pitch, the size of the output glyph can be
+ * different than the size of the input. Callers have to take this into account
+ * when allocating the output memory.
+ */
+
+/**
+ * font_data_rotate - Rotate font data by multiples of 90 degrees
+ * @fd: The font data to rotate
+ * @width: The glyph width in bits per scanline
+ * @height: The number of scanlines in the glyph
+ * @charcount: The number of glyphs in the font
+ * @steps: Number of rotation steps of 90 degrees
+ * @buf: Preallocated output buffer; can be NULL
+ * @bufsize: The size of @buf in bytes; can be NULL
+ *
+ * The parameters @width and @height refer to the visible number of pixels
+ * and scanlines in a single glyph. The number of glyphs is given in @charcount.
+ * Rotation happens in steps of 90 degrees. The @steps parameter can have any value,
+ * but only 0 to 3 produce distinct results. With 4 or higher, a full rotation
+ * has been performed. You can pass any value for @steps and the helper will
+ * perform the appropriate rotation. Note that the returned buffer is not
+ * compatible with font_data_t. It only contains glyph data in the same format
+ * as returned by font_data_buf(). Callers are responsible to free the returned
+ * buffer with kfree(). Font rotation typically happens when displays get
+ * re-oriented. To avoid unnecessary re-allocation of the memory buffer, the
+ * caller can pass in an earlier result buffer in @buf for reuse. The old and
+ * new buffer sizes are given and retrieved by the caller in @bufsize. The
+ * allocation semantics are compatible with krealloc().
+ *
+ * Returns:
+ * A buffer with rotated glyphs on success, or an error pointer otherwise
+ */
+
+#ifdef CONFIG_RUST
+
+void font_glyph_rotate_90(const unsigned char *glyph, unsigned int width, unsigned int height,
+			  unsigned char *out)
+{
+	font_glyph_rotate_90_rs(glyph, width, height, out);
+}
+EXPORT_SYMBOL_GPL(font_glyph_rotate_90);
+
+void font_glyph_rotate_180(const unsigned char *glyph, unsigned int width, unsigned int height,
+			   unsigned char *out)
+{
+	font_glyph_rotate_180_rs(glyph, width, height, out);
+}
+EXPORT_SYMBOL_GPL(font_glyph_rotate_180);
+
+void font_glyph_rotate_270(const unsigned char *glyph, unsigned int width, unsigned int height,
+			   unsigned char *out)
+{
+	font_glyph_rotate_270_rs(glyph, width, height, out);
+}
+EXPORT_SYMBOL_GPL(font_glyph_rotate_270);
+
+unsigned char *font_data_rotate(font_data_t *fd, unsigned int width, unsigned int height,
+				unsigned int charcount, unsigned int steps,
+				unsigned char *buf, size_t *bufsize)
+{
+	return font_data_rotate_rs(fd, width, height, charcount, steps, buf, bufsize);
+}
+EXPORT_SYMBOL_GPL(font_data_rotate);
+
+#else /* !CONFIG_RUST */
+
 /* number of bits per line */
 static unsigned int font_glyph_bit_pitch(unsigned int width)
 {
@@ -72,20 +186,6 @@ static void __font_glyph_rotate_90(const unsigned char *glyph,
 	}
 }
 
-/**
- * font_glyph_rotate_90 - Rotate a glyph pattern by 90° in clockwise direction
- * @glyph: The glyph to rotate
- * @width: The glyph width in bits per scanline
- * @height: The number of scanlines in the glyph
- * @out: The rotated glyph bitmap
- *
- * The parameters @width and @height refer to the input glyph given in @glyph.
- * The caller has to provide the output buffer @out of sufficient size to hold
- * the rotated glyph. Rotating by 90° flips the width and height for the output
- * glyph. Depending on the glyph pitch, the size of the output glyph can be
- * different than the size of the input. Callers have to take this into account
- * when allocating the output memory.
- */
 void font_glyph_rotate_90(const unsigned char *glyph, unsigned int width, unsigned int height,
 			  unsigned char *out)
 {
@@ -113,17 +213,6 @@ static void __font_glyph_rotate_180(const unsigned char *glyph,
 	}
 }
 
-/**
- * font_glyph_rotate_180 - Rotate a glyph pattern by 180°
- * @glyph: The glyph to rotate
- * @width: The glyph width in bits per scanline
- * @height: The number of scanlines in the glyph
- * @out: The rotated glyph bitmap
- *
- * The parameters @width and @height refer to the input glyph given in @glyph.
- * The caller has to provide the output buffer @out of sufficient size to hold
- * the rotated glyph.
- */
 void font_glyph_rotate_180(const unsigned char *glyph, unsigned int width, unsigned int height,
 			   unsigned char *out)
 {
@@ -151,20 +240,6 @@ static void __font_glyph_rotate_270(const unsigned char *glyph,
 	}
 }
 
-/**
- * font_glyph_rotate_270 - Rotate a glyph pattern by 270° in clockwise direction
- * @glyph: The glyph to rotate
- * @width: The glyph width in bits per scanline
- * @height: The number of scanlines in the glyph
- * @out: The rotated glyph bitmap
- *
- * The parameters @width and @height refer to the input glyph given in @glyph.
- * The caller has to provide the output buffer @out of sufficient size to hold
- * the rotated glyph. Rotating by 270° flips the width and height for the output
- * glyph. Depending on the glyph pitch, the size of the output glyph can be
- * different than the size of the input. Callers have to take this into account
- * when allocating the output memory.
- */
 void font_glyph_rotate_270(const unsigned char *glyph, unsigned int width, unsigned int height,
 			   unsigned char *out)
 {
@@ -174,33 +249,6 @@ void font_glyph_rotate_270(const unsigned char *glyph, unsigned int width, unsig
 }
 EXPORT_SYMBOL_GPL(font_glyph_rotate_270);
 
-/**
- * font_data_rotate - Rotate font data by multiples of 90°
- * @fd: The font data to rotate
- * @width: The glyph width in bits per scanline
- * @height: The number of scanlines in the glyph
- * @charcount: The number of glyphs in the font
- * @steps: Number of rotation steps of 90°
- * @buf: Preallocated output buffer; can be NULL
- * @bufsize: The size of @buf in bytes; can be NULL
- *
- * The parameters @width and @height refer to the visible number of pixels
- * and scanlines in a single glyph. The number of glyphs is given in @charcount.
- * Rotation happens in steps of 90°. The @steps parameter can have any value,
- * but only 0 to 3 produce distinct results. With 4 or higher, a full rotation
- * has been performed. You can pass any value for @steps and the helper will
- * perform the appropriate rotation. Note that the returned buffer is not
- * compatible with font_data_t. It only contains glyph data in the same format
- * as returned by font_data_buf(). Callers are responsible to free the returned
- * buffer with kfree(). Font rotation typically happens when displays get
- * re-oriented. To avoid unnecessary re-allocation of the memory buffer, the
- * caller can pass in an earlier result buffer in @buf for reuse. The old and
- * new buffer sizes are given and retrieved by the caller in @bufsize. The
- * allocation semantics are compatible with krealloc().
- *
- * Returns:
- * A buffer with rotated glyphs on success, or an error pointer otherwise
- */
 unsigned char *font_data_rotate(font_data_t *fd, unsigned int width, unsigned int height,
 				unsigned int charcount, unsigned int steps,
 				unsigned char *buf, size_t *bufsize)
@@ -273,3 +321,4 @@ unsigned char *font_data_rotate(font_data_t *fd, unsigned int width, unsigned in
 	return buf;
 }
 EXPORT_SYMBOL_GPL(font_data_rotate);
+#endif /* !CONFIG_RUST */

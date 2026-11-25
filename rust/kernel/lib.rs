@@ -98,6 +98,7 @@ pub mod faux;
 pub mod firmware;
 pub mod fmt;
 pub mod font_cursor;
+pub mod font_rotate;
 pub mod fs;
 #[cfg(CONFIG_RUST_FWCTL_ABSTRACTIONS)]
 pub mod fwctl;
