@@ -12,7 +12,43 @@
  * objpool: ring-array based lockless MPMC/FIFO queues
  *
  * Copyright: wuqiang.matt@bytedance.com,mhiramat@kernel.org
+ *
+ * With CONFIG_RUST the implementation lives in rust/kernel/objpool.rs and
+ * this file keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  With CONFIG_RUST=n
+ * the original C implementation below is used instead, so a kernel without
+ * Rust support still links.
  */
+
+#ifdef CONFIG_RUST
+
+int objpool_init(struct objpool_head *pool, int nr_objs, int object_size,
+		 gfp_t gfp, void *context, objpool_init_obj_cb objinit,
+		 objpool_fini_cb release)
+{
+	return objpool_init_rs(pool, nr_objs, object_size, gfp, context,
+			       objinit, release);
+}
+EXPORT_SYMBOL_GPL(objpool_init);
+
+void objpool_free(struct objpool_head *pool)
+{
+	objpool_free_rs(pool);
+}
+EXPORT_SYMBOL_GPL(objpool_free);
+
+int objpool_drop(void *obj, struct objpool_head *pool)
+{
+	return objpool_drop_rs(obj, pool);
+}
+EXPORT_SYMBOL_GPL(objpool_drop);
+
+void objpool_fini(struct objpool_head *pool)
+{
+	objpool_fini_rs(pool);
+}
+EXPORT_SYMBOL_GPL(objpool_fini);
+
+#else /* !CONFIG_RUST */
 
 /* initialize percpu objpool_slot */
 static int
@@ -201,3 +237,5 @@ void objpool_fini(struct objpool_head *pool)
 		objpool_free(pool);
 }
 EXPORT_SYMBOL_GPL(objpool_fini);
+
+#endif /* !CONFIG_RUST */
