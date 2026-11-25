@@ -130,6 +130,8 @@ pub mod kunit_device;
 pub mod kunit_fwnode;
 #[cfg(CONFIG_KUNIT)]
 pub mod kunit_try_catch;
+#[cfg(CONFIG_LINEAR_RANGES)]
+pub mod linear_ranges;
 pub mod list;
 pub mod llist;
 pub mod lwq;
