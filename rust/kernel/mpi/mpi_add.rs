@@ -230,9 +230,12 @@ pub unsafe extern "C" fn mpi_add_rs(
                 mpn_normalize(wp, &mut wsize);
                 wsign = usign;
             } else if crate::mpi::mpihelp_cmp(up, vp, usize_) < 0 {
+                // SAFETY: `up` and `vp` hold `usize_` limbs for the
+                // comparison.
                 // SAFETY: the three windows hold `usize_` limbs.
                 crate::mpi::mpihelp_sub_n(wp, vp, up, usize_);
                 wsize = usize_;
+                // SAFETY: `wp` holds `usize_` limbs.
                 mpn_normalize(wp, &mut wsize);
                 if usign == 0 {
                     wsign = 1;
@@ -241,6 +244,7 @@ pub unsafe extern "C" fn mpi_add_rs(
                 // SAFETY: the three windows hold `usize_` limbs.
                 crate::mpi::mpihelp_sub_n(wp, up, vp, usize_);
                 wsize = usize_;
+                // SAFETY: `wp` holds `usize_` limbs.
                 mpn_normalize(wp, &mut wsize);
                 if usign != 0 {
                     wsign = 1;
@@ -302,7 +306,7 @@ pub unsafe extern "C" fn mpi_sub_rs(
 /// mpi_addm(), C ABI entry point, see include/linux/mpi.h.
 ///
 /// Computes `w = (u + v) mod m` through mpi_add() and the C
-/// mpi_mod(); the `?:\` chain of the C body is kept as-is.
+/// mpi_mod(); the `?:` chain of the C body is kept as-is.
 ///
 /// # Safety
 ///
@@ -330,7 +334,7 @@ pub unsafe extern "C" fn mpi_addm_rs(
 /// mpi_subm(), C ABI entry point, see include/linux/mpi.h.
 ///
 /// Computes `w = (u - v) mod m` through mpi_sub() and the C
-/// mpi_mod(); the `?:\` chain of the C body is kept as-is.
+/// mpi_mod(); the `?:` chain of the C body is kept as-is.
 ///
 /// # Safety
 ///
