@@ -36,6 +36,24 @@
 
 #include "mpi-internal.h"
 
+#if defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_MPILIB)
+
+/*
+ * Transitional: with CONFIG_RUST=y and CONFIG_MPILIB built-in the
+ * implementation lives in rust/kernel/mpi/mpi_sub_ui.rs, and this
+ * file keeps the C ABI and the EXPORT_SYMBOL_GPL().  With
+ * CONFIG_RUST=n, or CONFIG_MPILIB=m where a module cannot link the
+ * vmlinux _rs symbols, the original C implementation below is used
+ * instead, so a kernel without Rust support still links.
+ */
+int mpi_sub_ui(MPI w, MPI u, unsigned long vval)
+{
+	return mpi_sub_ui_rs(w, u, vval);
+}
+EXPORT_SYMBOL_GPL(mpi_sub_ui);
+
+#else /* !(CONFIG_RUST && IS_BUILTIN(CONFIG_MPILIB)) */
+
 int mpi_sub_ui(MPI w, MPI u, unsigned long vval)
 {
 	if (u->nlimbs == 0) {
@@ -78,3 +96,4 @@ int mpi_sub_ui(MPI w, MPI u, unsigned long vval)
 	return 0;
 }
 EXPORT_SYMBOL_GPL(mpi_sub_ui);
+#endif /* !(CONFIG_RUST && IS_BUILTIN(CONFIG_MPILIB)) */
