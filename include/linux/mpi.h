@@ -93,6 +93,15 @@ int mpi_cmp_rs(MPI u, MPI v);
 /*-- mpi-sub-ui.c --*/
 int mpi_sub_ui(MPI w, MPI u, unsigned long vval);
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/mpi/mpi_sub_ui.rs and the C file forwards to this entry
+ * point.  With CONFIG_RUST=n the C implementation is used instead.
+ */
+#ifdef CONFIG_RUST
+int mpi_sub_ui_rs(MPI w, MPI u, unsigned long vval);
+#endif
+
 /*-- mpi-bit.c --*/
 void mpi_normalize(MPI a);
 unsigned mpi_get_nbits(MPI a);
