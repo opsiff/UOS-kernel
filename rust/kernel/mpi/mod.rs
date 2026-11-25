@@ -30,6 +30,7 @@ use crate::bindings;
 pub mod mpi_add;
 pub mod mpi_bit;
 pub mod mpi_cmp;
+pub mod mpi_mul;
 pub mod mpi_sub_ui;
 pub mod mpiutil;
 

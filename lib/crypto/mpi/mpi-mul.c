@@ -9,11 +9,34 @@
  *	 way the data is stored; this is to support the abstraction
  *	 of an optional secure memory allocation which may be used
  *	 to avoid revealing of sensitive data due to paging etc.
+ *
+ * With CONFIG_RUST and CONFIG_MPILIB=y the implementation lives in
+ * rust/kernel/mpi_mul.rs and this file keeps the C ABI and the
+ * EXPORT_SYMBOL_GPL()s.  With CONFIG_RUST=n, or with CONFIG_MPILIB=m
+ * (where the Rust side cannot link against the non-exported mpih-mul
+ * internals), the original C implementation below is used instead, so
+ * those kernels still build and link.
  */
 
 #include <linux/export.h>
 
 #include "mpi-internal.h"
+
+#if defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_MPILIB)
+
+int mpi_mul(MPI w, MPI u, MPI v)
+{
+	return mpi_mul_rs(w, u, v);
+}
+EXPORT_SYMBOL_GPL(mpi_mul);
+
+int mpi_mulm(MPI w, MPI u, MPI v, MPI m)
+{
+	return mpi_mulm_rs(w, u, v, m);
+}
+EXPORT_SYMBOL_GPL(mpi_mulm);
+
+#else /* !CONFIG_RUST || CONFIG_MPILIB != y */
 
 int mpi_mul(MPI w, MPI u, MPI v)
 {
@@ -109,3 +132,4 @@ int mpi_mulm(MPI w, MPI u, MPI v, MPI m)
 	       mpi_tdiv_r(w, w, m);
 }
 EXPORT_SYMBOL_GPL(mpi_mulm);
+#endif /* !CONFIG_RUST || CONFIG_MPILIB != y */

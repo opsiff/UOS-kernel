@@ -88,6 +88,9 @@
 #include "maple_tree.c"
 #include "math.c"
 #include "mm.c"
+#if IS_BUILTIN(CONFIG_MPILIB)
+#include "mpi.c"
+#endif
 #include "mutex.c"
 #include "net/genetlink.c"
 #include "nmi_backtrace.c"

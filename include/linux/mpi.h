@@ -131,6 +131,10 @@ int mpi_subm_rs(MPI w, MPI u, MPI v, MPI m);
 /*-- mpi-mul.c --*/
 int mpi_mul(MPI w, MPI u, MPI v);
 int mpi_mulm(MPI w, MPI u, MPI v, MPI m);
+#ifdef CONFIG_RUST
+int mpi_mul_rs(MPI w, MPI u, MPI v);
+int mpi_mulm_rs(MPI w, MPI u, MPI v, MPI m);
+#endif
 
 /*-- mpi-div.c --*/
 int mpi_tdiv_r(MPI rem, MPI num, MPI den);
