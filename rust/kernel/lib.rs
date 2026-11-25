@@ -143,6 +143,8 @@ pub mod miscdevice;
 pub mod mm;
 pub mod module;
 pub mod module_param;
+#[cfg(CONFIG_MPILIB = "y")]
+pub mod mpi;
 #[cfg(CONFIG_NET)]
 pub mod net;
 pub mod nmi_backtrace;
