@@ -153,3 +153,120 @@ pub unsafe fn mpihelp_sub_1(
     }
     0
 }
+
+/// mpihelp_add_n (lib/crypto/mpi/generic_mpih-add1.c): `s1_ptr` plus
+/// `s2_ptr`, `size` limbs each, into `res_ptr`.
+///
+/// Returns the carry out; the C object stays the provider for the
+/// still-C files, and the Rust side of the group shares this copy so
+/// the consumers do not reimplement the loop per file.
+///
+/// # Safety
+///
+/// `res_ptr`, `s1_ptr` and `s2_ptr` must each point to
+/// `size` limbs.
+#[inline]
+pub unsafe fn mpihelp_add_n(
+    res_ptr: *mut bindings::mpi_limb_t,
+    s1_ptr: *mut bindings::mpi_limb_t,
+    s2_ptr: *mut bindings::mpi_limb_t,
+    size: c_int,
+) -> bindings::mpi_limb_t {
+    let mut j = -size;
+    // SAFETY: the C offsets the base pointers by `-j` so the
+    // negative counter indexes them; `size` is non-negative per
+    // the contract, so the offsets stay inside the arrays.
+    let s1 = unsafe { s1_ptr.offset(-(j as isize)) };
+    let s2 = unsafe { s2_ptr.offset(-(j as isize)) };
+    let res = unsafe { res_ptr.offset(-(j as isize)) };
+    let mut cy: bindings::mpi_limb_t = 0;
+    loop {
+        // SAFETY: `j` runs from -size to -1 inside the body.
+        let mut y = unsafe { *s2.offset(j as isize) };
+        let x = unsafe { *s1.offset(j as isize) };
+        y = y.wrapping_add(cy);
+        cy = (y < cy) as bindings::mpi_limb_t;
+        y = y.wrapping_add(x);
+        cy = cy.wrapping_add((y < x) as bindings::mpi_limb_t);
+        // SAFETY: same window as the reads.
+        unsafe { *res.offset(j as isize) = y };
+        j += 1;
+        if j == 0 {
+            break;
+        }
+    }
+    cy
+}
+
+/// mpihelp_sub_n (lib/crypto/mpi/generic_mpih-sub1.c): `s2_ptr`
+/// subtracted from `s1_ptr`, `size` limbs each, into
+/// `res_ptr`.
+///
+/// Returns the borrow out; the C object stays the provider for the
+/// still-C files, and the Rust side of the group shares this copy so
+/// the consumers do not reimplement the loop per file.
+///
+/// # Safety
+///
+/// `res_ptr`, `s1_ptr` and `s2_ptr` must each point to
+/// `size` limbs.
+#[inline]
+pub unsafe fn mpihelp_sub_n(
+    res_ptr: *mut bindings::mpi_limb_t,
+    s1_ptr: *mut bindings::mpi_limb_t,
+    s2_ptr: *mut bindings::mpi_limb_t,
+    size: c_int,
+) -> bindings::mpi_limb_t {
+    let mut j = -size;
+    // SAFETY: same base offset reasoning as mpihelp_add_n.
+    let s1 = unsafe { s1_ptr.offset(-(j as isize)) };
+    let s2 = unsafe { s2_ptr.offset(-(j as isize)) };
+    let res = unsafe { res_ptr.offset(-(j as isize)) };
+    let mut cy: bindings::mpi_limb_t = 0;
+    loop {
+        // SAFETY: `j` runs from -size to -1 inside the body.
+        let mut y = unsafe { *s2.offset(j as isize) };
+        let x = unsafe { *s1.offset(j as isize) };
+        y = y.wrapping_add(cy);
+        cy = (y < cy) as bindings::mpi_limb_t;
+        y = x.wrapping_sub(y);
+        cy = cy.wrapping_add((y > x) as bindings::mpi_limb_t);
+        // SAFETY: same window as the reads.
+        unsafe { *res.offset(j as isize) = y };
+        j += 1;
+        if j == 0 {
+            break;
+        }
+    }
+    cy
+}
+
+/// mpihelp_cmp (lib/crypto/mpi/mpih-cmp.c): compares `size` limbs,
+/// most significant first.
+///
+/// Returns 1 when op1 > op2, 0 when equal, -1 when op1 < op2; the C
+/// object stays the provider for the still-C files, and the Rust side
+/// of the group shares this copy so the consumers do not reimplement
+/// the loop per file.
+///
+/// # Safety
+///
+/// `op1_ptr` and `op2_ptr` must each point to `size` limbs.
+#[inline]
+pub unsafe fn mpihelp_cmp(
+    op1_ptr: *mut bindings::mpi_limb_t,
+    op2_ptr: *mut bindings::mpi_limb_t,
+    size: c_int,
+) -> c_int {
+    let mut i = size - 1;
+    while i >= 0 {
+        // SAFETY: `i` is in [0, size) inside the loop.
+        let op1_word = unsafe { *op1_ptr.offset(i as isize) };
+        let op2_word = unsafe { *op2_ptr.offset(i as isize) };
+        if op1_word != op2_word {
+            return if op1_word > op2_word { 1 } else { -1 };
+        }
+        i -= 1;
+    }
+    0
+}
