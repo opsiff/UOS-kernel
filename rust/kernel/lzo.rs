@@ -135,6 +135,12 @@ impl Cursor {
     /// `HAVE_OP(x)` (`lib/lzo/lzo1x_decompress_safe.c`).
     #[inline]
     fn have_op(&self, x: usize) -> bool {
+        // A null `op` is the zero-length output contract violation: C
+        // computes `op_end - op == 0` on the same null pointers, which this
+        // mirrors without forming a null-derived offset (like `finish()`).
+        if self.op.is_null() {
+            return x == 0;
+        }
         // SAFETY: `op` and `op_end` are both derived from `dst`; see
         // `decompress_safe`.
         (unsafe { self.op_end.offset_from(self.op) }) >= x as isize
