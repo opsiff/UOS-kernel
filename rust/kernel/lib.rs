@@ -133,6 +133,8 @@ pub mod kunit_try_catch;
 pub mod list;
 pub mod llist;
 pub mod lwq;
+#[cfg(CONFIG_LZO_DECOMPRESS = "y")]
+pub mod lzo;
 pub mod maple_tree;
 pub mod math;
 #[cfg(CONFIG_CRYPTO_LIB_MD5)]
