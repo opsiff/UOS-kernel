@@ -94,6 +94,7 @@
 #include "mutex.c"
 #include "net/genetlink.c"
 #include "nmi_backtrace.c"
+#include "objpool.c"
 #include "of.c"
 #include "page.c"
 #include "pci.c"
