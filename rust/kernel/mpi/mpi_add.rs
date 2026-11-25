@@ -11,10 +11,9 @@
 //! kernel without Rust support still links.
 //!
 //! The limb helpers mpihelp_add() and mpihelp_sub() are static inlines
-//! of mpi-inline.h, invisible to bindgen; this module composes them
-//! from the shared limb loops of `kernel::mpi` (mpihelp_add_n,
-//! mpihelp_sub_n, mpihelp_add_1 and mpihelp_sub_1) exactly like the C
-//! inline bodies do.  RESIZE_IF_NEEDED() and MPN_NORMALIZE() come from
+//! of mpi-inline.h, invisible to bindgen; they moved into the shared
+//! surface of `kernel::mpi` (mod.rs) when mpi_pow.rs became their
+//! second consumer.  RESIZE_IF_NEEDED() and MPN_NORMALIZE() come from
 //! mpi-internal.h, mirrored as the private helpers below; MPN_COPY()
 //! is a plain loop, written out at its single call site the way the C
 //! macro expands to.
@@ -64,86 +63,6 @@ unsafe fn mpn_normalize(d: *mut bindings::mpi_limb_t, n: &mut c_int) {
     while *n > 0 && unsafe { *d.add((*n - 1) as usize) } == 0 {
         *n -= 1;
     }
-}
-
-/// mpihelp_add (lib/crypto/mpi/mpi-inline.h): the `s2_size`-limb
-/// operand at `s2_ptr` plus the `s1_size`-limb operand at
-/// `s1_ptr`, into `res_ptr`.
-///
-/// Returns the carry out.  The static inline is invisible to bindgen,
-/// so this module composes it from the shared limb loops of
-/// `kernel::mpi` exactly like the C body does: mpihelp_add_n() over
-/// the shorter operand, then mpihelp_add_1() with that carry over the
-/// remaining tail.
-///
-/// # Safety
-///
-/// `res_ptr`, `s1_ptr` and `s2_ptr` must point to `s1_size`,
-/// `s1_size` and `s2_size` limbs; they may alias, like the C.
-unsafe fn mpihelp_add(
-    res_ptr: *mut bindings::mpi_limb_t,
-    s1_ptr: *mut bindings::mpi_limb_t,
-    s1_size: c_int,
-    s2_ptr: *mut bindings::mpi_limb_t,
-    s2_size: c_int,
-) -> bindings::mpi_limb_t {
-    // SAFETY: caller contract, passed through.
-    let mut cy = 0;
-    if s2_size != 0 {
-        cy = unsafe { crate::mpi::mpihelp_add_n(res_ptr, s1_ptr, s2_ptr, s2_size) };
-    }
-    if s1_size - s2_size != 0 {
-        // SAFETY: both pointers move into their declared windows.
-        cy = unsafe {
-            crate::mpi::mpihelp_add_1(
-                res_ptr.add(s2_size as usize),
-                s1_ptr.add(s2_size as usize),
-                s1_size - s2_size,
-                cy,
-            )
-        };
-    }
-    cy
-}
-
-/// mpihelp_sub (lib/crypto/mpi/mpi-inline.h): the `s2_size`-limb
-/// operand at `s2_ptr` subtracted from the `s1_size`-limb operand
-/// at `s1_ptr`, into `res_ptr`.
-///
-/// Returns the borrow out.  The static inline is invisible to bindgen,
-/// so this module composes it from the shared limb loops of
-/// `kernel::mpi` exactly like the C body does: mpihelp_sub_n() over
-/// the shorter operand, then mpihelp_sub_1() with that borrow over the
-/// remaining tail.
-///
-/// # Safety
-///
-/// `res_ptr`, `s1_ptr` and `s2_ptr` must point to `s1_size`,
-/// `s1_size` and `s2_size` limbs; they may alias, like the C.
-unsafe fn mpihelp_sub(
-    res_ptr: *mut bindings::mpi_limb_t,
-    s1_ptr: *mut bindings::mpi_limb_t,
-    s1_size: c_int,
-    s2_ptr: *mut bindings::mpi_limb_t,
-    s2_size: c_int,
-) -> bindings::mpi_limb_t {
-    // SAFETY: caller contract, passed through.
-    let mut cy = 0;
-    if s2_size != 0 {
-        cy = unsafe { crate::mpi::mpihelp_sub_n(res_ptr, s1_ptr, s2_ptr, s2_size) };
-    }
-    if s1_size - s2_size != 0 {
-        // SAFETY: both pointers move into their declared windows.
-        cy = unsafe {
-            crate::mpi::mpihelp_sub_1(
-                res_ptr.add(s2_size as usize),
-                s1_ptr.add(s2_size as usize),
-                s1_size - s2_size,
-                cy,
-            )
-        };
-    }
-    cy
 }
 
 /// mpi_add(), C ABI entry point, see include/linux/mpi.h.
@@ -224,7 +143,7 @@ pub unsafe extern "C" fn mpi_add_rs(
             if usize_ != vsize {
                 // SAFETY: the three windows hold their declared limb
                 // counts per the contract.
-                mpihelp_sub(wp, up, usize_, vp, vsize);
+                crate::mpi::mpihelp_sub(wp, up, usize_, vp, vsize);
                 wsize = usize_;
                 // SAFETY: `wp` holds `usize_` limbs.
                 mpn_normalize(wp, &mut wsize);
@@ -254,7 +173,7 @@ pub unsafe extern "C" fn mpi_add_rs(
             // U and V have same sign.  Add them.
             // SAFETY: the three windows hold their declared limb
             // counts per the contract.
-            let cy = mpihelp_add(wp, up, usize_, vp, vsize);
+            let cy = crate::mpi::mpihelp_add(wp, up, usize_, vp, vsize);
             // The carry limb follows the add window, inside the
             // resized allocation.
             *wp.add(usize_ as usize) = cy;
