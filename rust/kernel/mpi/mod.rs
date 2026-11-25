@@ -28,6 +28,7 @@ use core::ffi::c_int;
 use crate::bindings;
 
 pub mod mpiutil;
+pub mod mpi_mul;
 
 /// Copies the tail of the source limb array, the `leave` path of the
 /// two mpi-inline.h loops.
