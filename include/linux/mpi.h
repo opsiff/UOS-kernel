@@ -48,6 +48,24 @@ int mpi_resize(MPI a, unsigned nlimbs);
 
 MPI mpi_copy(MPI a);
 
+/*
+ * Transitional: with CONFIG_RUST the implementations live in
+ * rust/kernel/mpi/ (mpiutil.rs for this file) and the C file forwards
+ * to these entry points.  With CONFIG_RUST=n the C implementations are
+ * used instead.  One block per source file: the sibling mpi-*.c files
+ * of the D16 window add their own blocks next to their own sections,
+ * so the six files merge as separate hunks.
+ */
+#ifdef CONFIG_RUST
+MPI mpi_alloc_rs(unsigned nlimbs);
+void mpi_free_rs(MPI a);
+int mpi_resize_rs(MPI a, unsigned nlimbs);
+MPI mpi_copy_rs(MPI a);
+mpi_limb_t *mpi_alloc_limb_space_rs(unsigned nlimbs);
+void mpi_free_limb_space_rs(mpi_limb_t *a);
+void mpi_assign_limb_space_rs(MPI a, mpi_limb_t *ap, unsigned nlimbs);
+#endif
+
 /*-- mpicoder.c --*/
 MPI mpi_read_raw_data(const void *xbuffer, size_t nbytes);
 MPI mpi_read_from_buffer(const void *buffer, unsigned *ret_nread);
