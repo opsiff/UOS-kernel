@@ -61,4 +61,35 @@ int linear_range_get_selector_high_array(const struct linear_range *r,
 					 int ranges, unsigned int val,
 					 unsigned int *selector, bool *found);
 
+#ifdef CONFIG_RUST
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/linear_ranges.rs; the declarations stay here so
+ * lib/linear_ranges.c keeps the C ABI in one place
+ * (include/linux/interval_tree.h does the same).
+ */
+unsigned int linear_range_values_in_range_rs(const struct linear_range *r);
+unsigned int linear_range_values_in_range_array_rs(const struct linear_range *r,
+						   int ranges);
+unsigned int linear_range_get_max_value_rs(const struct linear_range *r);
+int linear_range_get_value_rs(const struct linear_range *r,
+			      unsigned int selector, unsigned int *val);
+int linear_range_get_value_array_rs(const struct linear_range *r, int ranges,
+				    unsigned int selector, unsigned int *val);
+int linear_range_get_selector_low_rs(const struct linear_range *r,
+				     unsigned int val, unsigned int *selector,
+				     bool *found);
+int linear_range_get_selector_high_rs(const struct linear_range *r,
+				      unsigned int val, unsigned int *selector,
+				      bool *found);
+void linear_range_get_selector_within_rs(const struct linear_range *r,
+					 unsigned int val, unsigned int *selector);
+int linear_range_get_selector_low_array_rs(const struct linear_range *r,
+					   int ranges, unsigned int val,
+					   unsigned int *selector, bool *found);
+int linear_range_get_selector_high_array_rs(const struct linear_range *r,
+					    int ranges, unsigned int val,
+					    unsigned int *selector, bool *found);
+#endif /* CONFIG_RUST */
+
 #endif
