@@ -26,6 +26,47 @@
 #define HAVE_OP(x) 1
 #endif
 
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the compressor lives in rust/kernel/lzo.rs; this file
+ * keeps the C ABI and the EXPORT_SYMBOL_GPL()s, forwarding to the
+ * transitional lzo*_rs symbols declared in include/linux/lzo.h.  With
+ * CONFIG_RUST=n the original C implementation below is used instead, so a
+ * kernel without Rust support still links.  The comments describing the
+ * algorithm stay with the original C implementation below, like
+ * lib/sort.c does.
+ */
+
+#ifndef LZO_RS_SAFE
+#ifdef LZO_UNSAFE
+#define LZO_RS_SAFE(name) name##_rs
+#else
+#define LZO_RS_SAFE(name) name##_safe_rs
+#endif
+#endif
+
+int LZO_SAFE(lzo1x_1_compress)(const unsigned char *in, size_t in_len,
+			       unsigned char *out, size_t *out_len, void *wrkmem)
+{
+	return LZO_RS_SAFE(lzo1x_1_compress)(in, in_len, out, out_len, wrkmem);
+}
+EXPORT_SYMBOL_GPL(LZO_SAFE(lzo1x_1_compress));
+
+int LZO_SAFE(lzorle1x_1_compress)(const unsigned char *in, size_t in_len,
+				  unsigned char *out, size_t *out_len, void *wrkmem)
+{
+	return LZO_RS_SAFE(lzorle1x_1_compress)(in, in_len, out, out_len, wrkmem);
+}
+EXPORT_SYMBOL_GPL(LZO_SAFE(lzorle1x_1_compress));
+
+#ifndef LZO_UNSAFE
+MODULE_LICENSE("GPL");
+MODULE_DESCRIPTION("LZO1X-1 Compressor");
+#endif
+
+#else /* !CONFIG_RUST */
+
 #define NEED_OP(x) if (unlikely(!HAVE_OP(x))) goto output_overrun
 
 static noinline int
@@ -448,3 +489,4 @@ EXPORT_SYMBOL_GPL(LZO_SAFE(lzorle1x_1_compress));
 MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("LZO1X-1 Compressor");
 #endif
+#endif /* CONFIG_RUST */
