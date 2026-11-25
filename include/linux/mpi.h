@@ -100,6 +100,13 @@ int mpi_test_bit(MPI a, unsigned int n);
 int mpi_set_bit(MPI a, unsigned int n);
 int mpi_rshift(MPI x, MPI a, unsigned int n);
 
+#ifdef CONFIG_RUST
+unsigned mpi_get_nbits_rs(MPI a);
+int mpi_test_bit_rs(MPI a, unsigned int n);
+int mpi_set_bit_rs(MPI a, unsigned int n);
+int mpi_rshift_rs(MPI x, MPI a, unsigned int n);
+#endif
+
 /*-- mpi-add.c --*/
 int mpi_add(MPI w, MPI u, MPI v);
 int mpi_sub(MPI w, MPI u, MPI v);

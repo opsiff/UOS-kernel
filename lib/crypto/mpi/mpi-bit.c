@@ -35,6 +35,48 @@ void mpi_normalize(MPI a)
 		;
 }
 
+/*
+ * mpi_normalize() is not part of the GPL export surface and stays C in
+ * both states: the in-group consumers mpi-cmp.c and mpi-sub-ui.c call
+ * it directly, also from their Rust halves via bindings.
+ */
+
+#if defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_MPILIB)
+
+/*
+ * Transitional: with CONFIG_RUST=y and CONFIG_MPILIB built-in the
+ * implementations live in rust/kernel/mpi/mpi_bit.rs, and this file
+ * keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  With CONFIG_RUST=n,
+ * or CONFIG_MPILIB=m where a module cannot link the vmlinux _rs
+ * symbols, the original C implementation below is used instead, so a
+ * kernel without Rust support still links.
+ */
+unsigned mpi_get_nbits(MPI a)
+{
+	return mpi_get_nbits_rs(a);
+}
+EXPORT_SYMBOL_GPL(mpi_get_nbits);
+
+int mpi_test_bit(MPI a, unsigned int n)
+{
+	return mpi_test_bit_rs(a, n);
+}
+EXPORT_SYMBOL_GPL(mpi_test_bit);
+
+int mpi_set_bit(MPI a, unsigned int n)
+{
+	return mpi_set_bit_rs(a, n);
+}
+EXPORT_SYMBOL_GPL(mpi_set_bit);
+
+int mpi_rshift(MPI x, MPI a, unsigned int n)
+{
+	return mpi_rshift_rs(x, a, n);
+}
+EXPORT_SYMBOL_GPL(mpi_rshift);
+
+#else /* !(CONFIG_RUST && IS_BUILTIN(CONFIG_MPILIB)) */
+
 /****************
  * Return the number of bits in A.
  */
@@ -175,3 +217,5 @@ int mpi_rshift(MPI x, MPI a, unsigned int n)
 	return 0;
 }
 EXPORT_SYMBOL_GPL(mpi_rshift);
+
+#endif
