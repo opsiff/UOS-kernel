@@ -9,10 +9,12 @@
 //! mpiutil.c is used instead, so a kernel without Rust support still
 //! links.
 //!
-//! The allocation calls go through `bindings::__kmalloc_noprof()`, the
-//! same underlying function the C `kmalloc()` and `kzalloc()` macros
-//! reach when CONFIG_MEM_ALLOC_PROFILING is off (the project B route),
-//! and `bindings::kfree()` / `bindings::kfree_sensitive()` free the
+//! The allocation calls go through `bindings::krealloc_node_align()`
+//! (rust/helpers/slab.c), the config-independent krealloc face the
+//! in-tree allocator already uses: a NULL object plus the kmalloc
+//! alignment makes it the `kmalloc()`/`kzalloc()` equivalent
+//! regardless of CONFIG_KMALLOC_PARTITION_CACHES, and
+//! `bindings::kfree()` / `bindings::kfree_sensitive()` free the
 //! same way the C does.  The seven entry points mirror mpi_alloc(),
 //! mpi_alloc_limb_space(), mpi_free_limb_space(),
 //! mpi_assign_limb_space(), mpi_resize(), mpi_free() and mpi_copy()
@@ -48,9 +50,12 @@ pub unsafe extern "C" fn mpi_alloc_rs(nlimbs: c_uint) -> *mut bindings::gcry_mpi
     // GFP_KERNEL) without zeroing; every field is set below, exactly
     // like the C body.
     let a = unsafe {
-        bindings::__kmalloc_noprof(
+        bindings::krealloc_node_align(
+            core::ptr::null(),
             core::mem::size_of::<bindings::gcry_mpi>(),
+            bindings::ARCH_KMALLOC_MINALIGN,
             bindings::GFP_KERNEL,
+            bindings::NUMA_NO_NODE,
         )
     } as *mut bindings::gcry_mpi;
     if a.is_null() {
@@ -98,7 +103,17 @@ pub unsafe extern "C" fn mpi_alloc_limb_space_rs(nlimbs: c_uint) -> *mut binding
     if len == 0 {
         return core::ptr::null_mut();
     }
-    (unsafe { bindings::__kmalloc_noprof(len, bindings::GFP_KERNEL) }) as *mut bindings::mpi_limb_t
+    // SAFETY: NULL object plus kmalloc alignment equals kmalloc(),
+    // as the C does.
+    (unsafe {
+        bindings::krealloc_node_align(
+            core::ptr::null(),
+            len,
+            bindings::ARCH_KMALLOC_MINALIGN,
+            bindings::GFP_KERNEL,
+            bindings::NUMA_NO_NODE,
+        )
+    }) as *mut bindings::mpi_limb_t
 }
 
 /// mpi_free_limb_space(), C ABI entry point, see mpi-internal.h.
@@ -173,7 +188,13 @@ pub unsafe extern "C" fn mpi_resize_rs(a: *mut bindings::gcry_mpi, nlimbs: c_uin
     if !old_d.is_null() {
         // SAFETY: the zeroed allocation above.
         let p = unsafe {
-            bindings::__kmalloc_noprof(new_len, bindings::GFP_KERNEL | bindings::__GFP_ZERO)
+            bindings::krealloc_node_align(
+                core::ptr::null(),
+                new_len,
+                bindings::ARCH_KMALLOC_MINALIGN,
+                bindings::GFP_KERNEL | bindings::__GFP_ZERO,
+                bindings::NUMA_NO_NODE,
+            )
         } as *mut bindings::mpi_limb_t;
         if p.is_null() {
             return ENOMEM;
@@ -188,7 +209,13 @@ pub unsafe extern "C" fn mpi_resize_rs(a: *mut bindings::gcry_mpi, nlimbs: c_uin
     } else {
         // SAFETY: the zeroed allocation above.
         let p = unsafe {
-            bindings::__kmalloc_noprof(new_len, bindings::GFP_KERNEL | bindings::__GFP_ZERO)
+            bindings::krealloc_node_align(
+                core::ptr::null(),
+                new_len,
+                bindings::ARCH_KMALLOC_MINALIGN,
+                bindings::GFP_KERNEL | bindings::__GFP_ZERO,
+                bindings::NUMA_NO_NODE,
+            )
         } as *mut bindings::mpi_limb_t;
         if p.is_null() {
             return ENOMEM;
