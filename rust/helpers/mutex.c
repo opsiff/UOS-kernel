@@ -28,3 +28,8 @@ __rust_helper void rust_helper_mutex_destroy(struct mutex *lock)
 {
 	mutex_destroy(lock);
 }
+
+__rust_helper void rust_helper_mutex_unlock(struct mutex *lock)
+{
+	mutex_unlock(lock);
+}

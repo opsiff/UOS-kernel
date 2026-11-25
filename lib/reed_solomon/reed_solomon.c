@@ -37,6 +37,15 @@
 #include <linux/slab.h>
 #include <linux/mutex.h>
 
+/*
+ * Accessors for the codec registry used by rust/kernel/reed_solomon.rs,
+ * declared in rust/bindings/bindings_helper.h for bindgen. The prototypes
+ * live here as well so the file stays clean under -Wmissing-prototypes,
+ * the same shape lib/kunit/bug.c uses for its suppression list.
+ */
+struct list_head *rs_codec_list(void);
+struct mutex *rs_codec_lock(void);
+
 enum {
 	RS_DECODE_LAMBDA,
 	RS_DECODE_SYN,
@@ -49,10 +58,29 @@ enum {
 	RS_DECODE_NUM_BUFFERS
 };
 
+
+/*
+ * The codec registry stays in C in both configurations: Rust cannot
+ * replicate the static LIST_HEAD() / DEFINE_MUTEX() initializers, so
+ * rust/kernel/reed_solomon.rs reaches these statics through the two
+ * accessors below (declared in rust/bindings/bindings_helper.h, the same
+ * shape lib/kunit/bug.c uses for its suppression list).
+ */
 /* This list holds all currently allocated rs codec structures */
 static LIST_HEAD(codec_list);
 /* Protection for the list */
 static DEFINE_MUTEX(rslistlock);
+
+struct list_head *rs_codec_list(void)
+{
+	return &codec_list;
+}
+
+struct mutex *rs_codec_lock(void)
+{
+	return &rslistlock;
+}
+
 
 /**
  * codec_init - Initialize a Reed-Solomon codec
