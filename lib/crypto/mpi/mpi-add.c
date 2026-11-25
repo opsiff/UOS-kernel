@@ -14,6 +14,41 @@
 #include <linux/export.h>
 
 #include "mpi-internal.h"
+#if defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_MPILIB)
+
+/*
+ * Transitional: with CONFIG_RUST=y and CONFIG_MPILIB built-in the
+ * implementations live in rust/kernel/mpi/mpi_add.rs, and this file
+ * keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  With CONFIG_RUST=n,
+ * or CONFIG_MPILIB=m where a module cannot link the vmlinux _rs
+ * symbols, the original C implementation below is used instead, so a
+ * kernel without Rust support still links.
+ */
+int mpi_add(MPI w, MPI u, MPI v)
+{
+	return mpi_add_rs(w, u, v);
+}
+EXPORT_SYMBOL_GPL(mpi_add);
+
+int mpi_sub(MPI w, MPI u, MPI v)
+{
+	return mpi_sub_rs(w, u, v);
+}
+EXPORT_SYMBOL_GPL(mpi_sub);
+
+int mpi_addm(MPI w, MPI u, MPI v, MPI m)
+{
+	return mpi_addm_rs(w, u, v, m);
+}
+EXPORT_SYMBOL_GPL(mpi_addm);
+
+int mpi_subm(MPI w, MPI u, MPI v, MPI m)
+{
+	return mpi_subm_rs(w, u, v, m);
+}
+EXPORT_SYMBOL_GPL(mpi_subm);
+
+#else /* !(CONFIG_RUST && IS_BUILTIN(CONFIG_MPILIB)) */
 
 int mpi_add(MPI w, MPI u, MPI v)
 {
@@ -118,3 +153,5 @@ int mpi_subm(MPI w, MPI u, MPI v, MPI m)
 	       mpi_mod(w, w, m);
 }
 EXPORT_SYMBOL_GPL(mpi_subm);
+
+#endif /* !(CONFIG_RUST && IS_BUILTIN(CONFIG_MPILIB)) */
