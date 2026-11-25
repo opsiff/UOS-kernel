@@ -57,7 +57,8 @@ fn copy_mpn(dst: *mut bindings::mpi_limb_t, src: *mut bindings::mpi_limb_t, n: c
 /// # Safety
 ///
 /// `res_ptr` and `s1_ptr` must each point to `s1_size` limbs;
-/// they may alias (the in-place case the C inline supports).
+/// they may alias (the in-place case the C inline supports).  `s1_size`
+/// must be at least 1: the first limb is read before the size is checked.
 #[inline]
 pub unsafe fn mpihelp_add_1(
     res_ptr: *mut bindings::mpi_limb_t,
@@ -111,7 +112,8 @@ pub unsafe fn mpihelp_add_1(
 /// # Safety
 ///
 /// `res_ptr` and `s1_ptr` must each point to `s1_size` limbs;
-/// they may alias (the in-place case the C inline supports).
+/// they may alias (the in-place case the C inline supports).  `s1_size`
+/// must be at least 1: the first limb is read before the size is checked.
 #[inline]
 pub unsafe fn mpihelp_sub_1(
     res_ptr: *mut bindings::mpi_limb_t,
@@ -165,7 +167,8 @@ pub unsafe fn mpihelp_sub_1(
 /// # Safety
 ///
 /// `res_ptr`, `s1_ptr` and `s2_ptr` must each point to
-/// `size` limbs.
+/// `size` limbs, and `size` must be at least 1 (the loop is a
+/// do-while over the negative counter).
 #[inline]
 pub unsafe fn mpihelp_add_n(
     res_ptr: *mut bindings::mpi_limb_t,
@@ -210,7 +213,8 @@ pub unsafe fn mpihelp_add_n(
 /// # Safety
 ///
 /// `res_ptr`, `s1_ptr` and `s2_ptr` must each point to
-/// `size` limbs.
+/// `size` limbs, and `size` must be at least 1 (the loop is a
+/// do-while over the negative counter).
 #[inline]
 pub unsafe fn mpihelp_sub_n(
     res_ptr: *mut bindings::mpi_limb_t,

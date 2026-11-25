@@ -23,7 +23,10 @@
 //! The C file stays as the carrier of the `EXPORT_SYMBOL_GPL()`s;
 //! Rust only emits `EXPORT_SYMBOL_RUST_GPL` (rust/exports.c), so the
 //! exports cannot move.  The C bodies can be reclaimed once every MPI
-//! caller has migrated to the Rust surface.
+//! caller has migrated to the Rust surface; at that point also drop
+//! the corresponding `_rs` ksymtab entries (or add them to the
+//! rust_exports exclusion list), so no transitional export outlives
+//! its consumer.
 
 use core::ffi::{c_int, c_uint, c_void};
 
@@ -87,9 +90,11 @@ pub unsafe extern "C" fn mpi_alloc_rs(nlimbs: c_uint) -> *mut bindings::gcry_mpi
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn mpi_alloc_limb_space_rs(nlimbs: c_uint) -> *mut bindings::mpi_limb_t {
     // SAFETY: mirrors the C: len = nlimbs * sizeof(mpi_limb_t), NULL
-    // when zero, else kmalloc(len, GFP_KERNEL).  The multiply cannot
-    // wrap in 64 bits for a 32-bit limb count.
-    let len = nlimbs as usize * core::mem::size_of::<bindings::mpi_limb_t>();
+    // when zero, else kmalloc(len, GFP_KERNEL).  wrapping_mul matches
+    // the C bare multiply, which wraps on ILP32 (4-byte limb, nlimbs
+    // over 2^30) and never wraps on the LP64 targets the B route
+    // builds.
+    let len = (nlimbs as usize).wrapping_mul(core::mem::size_of::<bindings::mpi_limb_t>());
     if len == 0 {
         return core::ptr::null_mut();
     }
@@ -157,9 +162,14 @@ pub unsafe extern "C" fn mpi_resize_rs(a: *mut bindings::gcry_mpi, nlimbs: c_uin
     }
     // SAFETY: same validity as above, one logical section.
     let old_d = unsafe { (*a).d };
-    // SAFETY: mirrors kzalloc_objs(mpi_limb_t, nlimbs), a zeroed
-    // kmalloc; the multiply cannot wrap in 64 bits.
-    let new_len = nlimbs as usize * core::mem::size_of::<bindings::mpi_limb_t>();
+    // SAFETY: mirrors kzalloc_objs(mpi_limb_t, nlimbs): a zeroed
+    // kmalloc whose size_mul() saturates and fails on overflow, so
+    // checked_mul reports -ENOMEM the same way.  LP64 never overflows
+    // a 32-bit limb count times 8; ILP32 does.
+    let Some(new_len) = (nlimbs as usize).checked_mul(core::mem::size_of::<bindings::mpi_limb_t>())
+    else {
+        return ENOMEM;
+    };
     if !old_d.is_null() {
         // SAFETY: the zeroed allocation above.
         let p = unsafe {

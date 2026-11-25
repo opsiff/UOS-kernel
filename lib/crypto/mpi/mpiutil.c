@@ -30,9 +30,9 @@
  * keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  The limb-space
  * helpers and mpi_copy() are forwarded the same way, so the whole
  * file surface runs in Rust.  With CONFIG_RUST=n, or CONFIG_MPILIB=m
- * where a module cannot link the vmlinux _rs symbols, the original C
- * implementation below is used instead, so a kernel without Rust
- * support still links.
+ * where the Rust side is cfg-gated off (lib.rs pins the module to the
+ * built-in state), the original C implementation below is used
+ * instead, so a kernel without Rust support still links.
  */
 MPI mpi_alloc(unsigned nlimbs)
 {
