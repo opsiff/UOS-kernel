@@ -118,6 +118,26 @@ struct percpu_ref {
 	struct percpu_ref_data  *data;
 };
 
+#ifdef CONFIG_RUST
+/* The _rs entry points are the Rust implementation in
+ * rust/kernel/percpu_refcount.rs, reached through the C ABI forwarders in
+ * lib/percpu-refcount.c; consumers keep calling the unprefixed names.
+ */
+extern int __must_check percpu_ref_init_rs(struct percpu_ref *ref,
+					   percpu_ref_func_t *release,
+					   unsigned int flags, gfp_t gfp);
+extern void percpu_ref_exit_rs(struct percpu_ref *ref);
+extern void percpu_ref_switch_to_atomic_rs(struct percpu_ref *ref,
+					   percpu_ref_func_t *confirm_switch);
+extern void percpu_ref_switch_to_atomic_sync_rs(struct percpu_ref *ref);
+extern void percpu_ref_switch_to_percpu_rs(struct percpu_ref *ref);
+extern void percpu_ref_kill_and_confirm_rs(struct percpu_ref *ref,
+					   percpu_ref_func_t *confirm_kill);
+extern bool percpu_ref_is_zero_rs(struct percpu_ref *ref);
+extern void percpu_ref_reinit_rs(struct percpu_ref *ref);
+extern void percpu_ref_resurrect_rs(struct percpu_ref *ref);
+#endif
+
 int __must_check percpu_ref_init(struct percpu_ref *ref,
 				 percpu_ref_func_t *release, unsigned int flags,
 				 gfp_t gfp);
