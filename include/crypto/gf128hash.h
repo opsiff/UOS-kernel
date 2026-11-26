@@ -234,6 +234,23 @@ void ghash_final(struct ghash_ctx *ctx, u8 out[GHASH_BLOCK_SIZE]);
  */
 void polyval_final(struct polyval_ctx *ctx, u8 out[POLYVAL_BLOCK_SIZE]);
 
+/*
+ * Transitional: with CONFIG_RUST=y and CONFIG_CRYPTO_LIB_GF128HASH built-in
+ * the implementations live in rust/kernel/gf128hash.rs and
+ * lib/crypto/gf128hash.c forwards through these symbols. Remove together
+ * with the forwarders and the transition-symbols.md entries.
+ */
+#ifdef CONFIG_RUST
+void ghash_preparekey_rs(struct ghash_key *key,
+			 const u8 raw_key[GHASH_BLOCK_SIZE]);
+void ghash_update_rs(struct ghash_ctx *ctx, const u8 *data, size_t len);
+void ghash_final_rs(struct ghash_ctx *ctx, u8 out[GHASH_BLOCK_SIZE]);
+void polyval_preparekey_rs(struct polyval_key *key,
+			   const u8 raw_key[POLYVAL_BLOCK_SIZE]);
+void polyval_update_rs(struct polyval_ctx *ctx, const u8 *data, size_t len);
+void polyval_final_rs(struct polyval_ctx *ctx, u8 out[POLYVAL_BLOCK_SIZE]);
+#endif /* CONFIG_RUST */
+
 /**
  * ghash() - Compute a GHASH value
  * @key: The prepared key

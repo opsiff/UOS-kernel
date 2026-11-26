@@ -7,6 +7,7 @@
 
 #include <crypto/gf128hash.h>
 #include <linux/export.h>
+#include <linux/kconfig.h>
 #include <linux/module.h>
 #include <linux/string.h>
 #include <linux/unaligned.h>
@@ -49,6 +50,13 @@
  * 256-bit => 128-bit reduction algorithm.
  */
 
+/*
+ * Generic helpers. Under CONFIG_RUST=y with the arch layer disabled the
+ * Rust side owns the generic path (rust/kernel/gf128hash.rs), so the block
+ * is not compiled; the arch layer's dispatch keeps these as its fallback in
+ * the other two states.
+ */
+#if !defined(CONFIG_RUST) || defined(CONFIG_CRYPTO_LIB_GF128HASH_ARCH)
 #ifdef CONFIG_ARCH_SUPPORTS_INT128
 
 /* Do a 64 x 64 => 128 bit carryless multiplication. */
@@ -252,7 +260,7 @@ static void __maybe_unused ghash_key_to_polyval(const u8 in[GHASH_BLOCK_SIZE],
 }
 
 /* Convert the accumulator from POLYVAL format to GHASH format. */
-static void polyval_acc_to_ghash(const struct polyval_elem *in,
+static void __maybe_unused polyval_acc_to_ghash(const struct polyval_elem *in,
 				 u8 out[GHASH_BLOCK_SIZE])
 {
 	put_unaligned_be64(le64_to_cpu(in->hi), &out[0]);
@@ -267,9 +275,159 @@ static void __maybe_unused ghash_acc_to_polyval(const u8 in[GHASH_BLOCK_SIZE],
 	out->hi = cpu_to_le64(get_unaligned_be64(&in[0]));
 }
 
+#endif /* !defined(CONFIG_RUST) || defined(CONFIG_CRYPTO_LIB_GF128HASH_ARCH) */
+
 #ifdef CONFIG_CRYPTO_LIB_GF128HASH_ARCH
 #include "gf128hash.h" /* $(SRCARCH)/gf128hash.h */
 #endif
+
+#if defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_CRYPTO_LIB_GF128HASH)
+
+/*
+ * Transitional: with CONFIG_RUST=y and CONFIG_CRYPTO_LIB_GF128HASH built-in
+ * the implementations live in rust/kernel/gf128hash.rs, and this file keeps
+ * the C ABI and the EXPORT_SYMBOL_GPL()s. With CONFIG_RUST=n, or
+ * CONFIG_CRYPTO_LIB_GF128HASH=m where the Rust side is cfg-gated off
+ * (lib.rs pins the module to the built-in state), the original C
+ * implementation below is used instead, so a kernel without Rust support
+ * still links.
+ */
+
+/*
+ * Trampolines for the Rust side, compiled only with the arch layer on.
+ * They mirror the six dispatch points of the C implementation (preparekey,
+ * mul and blocks for each hash). The static inline arch helpers use
+ * C-only machinery (static keys, kernel_fpu_begin()/end()) and fall back
+ * to the C generic helpers compiled above. Declared in
+ * rust/bindings/bindings_helper.h for bindgen.
+ */
+#ifdef CONFIG_CRYPTO_LIB_GF128HASH_ARCH
+void gf128hash_ghash_preparekey(struct ghash_key *key,
+				const u8 raw_key[GHASH_BLOCK_SIZE]);
+void gf128hash_ghash_mul(struct polyval_elem *acc,
+			 const struct ghash_key *key);
+void gf128hash_ghash_blocks(struct polyval_elem *acc,
+			    const struct ghash_key *key,
+			    const u8 *data, size_t nblocks);
+void gf128hash_polyval_preparekey(struct polyval_key *key,
+				  const u8 raw_key[POLYVAL_BLOCK_SIZE]);
+void gf128hash_polyval_mul(struct polyval_elem *acc,
+			   const struct polyval_key *key);
+void gf128hash_polyval_blocks(struct polyval_elem *acc,
+			      const struct polyval_key *key,
+			      const u8 *data, size_t nblocks);
+
+void gf128hash_ghash_preparekey(struct ghash_key *key,
+				const u8 raw_key[GHASH_BLOCK_SIZE])
+{
+#ifdef ghash_preparekey_arch
+	ghash_preparekey_arch(key, raw_key);
+#else
+	ghash_key_to_polyval(raw_key, &key->h);
+#endif
+}
+
+void gf128hash_ghash_mul(struct polyval_elem *acc,
+			 const struct ghash_key *key)
+{
+#ifdef ghash_mul_arch
+	ghash_mul_arch(acc, key);
+#elif defined(ghash_blocks_arch)
+	static const u8 zeroes[GHASH_BLOCK_SIZE];
+
+	ghash_blocks_arch(acc, key, zeroes, 1);
+#else
+	polyval_mul_generic(acc, &key->h);
+#endif
+}
+
+/* nblocks is always >= 1. */
+void gf128hash_ghash_blocks(struct polyval_elem *acc,
+			    const struct ghash_key *key,
+			    const u8 *data, size_t nblocks)
+{
+#ifdef ghash_blocks_arch
+	ghash_blocks_arch(acc, key, data, nblocks);
+#else
+	ghash_blocks_generic(acc, &key->h, data, nblocks);
+#endif
+}
+
+void gf128hash_polyval_preparekey(struct polyval_key *key,
+				  const u8 raw_key[POLYVAL_BLOCK_SIZE])
+{
+#ifdef polyval_preparekey_arch
+	polyval_preparekey_arch(key, raw_key);
+#else
+	memcpy(key->h.bytes, raw_key, POLYVAL_BLOCK_SIZE);
+#endif
+}
+
+void gf128hash_polyval_mul(struct polyval_elem *acc,
+			   const struct polyval_key *key)
+{
+#ifdef polyval_mul_arch
+	polyval_mul_arch(acc, key);
+#elif defined(polyval_blocks_arch)
+	static const u8 zeroes[POLYVAL_BLOCK_SIZE];
+
+	polyval_blocks_arch(acc, key, zeroes, 1);
+#else
+	polyval_mul_generic(acc, &key->h);
+#endif
+}
+
+/* nblocks is always >= 1. */
+void gf128hash_polyval_blocks(struct polyval_elem *acc,
+			      const struct polyval_key *key,
+			      const u8 *data, size_t nblocks)
+{
+#ifdef polyval_blocks_arch
+	polyval_blocks_arch(acc, key, data, nblocks);
+#else
+	polyval_blocks_generic(acc, &key->h, data, nblocks);
+#endif
+}
+#endif /* CONFIG_CRYPTO_LIB_GF128HASH_ARCH */
+
+void ghash_preparekey(struct ghash_key *key, const u8 raw_key[GHASH_BLOCK_SIZE])
+{
+	ghash_preparekey_rs(key, raw_key);
+}
+EXPORT_SYMBOL_GPL(ghash_preparekey);
+
+void ghash_update(struct ghash_ctx *ctx, const u8 *data, size_t len)
+{
+	ghash_update_rs(ctx, data, len);
+}
+EXPORT_SYMBOL_GPL(ghash_update);
+
+void ghash_final(struct ghash_ctx *ctx, u8 out[GHASH_BLOCK_SIZE])
+{
+	ghash_final_rs(ctx, out);
+}
+EXPORT_SYMBOL_GPL(ghash_final);
+
+void polyval_preparekey(struct polyval_key *key,
+			const u8 raw_key[POLYVAL_BLOCK_SIZE])
+{
+	polyval_preparekey_rs(key, raw_key);
+}
+EXPORT_SYMBOL_GPL(polyval_preparekey);
+
+void polyval_update(struct polyval_ctx *ctx, const u8 *data, size_t len)
+{
+	polyval_update_rs(ctx, data, len);
+}
+EXPORT_SYMBOL_GPL(polyval_update);
+
+void polyval_final(struct polyval_ctx *ctx, u8 out[POLYVAL_BLOCK_SIZE])
+{
+	polyval_final_rs(ctx, out);
+}
+EXPORT_SYMBOL_GPL(polyval_final);
+
+#else /* !(defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_CRYPTO_LIB_GF128HASH)) */
 
 void ghash_preparekey(struct ghash_key *key, const u8 raw_key[GHASH_BLOCK_SIZE])
 {
@@ -415,6 +573,8 @@ void polyval_final(struct polyval_ctx *ctx, u8 out[POLYVAL_BLOCK_SIZE])
 	memzero_explicit(ctx, sizeof(*ctx));
 }
 EXPORT_SYMBOL_GPL(polyval_final);
+
+#endif /* !(defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_CRYPTO_LIB_GF128HASH)) */
 
 #ifdef gf128hash_mod_init_arch
 static int __init gf128hash_mod_init(void)
