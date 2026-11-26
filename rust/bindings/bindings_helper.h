@@ -77,6 +77,8 @@
 #include <linux/blk-mq.h>
 #include <linux/blk_types.h>
 #include <linux/blkdev.h>
+#include <linux/btree.h>
+#include <linux/cache.h>
 #include <linux/cache_coherency.h>
 #include <linux/clk.h>
 #include <linux/cmpxchg-emu.h>
@@ -215,6 +217,8 @@ int string_stream_add(struct string_stream *stream, const char *fmt, ...);
 const size_t RUST_CONST_HELPER_ARCH_SLAB_MINALIGN = ARCH_SLAB_MINALIGN;
 const size_t RUST_CONST_HELPER_ARCH_KMALLOC_MINALIGN = ARCH_KMALLOC_MINALIGN;
 const size_t RUST_CONST_HELPER_BITS_TO_LONGS_NR_CPUS = BITS_TO_LONGS(NR_CPUS);
+const size_t RUST_CONST_HELPER_L1_CACHE_BYTES = L1_CACHE_BYTES;
+const size_t RUST_CONST_HELPER_BITS_PER_LONG = BITS_PER_LONG;
 const size_t RUST_CONST_HELPER_NMI_SYM_BUF_LEN = KSYM_SYMBOL_LEN;
 const size_t RUST_CONST_HELPER_PAGE_SIZE = PAGE_SIZE;
 const size_t RUST_CONST_HELPER_GENLMSG_DEFAULT_SIZE = GENLMSG_DEFAULT_SIZE;

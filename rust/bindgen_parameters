@@ -56,6 +56,8 @@
 # recognized, block generation of the non-helper constants.
 --blocklist-item ARCH_SLAB_MINALIGN
 --blocklist-item ARCH_KMALLOC_MINALIGN
+--blocklist-item BITS_PER_LONG
+--blocklist-item L1_CACHE_BYTES
 --blocklist-item VM_MERGEABLE
 --blocklist-item VM_READ
 --blocklist-item VM_WRITE

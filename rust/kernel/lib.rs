@@ -58,6 +58,7 @@ pub mod bits;
 pub mod blake2b;
 #[cfg(CONFIG_BLOCK)]
 pub mod block;
+pub mod btree;
 pub mod bug;
 pub mod build_assert;
 pub mod cache_maint;
