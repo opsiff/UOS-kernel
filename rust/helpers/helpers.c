@@ -76,6 +76,7 @@
 #include "fs.c"
 #include "fwctl.c"
 #include "gpu.c"
+#include "group_cpus.c"
 #include "hugetlb.c"
 #include "interrupt.c"
 #include "interval_tree.c"

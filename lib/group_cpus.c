@@ -9,6 +9,18 @@
 #include <linux/sort.h>
 #include <linux/group_cpus.h>
 
+#ifdef CONFIG_RUST
+/*
+ * With CONFIG_RUST the implementation lives in rust/kernel/group_cpus.rs;
+ * this file keeps the C ABI and the EXPORT_SYMBOL_GPL().  With
+ * CONFIG_RUST=n the original C implementation below stays the fallback,
+ * byte identical to the baseline body.
+ */
+struct cpumask *group_cpus_evenly(unsigned int numgrps, unsigned int *nummasks)
+{
+	return group_cpus_evenly_rs(numgrps, nummasks);
+}
+#else /* !CONFIG_RUST */
 #ifdef CONFIG_SMP
 
 static void grp_spread_init_one(struct cpumask *irqmsk, struct cpumask *nmsk,
@@ -582,4 +594,5 @@ struct cpumask *group_cpus_evenly(unsigned int numgrps, unsigned int *nummasks)
 	return masks;
 }
 #endif /* CONFIG_SMP */
+#endif /* CONFIG_RUST */
 EXPORT_SYMBOL_GPL(group_cpus_evenly);

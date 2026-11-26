@@ -109,6 +109,7 @@
 #include <linux/fwctl.h>
 #include <linux/fs.h>
 #include <linux/gcd.h>
+#include <linux/group_cpus.h>
 #include <linux/highuid.h>
 #include <linux/i2c.h>
 #include <linux/interrupt.h>
