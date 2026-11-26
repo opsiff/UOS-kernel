@@ -15,6 +15,30 @@
 #include "842.h"
 #include "842_debugfs.h"
 
+static bool sw842_strict;
+module_param_named(strict, sw842_strict, bool, 0644);
+
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the compressor lives in rust/kernel/sw842_compress.rs;
+ * this file keeps the C ABI and the EXPORT_SYMBOL_GPL(), forwarding to
+ * the transitional sw842_compress_rs symbol declared in
+ * include/linux/sw842.h.  With CONFIG_RUST=n the original C
+ * implementation below is used instead, so a kernel without Rust
+ * support still links.  The comments describing the algorithm stay
+ * with the original C implementation below, like lib/sort.c does.
+ */
+
+int sw842_compress(const u8 *in, unsigned int ilen,
+		   u8 *out, unsigned int *olen, void *wmem)
+{
+	return sw842_compress_rs(in, ilen, out, olen, wmem, sw842_strict);
+}
+EXPORT_SYMBOL_GPL(sw842_compress);
+
+#else /* !CONFIG_RUST */
+
 #define SW842_HASHTABLE8_BITS	(10)
 #define SW842_HASHTABLE4_BITS	(11)
 #define SW842_HASHTABLE2_BITS	(10)
@@ -32,9 +56,6 @@
  * decompressor.  Unless you have a specific need for that, leave this disabled
  * so that any length buffer can be compressed.
  */
-static bool sw842_strict;
-module_param_named(strict, sw842_strict, bool, 0644);
-
 static u8 comp_ops[OPS_MAX][5] = { /* params size in bits */
 	{ I8, N0, N0, N0, 0x19 }, /* 8 */
 	{ I4, I4, N0, N0, 0x18 }, /* 18 */
@@ -610,6 +631,7 @@ skip_comp:
 	return 0;
 }
 EXPORT_SYMBOL_GPL(sw842_compress);
+#endif /* CONFIG_RUST */
 
 static int __init sw842_init(void)
 {
