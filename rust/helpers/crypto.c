@@ -248,6 +248,15 @@ rust_helper_scatterwalk_next(struct scatter_walk *walk, unsigned int total)
 	return scatterwalk_next(walk, total);
 }
 
+__rust_helper void rust_helper_scatterwalk_map_and_copy(void *buf,
+							struct scatterlist *sg,
+							unsigned int start,
+							unsigned int nbytes,
+							int out)
+{
+	scatterwalk_map_and_copy(buf, sg, start, nbytes, out);
+}
+
 __rust_helper void *rust_helper_sg_virt(struct scatterlist *sg)
 {
 	return sg_virt(sg);
