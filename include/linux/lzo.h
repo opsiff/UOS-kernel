@@ -36,6 +36,23 @@ int lzorle1x_1_compress(const unsigned char *src, size_t src_len,
 int lzorle1x_1_compress_safe(const unsigned char *src, size_t src_len,
 			     unsigned char *dst, size_t *dst_len, void *wrkmem);
 
+#ifdef CONFIG_RUST
+/*
+ * With CONFIG_RUST=y the implementations live in rust/kernel/lzo.rs and
+ * lib/lzo/lzo1x_compress.c forwards to these transitional symbols.  With
+ * CONFIG_RUST=n the C implementations in the file's #else branch are used
+ * instead (include/linux/timerqueue.h does the same).
+ */
+int lzo1x_1_compress_rs(const unsigned char *src, size_t src_len,
+			unsigned char *dst, size_t *dst_len, void *wrkmem);
+int lzo1x_1_compress_safe_rs(const unsigned char *src, size_t src_len,
+			     unsigned char *dst, size_t *dst_len, void *wrkmem);
+int lzorle1x_1_compress_rs(const unsigned char *src, size_t src_len,
+			   unsigned char *dst, size_t *dst_len, void *wrkmem);
+int lzorle1x_1_compress_safe_rs(const unsigned char *src, size_t src_len,
+				unsigned char *dst, size_t *dst_len, void *wrkmem);
+#endif
+
 /* safe decompression with overrun testing */
 int lzo1x_decompress_safe(const unsigned char *src, size_t src_len,
 			  unsigned char *dst, size_t *dst_len);

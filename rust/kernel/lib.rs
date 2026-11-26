@@ -135,7 +135,7 @@ pub mod kunit_try_catch;
 pub mod list;
 pub mod llist;
 pub mod lwq;
-#[cfg(CONFIG_LZO_DECOMPRESS = "y")]
+#[cfg(any(CONFIG_LZO_DECOMPRESS = "y", CONFIG_LZO_COMPRESS))]
 pub mod lzo;
 pub mod maple_tree;
 pub mod math;
