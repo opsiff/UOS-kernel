@@ -43,6 +43,172 @@
 #include <linux/slab.h>
 #include <linux/module.h>
 
+#ifdef CONFIG_RUST
+/*
+ * With CONFIG_RUST the implementation lives in rust/kernel/btree.rs and this
+ * file keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  With CONFIG_RUST=n the
+ * original C implementation below is used instead, so a kernel without Rust
+ * support still links.
+ */
+
+/*
+ * The statics live in rust/kernel/btree.rs, but this file exports them, so
+ * gendwarfksyms must see the complete type here to emit the same CRCs for
+ * btree_geo32/64/128 as the CONFIG_RUST=n state below (declaration-only
+ * structs skip members and byte_size).
+ */
+struct btree_geo {
+	int keylen;
+	int no_pairs;
+	int no_longs;
+};
+
+void *btree_alloc(gfp_t gfp_mask, void *pool_data)
+{
+	return btree_alloc_rs(gfp_mask, pool_data);
+}
+EXPORT_SYMBOL_GPL(btree_alloc);
+
+void btree_free(void *element, void *pool_data)
+{
+	btree_free_rs(element, pool_data);
+}
+EXPORT_SYMBOL_GPL(btree_free);
+
+void btree_init_mempool(struct btree_head *head, mempool_t *mempool)
+{
+	btree_init_mempool_rs(head, mempool);
+}
+EXPORT_SYMBOL_GPL(btree_init_mempool);
+
+int btree_init(struct btree_head *head)
+{
+	return btree_init_rs(head);
+}
+EXPORT_SYMBOL_GPL(btree_init);
+
+void btree_destroy(struct btree_head *head)
+{
+	btree_destroy_rs(head);
+}
+EXPORT_SYMBOL_GPL(btree_destroy);
+
+void *btree_last(struct btree_head *head, struct btree_geo *geo,
+		 unsigned long *key)
+{
+	return btree_last_rs(head, geo, key);
+}
+EXPORT_SYMBOL_GPL(btree_last);
+
+void *btree_lookup(struct btree_head *head, struct btree_geo *geo,
+		unsigned long *key)
+{
+	return btree_lookup_rs(head, geo, key);
+}
+EXPORT_SYMBOL_GPL(btree_lookup);
+
+int btree_update(struct btree_head *head, struct btree_geo *geo,
+		 unsigned long *key, void *val)
+{
+	return btree_update_rs(head, geo, key, val);
+}
+EXPORT_SYMBOL_GPL(btree_update);
+
+void *btree_get_prev(struct btree_head *head, struct btree_geo *geo,
+		     unsigned long *__key)
+{
+	return btree_get_prev_rs(head, geo, __key);
+}
+EXPORT_SYMBOL_GPL(btree_get_prev);
+
+int btree_insert(struct btree_head *head, struct btree_geo *geo,
+		unsigned long *key, void *val, gfp_t gfp)
+{
+	return btree_insert_rs(head, geo, key, val, gfp);
+}
+EXPORT_SYMBOL_GPL(btree_insert);
+
+void *btree_remove(struct btree_head *head, struct btree_geo *geo,
+		unsigned long *key)
+{
+	return btree_remove_rs(head, geo, key);
+}
+EXPORT_SYMBOL_GPL(btree_remove);
+
+int btree_merge(struct btree_head *target, struct btree_head *victim,
+		struct btree_geo *geo, gfp_t gfp)
+{
+	return btree_merge_rs(target, victim, geo, gfp);
+}
+EXPORT_SYMBOL_GPL(btree_merge);
+
+void visitorl(void *elem, unsigned long opaque, unsigned long *key,
+	      size_t index, void *__func)
+{
+	visitorl_rs(elem, opaque, key, index, __func);
+}
+EXPORT_SYMBOL_GPL(visitorl);
+
+void visitor32(void *elem, unsigned long opaque, unsigned long *__key,
+	       size_t index, void *__func)
+{
+	visitor32_rs(elem, opaque, __key, index, __func);
+}
+EXPORT_SYMBOL_GPL(visitor32);
+
+void visitor64(void *elem, unsigned long opaque, unsigned long *__key,
+	       size_t index, void *__func)
+{
+	visitor64_rs(elem, opaque, __key, index, __func);
+}
+EXPORT_SYMBOL_GPL(visitor64);
+
+void visitor128(void *elem, unsigned long opaque, unsigned long *__key,
+		size_t index, void *__func)
+{
+	visitor128_rs(elem, opaque, __key, index, __func);
+}
+EXPORT_SYMBOL_GPL(visitor128);
+
+size_t btree_visitor(struct btree_head *head, struct btree_geo *geo,
+		     unsigned long opaque,
+		     void (*func)(void *elem, unsigned long opaque,
+		     unsigned long *key,
+		     size_t index, void *func2),
+		     void *func2)
+{
+	return btree_visitor_rs(head, geo, opaque, func, func2);
+}
+EXPORT_SYMBOL_GPL(btree_visitor);
+
+size_t btree_grim_visitor(struct btree_head *head, struct btree_geo *geo,
+		     unsigned long opaque,
+		     void (*func)(void *elem, unsigned long opaque,
+		     unsigned long *key,
+		     size_t index, void *func2),
+		     void *func2)
+{
+	return btree_grim_visitor_rs(head, geo, opaque, func, func2);
+}
+EXPORT_SYMBOL_GPL(btree_grim_visitor);
+EXPORT_SYMBOL_GPL(btree_geo32);
+EXPORT_SYMBOL_GPL(btree_geo64);
+EXPORT_SYMBOL_GPL(btree_geo128);
+
+static int __init btree_module_init(void)
+{
+	return btree_module_init_rs();
+}
+
+static void __exit btree_module_exit(void)
+{
+	btree_module_exit_rs();
+}
+
+module_init(btree_module_init);
+module_exit(btree_module_exit);
+
+#else /* !CONFIG_RUST */
 #define NODESIZE MAX(L1_CACHE_BYTES, 128)
 
 struct btree_geo {
@@ -793,3 +959,4 @@ module_exit(btree_module_exit);
 
 MODULE_AUTHOR("Joern Engel <joern@logfs.org>");
 MODULE_AUTHOR("Johannes Berg <johannes@sipsolutions.net>");
+#endif /* !CONFIG_RUST */
