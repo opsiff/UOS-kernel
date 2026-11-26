@@ -77,6 +77,7 @@
 #include <linux/blk-mq.h>
 #include <linux/blk_types.h>
 #include <linux/blkdev.h>
+#include <linux/cache_coherency.h>
 #include <linux/clk.h>
 #include <linux/cmpxchg-emu.h>
 #include <linux/completion.h>

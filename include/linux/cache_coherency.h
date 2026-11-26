@@ -58,4 +58,20 @@ _cache_coherency_ops_instance_alloc(const struct cache_coherency_ops *ops,
 	})
 void cache_coherency_ops_instance_put(struct cache_coherency_ops_inst *cci);
 
+#ifdef CONFIG_RUST
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/cache_maint.rs; the declarations stay here so lib/cache_maint.c
+ * keeps the C ABI and the exports in one place (include/linux/lwq.h does the
+ * same).  The namespaced exports have no Rust equivalent, so the five
+ * EXPORT_SYMBOL_NS_GPL() lines stay in lib/cache_maint.c.
+ */
+void cache_coherency_ops_instance_put_rs(struct cache_coherency_ops_inst *cci);
+struct cache_coherency_ops_inst *
+_cache_coherency_ops_instance_alloc_rs(const struct cache_coherency_ops *ops,
+				       size_t size);
+int cache_coherency_ops_instance_register_rs(struct cache_coherency_ops_inst *cci);
+void cache_coherency_ops_instance_unregister_rs(struct cache_coherency_ops_inst *cci);
+#endif /* CONFIG_RUST */
+
 #endif
