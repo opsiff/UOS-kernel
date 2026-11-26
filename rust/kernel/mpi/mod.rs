@@ -36,6 +36,7 @@ pub mod mpi_cmp;
 pub mod mpi_mul;
 pub mod mpi_pow;
 pub mod mpi_sub_ui;
+pub mod mpicoder;
 pub mod mpiutil;
 
 /// Copies the tail of the source limb array, the `leave` path of the

@@ -28,6 +28,55 @@
 
 #define MAX_EXTERN_MPI_BITS 16384
 
+/*
+ * With CONFIG_RUST and CONFIG_MPILIB=y the implementation lives in
+ * rust/kernel/mpi/mpicoder.rs and this file keeps the C ABI and the
+ * EXPORT_SYMBOL_GPL()s.  With CONFIG_RUST=n, or with CONFIG_MPILIB=m
+ * (where the Rust side is cfg-gated off), the original C implementation
+ * below is used instead, so those kernels still build and link.
+ */
+#if defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_MPILIB)
+
+MPI mpi_read_raw_data(const void *xbuffer, size_t nbytes)
+{
+	return mpi_read_raw_data_rs(xbuffer, nbytes);
+}
+EXPORT_SYMBOL_GPL(mpi_read_raw_data);
+
+MPI mpi_read_from_buffer(const void *xbuffer, unsigned int *ret_nread)
+{
+	return mpi_read_from_buffer_rs(xbuffer, ret_nread);
+}
+EXPORT_SYMBOL_GPL(mpi_read_from_buffer);
+
+int mpi_read_buffer(MPI a, uint8_t *buf, unsigned int buf_len,
+		    unsigned int *nbytes, int *sign)
+{
+	return mpi_read_buffer_rs(a, buf, buf_len, nbytes, sign);
+}
+EXPORT_SYMBOL_GPL(mpi_read_buffer);
+
+void *mpi_get_buffer(MPI a, unsigned int *nbytes, int *sign)
+{
+	return mpi_get_buffer_rs(a, nbytes, sign);
+}
+EXPORT_SYMBOL_GPL(mpi_get_buffer);
+
+int mpi_write_to_sgl(MPI a, struct scatterlist *sgl, unsigned int nbytes,
+		     int *sign)
+{
+	return mpi_write_to_sgl_rs(a, sgl, nbytes, sign);
+}
+EXPORT_SYMBOL_GPL(mpi_write_to_sgl);
+
+MPI mpi_read_raw_from_sgl(struct scatterlist *sgl, unsigned int nbytes)
+{
+	return mpi_read_raw_from_sgl_rs(sgl, nbytes);
+}
+EXPORT_SYMBOL_GPL(mpi_read_raw_from_sgl);
+
+#else /* !CONFIG_RUST || CONFIG_MPILIB != y */
+
 /**
  * mpi_read_raw_data - Read a raw byte stream as a positive integer
  * @xbuffer: The data to read
@@ -415,3 +464,4 @@ MPI mpi_read_raw_from_sgl(struct scatterlist *sgl, unsigned int nbytes)
 	return val;
 }
 EXPORT_SYMBOL_GPL(mpi_read_raw_from_sgl);
+#endif /* !CONFIG_RUST || CONFIG_MPILIB != y */
