@@ -119,6 +119,7 @@
 #include <linux/key.h>
 #include <linux/kref.h>
 #include <linux/kthread.h>
+#include <linux/linear_range.h>
 #include <linux/lwq.h>
 #include <linux/mdio.h>
 #include <linux/mfd/intel_pmc_bxt.h>

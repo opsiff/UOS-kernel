@@ -14,6 +14,99 @@
 #include <linux/linear_range.h>
 #include <linux/module.h>
 
+/*
+ * With CONFIG_RUST the implementation lives in rust/kernel/linear_ranges.rs
+ * and this file keeps the C ABI and the EXPORT_SYMBOL_GPL()s.  With
+ * CONFIG_RUST=n the original C implementation below is used instead, so a
+ * kernel without Rust support still links.
+ *
+ * CONFIG_LINEAR_RANGES is tristate, so the ten _rs symbols keep the
+ * automatic rust_exports GPL export (rust/Makefile): with
+ * CONFIG_LINEAR_RANGES=m the module object forwards to them in vmlinux,
+ * exactly like polynomial_calc_rs.  The kernel-doc of every entry point
+ * stays with the original implementation below, like lib/sort.c does.
+ */
+
+MODULE_DESCRIPTION("linear-ranges helper");
+MODULE_LICENSE("GPL");
+
+#ifdef CONFIG_RUST
+
+unsigned int linear_range_values_in_range(const struct linear_range *r)
+{
+	return linear_range_values_in_range_rs(r);
+}
+EXPORT_SYMBOL_GPL(linear_range_values_in_range);
+
+unsigned int linear_range_values_in_range_array(const struct linear_range *r,
+						int ranges)
+{
+	return linear_range_values_in_range_array_rs(r, ranges);
+}
+EXPORT_SYMBOL_GPL(linear_range_values_in_range_array);
+
+unsigned int linear_range_get_max_value(const struct linear_range *r)
+{
+	return linear_range_get_max_value_rs(r);
+}
+EXPORT_SYMBOL_GPL(linear_range_get_max_value);
+
+int linear_range_get_value(const struct linear_range *r, unsigned int selector,
+			   unsigned int *val)
+{
+	return linear_range_get_value_rs(r, selector, val);
+}
+EXPORT_SYMBOL_GPL(linear_range_get_value);
+
+int linear_range_get_value_array(const struct linear_range *r, int ranges,
+				 unsigned int selector, unsigned int *val)
+{
+	return linear_range_get_value_array_rs(r, ranges, selector, val);
+}
+EXPORT_SYMBOL_GPL(linear_range_get_value_array);
+
+int linear_range_get_selector_low(const struct linear_range *r,
+				  unsigned int val, unsigned int *selector,
+				  bool *found)
+{
+	return linear_range_get_selector_low_rs(r, val, selector, found);
+}
+EXPORT_SYMBOL_GPL(linear_range_get_selector_low);
+
+int linear_range_get_selector_low_array(const struct linear_range *r,
+					int ranges, unsigned int val,
+					unsigned int *selector, bool *found)
+{
+	return linear_range_get_selector_low_array_rs(r, ranges, val, selector,
+						      found);
+}
+EXPORT_SYMBOL_GPL(linear_range_get_selector_low_array);
+
+int linear_range_get_selector_high(const struct linear_range *r,
+				   unsigned int val, unsigned int *selector,
+				   bool *found)
+{
+	return linear_range_get_selector_high_rs(r, val, selector, found);
+}
+EXPORT_SYMBOL_GPL(linear_range_get_selector_high);
+
+int linear_range_get_selector_high_array(const struct linear_range *r,
+					 int ranges, unsigned int val,
+					 unsigned int *selector, bool *found)
+{
+	return linear_range_get_selector_high_array_rs(r, ranges, val, selector,
+						       found);
+}
+EXPORT_SYMBOL_GPL(linear_range_get_selector_high_array);
+
+void linear_range_get_selector_within(const struct linear_range *r,
+				      unsigned int val, unsigned int *selector)
+{
+	linear_range_get_selector_within_rs(r, val, selector);
+}
+EXPORT_SYMBOL_GPL(linear_range_get_selector_within);
+
+#else /* !CONFIG_RUST */
 /**
  * linear_range_values_in_range - return the amount of values in a range
  * @r:		pointer to linear range where values are counted
@@ -307,6 +400,4 @@ void linear_range_get_selector_within(const struct linear_range *r,
 		*selector = (val - r->min) / r->step + r->min_sel;
 }
 EXPORT_SYMBOL_GPL(linear_range_get_selector_within);
-
-MODULE_DESCRIPTION("linear-ranges helper");
-MODULE_LICENSE("GPL");
+#endif /* CONFIG_RUST */
