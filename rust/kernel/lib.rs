@@ -105,6 +105,7 @@ pub mod fs;
 pub mod fwctl;
 #[cfg(CONFIG_GPU_BUDDY = "y")]
 pub mod gpu;
+pub mod group_cpus;
 #[cfg(CONFIG_CRYPTO_HASH_INFO)]
 pub mod hash_info;
 #[cfg(CONFIG_I2C = "y")]
