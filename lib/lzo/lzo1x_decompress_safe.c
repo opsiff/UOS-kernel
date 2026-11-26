@@ -16,9 +16,29 @@
 #include <linux/module.h>
 #include <linux/kernel.h>
 #endif
+#include <linux/kconfig.h>
 #include <linux/unaligned.h>
 #include <linux/lzo.h>
 #include "lzodefs.h"
+
+#if !defined(STATIC) && defined(CONFIG_RUST) && \
+	IS_BUILTIN(CONFIG_LZO_DECOMPRESS)
+/*
+ * Transitional: with CONFIG_RUST=y and CONFIG_LZO_DECOMPRESS built-in the
+ * implementation lives in rust/kernel/lzo.rs, and this file keeps the C
+ * ABI and the EXPORT_SYMBOL_GPL(). With CONFIG_RUST=n, with
+ * CONFIG_LZO_DECOMPRESS=m (where the Rust side is cfg-gated off, lib.rs pins
+ * the module to the built-in state) or with STATIC (the preboot include in
+ * lib/decompress_unlzo.c, where no Rust code exists), the original C
+ * implementation below is used instead.
+ */
+int lzo1x_decompress_safe(const unsigned char *in, size_t in_len,
+			  unsigned char *out, size_t *out_len)
+{
+	return lzo1x_decompress_safe_rs(in, in_len, out, out_len);
+}
+
+#else /* STATIC || !(CONFIG_RUST && IS_BUILTIN(CONFIG_LZO_DECOMPRESS)) */
 
 #define HAVE_IP(x)      ((size_t)(ip_end - ip) >= (size_t)(x))
 #define HAVE_OP(x)      ((size_t)(op_end - op) >= (size_t)(x))
@@ -287,6 +307,9 @@ lookbehind_overrun:
 	*out_len = op - out;
 	return LZO_E_LOOKBEHIND_OVERRUN;
 }
+
+#endif /* !STATIC && CONFIG_RUST && IS_BUILTIN(CONFIG_LZO_DECOMPRESS) */
+
 #ifndef STATIC
 EXPORT_SYMBOL_GPL(lzo1x_decompress_safe);
 

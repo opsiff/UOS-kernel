@@ -55,4 +55,15 @@ int lzo1x_decompress_safe(const unsigned char *src, size_t src_len,
 #define LZO_E_NOT_YET_IMPLEMENTED	(-9)
 #define LZO_E_INVALID_ARGUMENT		(-10)
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/lzo.rs and lib/lzo/lzo1x_decompress_safe.c forwards through
+ * this symbol. Remove together with the forwarder and the
+ * transition-symbols.md entry.
+ */
+#ifdef CONFIG_RUST
+int lzo1x_decompress_safe_rs(const unsigned char *src, size_t src_len,
+			     unsigned char *dst, size_t *dst_len);
+#endif /* CONFIG_RUST */
+
 #endif
