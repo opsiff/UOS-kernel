@@ -136,6 +136,7 @@
 #include <linux/of.h>
 #include <linux/of_device.h>
 #include <linux/pci.h>
+#include <linux/percpu-refcount.h>
 #include <linux/phy.h>
 #include <linux/pid_namespace.h>
 #include <linux/platform_data/itco_wdt.h>
@@ -223,6 +224,15 @@ void gf128hash_polyval_mul(struct polyval_elem *acc,
 void gf128hash_polyval_blocks(struct polyval_elem *acc,
 			      const struct polyval_key *key,
 			      const u8 *data, size_t nblocks);
+
+/*
+ * lib/percpu-refcount.c keeps the switch spinlock and the switch waitqueue
+ * in C (their DEFINE_*() initializers have no Rust equivalent);
+ * rust/kernel/percpu_refcount.rs reaches them through these accessors when
+ * CONFIG_RUST=y, the same shape rs_codec_lock() uses above.
+ */
+spinlock_t *percpu_ref_switch_lock_ptr(void);
+struct wait_queue_head *percpu_ref_switch_waitq_ptr(void);
 
 /*
  * lib/kunit/string-stream.h lives outside the include paths visible to

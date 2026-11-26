@@ -39,6 +39,98 @@
 static DEFINE_SPINLOCK(percpu_ref_switch_lock);
 static DECLARE_WAIT_QUEUE_HEAD(percpu_ref_switch_waitq);
 
+/* Prototypes for the accessors below: they are only reached by the Rust side. */
+spinlock_t *percpu_ref_switch_lock_ptr(void);
+struct wait_queue_head *percpu_ref_switch_waitq_ptr(void);
+
+/*
+ * The switch spinlock and the switch waitqueue stay in C in both states:
+ * their DEFINE_*() initializers have no Rust equivalent.  The Rust side
+ * reaches them through these accessors when CONFIG_RUST=y, the same shape
+ * lib/reed_solomon/reed_solomon.c uses for its codec lock.
+ */
+spinlock_t *percpu_ref_switch_lock_ptr(void)
+{
+	return &percpu_ref_switch_lock;
+}
+
+struct wait_queue_head *percpu_ref_switch_waitq_ptr(void)
+{
+	return &percpu_ref_switch_waitq;
+}
+
+
+#ifdef CONFIG_RUST
+
+/*
+ * With CONFIG_RUST=y the implementation lives in
+ * rust/kernel/percpu_refcount.rs; this file keeps the C ABI and the
+ * EXPORT_SYMBOL_GPL()s.  With CONFIG_RUST=n the original C implementation
+ * below is used instead, so a kernel without Rust support still links.  The
+ * kernel-doc for the entry points stays with the original C implementation
+ * below, the lib/sort.c shape.
+ */
+
+int percpu_ref_init(struct percpu_ref *ref, percpu_ref_func_t *release,
+		    unsigned int flags, gfp_t gfp)
+{
+	return percpu_ref_init_rs(ref, release, flags, gfp);
+}
+EXPORT_SYMBOL_GPL(percpu_ref_init);
+
+void percpu_ref_exit(struct percpu_ref *ref)
+{
+	percpu_ref_exit_rs(ref);
+}
+EXPORT_SYMBOL_GPL(percpu_ref_exit);
+
+void percpu_ref_switch_to_atomic(struct percpu_ref *ref,
+				 percpu_ref_func_t *confirm_switch)
+{
+	percpu_ref_switch_to_atomic_rs(ref, confirm_switch);
+}
+EXPORT_SYMBOL_GPL(percpu_ref_switch_to_atomic);
+
+void percpu_ref_switch_to_atomic_sync(struct percpu_ref *ref)
+{
+	percpu_ref_switch_to_atomic_sync_rs(ref);
+}
+EXPORT_SYMBOL_GPL(percpu_ref_switch_to_atomic_sync);
+
+void percpu_ref_switch_to_percpu(struct percpu_ref *ref)
+{
+	percpu_ref_switch_to_percpu_rs(ref);
+}
+EXPORT_SYMBOL_GPL(percpu_ref_switch_to_percpu);
+
+void percpu_ref_kill_and_confirm(struct percpu_ref *ref,
+				 percpu_ref_func_t *confirm_kill)
+{
+	percpu_ref_kill_and_confirm_rs(ref, confirm_kill);
+}
+EXPORT_SYMBOL_GPL(percpu_ref_kill_and_confirm);
+
+bool percpu_ref_is_zero(struct percpu_ref *ref)
+{
+	return percpu_ref_is_zero_rs(ref);
+}
+EXPORT_SYMBOL_GPL(percpu_ref_is_zero);
+
+void percpu_ref_reinit(struct percpu_ref *ref)
+{
+	percpu_ref_reinit_rs(ref);
+}
+EXPORT_SYMBOL_GPL(percpu_ref_reinit);
+
+void percpu_ref_resurrect(struct percpu_ref *ref)
+{
+	percpu_ref_resurrect_rs(ref);
+}
+EXPORT_SYMBOL_GPL(percpu_ref_resurrect);
+
+#else /* !CONFIG_RUST */
+
+
 static unsigned long __percpu *percpu_count_ptr(struct percpu_ref *ref)
 {
 	return (unsigned long __percpu *)
@@ -477,3 +569,4 @@ void percpu_ref_resurrect(struct percpu_ref *ref)
 	spin_unlock_irqrestore(&percpu_ref_switch_lock, flags);
 }
 EXPORT_SYMBOL_GPL(percpu_ref_resurrect);
+#endif /* !CONFIG_RUST */

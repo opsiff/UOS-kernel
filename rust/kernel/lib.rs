@@ -175,6 +175,7 @@ pub mod page_table_check;
 #[cfg(CONFIG_PCI)]
 pub mod pci;
 pub mod percpu;
+pub mod percpu_refcount;
 pub mod pid_namespace;
 pub mod platform;
 pub mod prelude;
