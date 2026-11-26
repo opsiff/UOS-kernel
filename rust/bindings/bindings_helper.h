@@ -133,6 +133,7 @@
 #include <linux/of.h>
 #include <linux/of_device.h>
 #include <linux/pci.h>
+#include <linux/percpu-refcount.h>
 #include <linux/phy.h>
 #include <linux/pid_namespace.h>
 #include <linux/platform_data/itco_wdt.h>
@@ -196,6 +197,15 @@ spinlock_t *kunit_suppress_warnings_lock(void);
  */
 struct list_head *rs_codec_list(void);
 struct mutex *rs_codec_lock(void);
+
+/*
+ * lib/percpu-refcount.c keeps the switch spinlock and the switch waitqueue
+ * in C (their DEFINE_*() initializers have no Rust equivalent);
+ * rust/kernel/percpu_refcount.rs reaches them through these accessors when
+ * CONFIG_RUST=y, the same shape rs_codec_lock() uses above.
+ */
+spinlock_t *percpu_ref_switch_lock_ptr(void);
+struct wait_queue_head *percpu_ref_switch_waitq_ptr(void);
 
 /*
  * lib/kunit/string-stream.h lives outside the include paths visible to
