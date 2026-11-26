@@ -3,6 +3,11 @@
  *
  * Copyright (C) 2012 Red Hat, Inc. All Rights Reserved.
  * Written by David Howells (dhowells@redhat.com)
+ *
+ * With CONFIG_RUST the implementation lives in rust/kernel/asn1_decoder.rs
+ * and this file forwards to it; with CONFIG_RUST=n the original C
+ * implementation below is used instead, so a kernel without Rust support
+ * still links.
  */
 
 #include <linux/export.h>
@@ -11,6 +16,19 @@
 #include <linux/module.h>
 #include <linux/asn1_decoder.h>
 #include <linux/asn1_ber_bytecode.h>
+
+#ifdef CONFIG_RUST
+
+int asn1_ber_decoder(const struct asn1_decoder *decoder,
+		     void *context,
+		     const unsigned char *data,
+		     size_t datalen)
+{
+	return asn1_ber_decoder_rs(decoder, context, data, datalen);
+}
+EXPORT_SYMBOL_GPL(asn1_ber_decoder);
+
+#else /* !CONFIG_RUST */
 
 static const unsigned char asn1_op_lengths[ASN1_OP__NR] = {
 	/*					OPC TAG JMP ACT */
@@ -517,6 +535,8 @@ error:
 	return -EBADMSG;
 }
 EXPORT_SYMBOL_GPL(asn1_ber_decoder);
+
+#endif /* CONFIG_RUST */
 
 MODULE_DESCRIPTION("Decoder for ASN.1 BER/DER/CER encoded bytestream");
 MODULE_LICENSE("GPL");
