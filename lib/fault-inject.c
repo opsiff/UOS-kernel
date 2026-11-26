@@ -14,6 +14,58 @@
 #include <linux/fault-inject.h>
 
 /*
+ * With CONFIG_RUST the runtime lives in rust/kernel/fault_inject.rs: this
+ * file keeps the C ABI and the EXPORT_SYMBOL_GPL()s and forwards each entry
+ * point to its _rs counterpart. The per-CPU prandom state and the configfs
+ * attribute machinery stay C-side in rust/helpers/fault_inject.c (see the
+ * Rust module docs). With CONFIG_RUST=n the original implementation below
+ * is used instead, so a kernel without Rust support still links. This is
+ * the A2 shape of the project's lib harvest candidates scheme (its
+ * section 1).
+ */
+
+#ifdef CONFIG_RUST
+
+int setup_fault_attr(struct fault_attr *attr, char *str)
+{
+	return setup_fault_attr_rs(attr, str);
+}
+EXPORT_SYMBOL_GPL(setup_fault_attr);
+
+bool should_fail_ex(struct fault_attr *attr, ssize_t size, int flags)
+{
+	return should_fail_ex_rs(attr, size, flags);
+}
+
+bool should_fail(struct fault_attr *attr, ssize_t size)
+{
+	return should_fail_rs(attr, size);
+}
+EXPORT_SYMBOL_GPL(should_fail);
+
+#ifdef CONFIG_FAULT_INJECTION_DEBUG_FS
+
+struct dentry *fault_create_debugfs_attr(const char *name,
+			struct dentry *parent, struct fault_attr *attr)
+{
+	return fault_create_debugfs_attr_rs(name, parent, attr);
+}
+EXPORT_SYMBOL_GPL(fault_create_debugfs_attr);
+
+#endif /* CONFIG_FAULT_INJECTION_DEBUG_FS */
+
+#ifdef CONFIG_FAULT_INJECTION_CONFIGFS
+
+void fault_config_init(struct fault_config *config, const char *name)
+{
+	fault_config_init_rs(config, name);
+}
+EXPORT_SYMBOL_GPL(fault_config_init);
+
+#endif /* CONFIG_FAULT_INJECTION_CONFIGFS */
+
+#else /* !CONFIG_RUST */
+/*
  * The should_fail() functions use prandom instead of the normal Linux RNG
  * since they don't need cryptographically secure random numbers.
  */
@@ -463,3 +515,4 @@ void fault_config_init(struct fault_config *config, const char *name)
 EXPORT_SYMBOL_GPL(fault_config_init);
 
 #endif /* CONFIG_FAULT_INJECTION_CONFIGFS */
+#endif /* !CONFIG_RUST */
