@@ -241,4 +241,54 @@ extern struct btree_geo btree_geo64;
 	     val;				\
 	     val = btree_get_prev64(head, &key))
 
+#ifdef CONFIG_RUST
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/btree.rs; the declarations stay here so lib/btree.c keeps
+ * the C ABI in one place (include/linux/interval_tree.h:93-118 does the
+ * same).
+ */
+void *btree_alloc_rs(gfp_t gfp_mask, void *pool_data);
+void btree_free_rs(void *element, void *pool_data);
+void btree_init_mempool_rs(struct btree_head *head, mempool_t *mempool);
+int btree_init_rs(struct btree_head *head);
+void btree_destroy_rs(struct btree_head *head);
+void *btree_last_rs(struct btree_head *head, struct btree_geo *geo,
+		    unsigned long *key);
+void *btree_lookup_rs(struct btree_head *head, struct btree_geo *geo,
+		      unsigned long *key);
+int btree_update_rs(struct btree_head *head, struct btree_geo *geo,
+		    unsigned long *key, void *val);
+void *btree_get_prev_rs(struct btree_head *head, struct btree_geo *geo,
+			unsigned long *__key);
+int btree_insert_rs(struct btree_head *head, struct btree_geo *geo,
+		    unsigned long *key, void *val, gfp_t gfp);
+void *btree_remove_rs(struct btree_head *head, struct btree_geo *geo,
+		      unsigned long *key);
+int btree_merge_rs(struct btree_head *target, struct btree_head *victim,
+		   struct btree_geo *geo, gfp_t gfp);
+void visitorl_rs(void *elem, unsigned long opaque, unsigned long *key,
+		 size_t index, void *__func);
+void visitor32_rs(void *elem, unsigned long opaque, unsigned long *__key,
+		  size_t index, void *__func);
+void visitor64_rs(void *elem, unsigned long opaque, unsigned long *__key,
+		  size_t index, void *__func);
+void visitor128_rs(void *elem, unsigned long opaque, unsigned long *__key,
+		   size_t index, void *__func);
+size_t btree_visitor_rs(struct btree_head *head, struct btree_geo *geo,
+			unsigned long opaque,
+			void (*func)(void *elem, unsigned long opaque,
+				     unsigned long *key, size_t index,
+				     void *func2),
+			void *func2);
+size_t btree_grim_visitor_rs(struct btree_head *head, struct btree_geo *geo,
+			     unsigned long opaque,
+			     void (*func)(void *elem, unsigned long opaque,
+					  unsigned long *key, size_t index,
+					  void *func2),
+			     void *func2);
+int btree_module_init_rs(void);
+void btree_module_exit_rs(void);
+#endif /* CONFIG_RUST */
+
 #endif
