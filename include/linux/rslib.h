@@ -106,6 +106,39 @@ struct rs_control *init_rs_non_canonical(int symsize, int (*func)(int),
 /* Release a rs control structure */
 void free_rs(struct rs_control *rs);
 
+/*
+ * Transitional: with CONFIG_RUST=y and CONFIG_REED_SOLOMON built-in the
+ * implementations live in rust/kernel/reed_solomon.rs and
+ * lib/reed_solomon/reed_solomon.c forwards through these symbols.
+ * Remove together with the forwarders and the transition-symbols.md
+ * entries.
+ */
+#ifdef CONFIG_RUST
+struct rs_control *init_rs_gfp_rs(int symsize, int gfpoly, int fcr, int prim,
+				  int nroots, gfp_t gfp);
+struct rs_control *init_rs_non_canonical_rs(int symsize, int (*gffunc)(int),
+					    int fcr, int prim, int nroots);
+void free_rs_rs(struct rs_control *rs);
+#ifdef CONFIG_REED_SOLOMON_ENC8
+int encode_rs8_rs(struct rs_control *rsc, uint8_t *data, int len, uint16_t *par,
+		  uint16_t invmsk);
+#endif
+#ifdef CONFIG_REED_SOLOMON_DEC8
+int decode_rs8_rs(struct rs_control *rsc, uint8_t *data, uint16_t *par, int len,
+		  uint16_t *s, int no_eras, int *eras_pos, uint16_t invmsk,
+		  uint16_t *corr);
+#endif
+#ifdef CONFIG_REED_SOLOMON_ENC16
+int encode_rs16_rs(struct rs_control *rsc, uint16_t *data, int len,
+		   uint16_t *par, uint16_t invmsk);
+#endif
+#ifdef CONFIG_REED_SOLOMON_DEC16
+int decode_rs16_rs(struct rs_control *rsc, uint16_t *data, uint16_t *par,
+		   int len, uint16_t *s, int no_eras, int *eras_pos,
+		   uint16_t invmsk, uint16_t *corr);
+#endif
+#endif /* CONFIG_RUST */
+
 /** modulo replacement for galois field arithmetics
  *
  *  @rs:	Pointer to the RS codec

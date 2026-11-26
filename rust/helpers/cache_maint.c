@@ -57,14 +57,3 @@ __rust_helper int rust_helper_kref_put(struct kref *kref,
 {
 	return kref_put(kref, release);
 }
-
-__rust_helper void rust_helper_list_add(struct list_head *new,
-					struct list_head *head)
-{
-	list_add(new, head);
-}
-
-__rust_helper void rust_helper_list_del(struct list_head *entry)
-{
-	list_del(entry);
-}

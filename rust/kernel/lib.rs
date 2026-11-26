@@ -178,6 +178,8 @@ pub mod pwm;
 pub mod ratelimit;
 pub mod rbtree;
 pub mod rcuref;
+#[cfg(CONFIG_REED_SOLOMON = "y")]
+pub mod reed_solomon;
 pub mod regulator;
 pub mod revocable;
 pub mod safety;

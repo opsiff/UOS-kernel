@@ -148,6 +148,7 @@
 #include <linux/rcuref.h>
 #include <linux/refcount.h>
 #include <linux/regulator/consumer.h>
+#include <linux/rslib.h>
 #include <linux/sched.h>
 #include <linux/sched/debug.h>
 #include <linux/security.h>
@@ -186,6 +187,15 @@
  */
 struct list_head *kunit_suppress_warnings_list(void);
 spinlock_t *kunit_suppress_warnings_lock(void);
+
+/*
+ * lib/reed_solomon/reed_solomon.c keeps the codec list head and its mutex
+ * in C (their LIST_HEAD() / DEFINE_MUTEX() initializers have no Rust
+ * equivalent); rust/kernel/reed_solomon.rs reaches them through these
+ * accessors when CONFIG_RUST=y and CONFIG_REED_SOLOMON=y.
+ */
+struct list_head *rs_codec_list(void);
+struct mutex *rs_codec_lock(void);
 
 /*
  * lib/kunit/string-stream.h lives outside the include paths visible to

@@ -37,6 +37,15 @@
 #include <linux/slab.h>
 #include <linux/mutex.h>
 
+/*
+ * Accessors for the codec registry used by rust/kernel/reed_solomon.rs,
+ * declared in rust/bindings/bindings_helper.h for bindgen. The prototypes
+ * live here as well so the file stays clean under -Wmissing-prototypes,
+ * the same shape lib/kunit/bug.c uses for its suppression list.
+ */
+struct list_head *rs_codec_list(void);
+struct mutex *rs_codec_lock(void);
+
 enum {
 	RS_DECODE_LAMBDA,
 	RS_DECODE_SYN,
@@ -49,11 +58,102 @@ enum {
 	RS_DECODE_NUM_BUFFERS
 };
 
+
+/*
+ * The codec registry stays in C in both configurations: Rust cannot
+ * replicate the static LIST_HEAD() / DEFINE_MUTEX() initializers, so
+ * rust/kernel/reed_solomon.rs reaches these statics through the two
+ * accessors below (declared in rust/bindings/bindings_helper.h, the same
+ * shape lib/kunit/bug.c uses for its suppression list).
+ */
 /* This list holds all currently allocated rs codec structures */
 static LIST_HEAD(codec_list);
 /* Protection for the list */
 static DEFINE_MUTEX(rslistlock);
 
+struct list_head *rs_codec_list(void)
+{
+	return &codec_list;
+}
+
+struct mutex *rs_codec_lock(void)
+{
+	return &rslistlock;
+}
+
+
+#if defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_REED_SOLOMON)
+
+/*
+ * Transitional: with CONFIG_RUST=y and CONFIG_REED_SOLOMON built-in the
+ * implementations live in rust/kernel/reed_solomon.rs, and this file
+ * keeps the C ABI and the EXPORT_SYMBOL_GPL()s. With CONFIG_RUST=n, or
+ * CONFIG_REED_SOLOMON=m where the Rust side is cfg-gated off (lib.rs
+ * pins the module to the built-in state), the original C implementation
+ * below is used instead, so a kernel without Rust support still links.
+ */
+
+struct rs_control *init_rs_gfp(int symsize, int gfpoly, int fcr, int prim,
+			       int nroots, gfp_t gfp)
+{
+	return init_rs_gfp_rs(symsize, gfpoly, fcr, prim, nroots, gfp);
+}
+EXPORT_SYMBOL_GPL(init_rs_gfp);
+
+struct rs_control *init_rs_non_canonical(int symsize, int (*gffunc)(int),
+					 int fcr, int prim, int nroots)
+{
+	return init_rs_non_canonical_rs(symsize, gffunc, fcr, prim, nroots);
+}
+EXPORT_SYMBOL_GPL(init_rs_non_canonical);
+
+void free_rs(struct rs_control *rs)
+{
+	free_rs_rs(rs);
+}
+EXPORT_SYMBOL_GPL(free_rs);
+
+#ifdef CONFIG_REED_SOLOMON_ENC8
+int encode_rs8(struct rs_control *rsc, uint8_t *data, int len, uint16_t *par,
+	       uint16_t invmsk)
+{
+	return encode_rs8_rs(rsc, data, len, par, invmsk);
+}
+EXPORT_SYMBOL_GPL(encode_rs8);
+#endif
+
+#ifdef CONFIG_REED_SOLOMON_DEC8
+int decode_rs8(struct rs_control *rsc, uint8_t *data, uint16_t *par, int len,
+	       uint16_t *s, int no_eras, int *eras_pos, uint16_t invmsk,
+	       uint16_t *corr)
+{
+	return decode_rs8_rs(rsc, data, par, len, s, no_eras, eras_pos, invmsk,
+			     corr);
+}
+EXPORT_SYMBOL_GPL(decode_rs8);
+#endif
+
+#ifdef CONFIG_REED_SOLOMON_ENC16
+int encode_rs16(struct rs_control *rsc, uint16_t *data, int len, uint16_t *par,
+		uint16_t invmsk)
+{
+	return encode_rs16_rs(rsc, data, len, par, invmsk);
+}
+EXPORT_SYMBOL_GPL(encode_rs16);
+#endif
+
+#ifdef CONFIG_REED_SOLOMON_DEC16
+int decode_rs16(struct rs_control *rsc, uint16_t *data, uint16_t *par, int len,
+		uint16_t *s, int no_eras, int *eras_pos, uint16_t invmsk,
+		uint16_t *corr)
+{
+	return decode_rs16_rs(rsc, data, par, len, s, no_eras, eras_pos, invmsk,
+			      corr);
+}
+EXPORT_SYMBOL_GPL(decode_rs16);
+#endif
+
+#else /* !(defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_REED_SOLOMON)) */
 /**
  * codec_init - Initialize a Reed-Solomon codec
  * @symsize:	symbol size, bits (1-8)
@@ -418,7 +518,8 @@ int decode_rs16(struct rs_control *rsc, uint16_t *data, uint16_t *par, int len,
 EXPORT_SYMBOL_GPL(decode_rs16);
 #endif
 
+#endif /* !(defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_REED_SOLOMON)) */
+
 MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("Reed Solomon encoder/decoder");
 MODULE_AUTHOR("Phil Karn, Thomas Gleixner");
-
