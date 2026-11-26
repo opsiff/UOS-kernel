@@ -201,6 +201,8 @@ pub mod sort;
 #[doc(hidden)]
 pub mod std_vendor;
 pub mod str;
+#[cfg(CONFIG_842_COMPRESS)]
+pub mod sw842_compress;
 pub mod sync;
 pub mod task;
 pub mod time;
