@@ -155,6 +155,7 @@ pub mod module_param;
 pub mod mpi;
 #[cfg(CONFIG_NET)]
 pub mod net;
+pub mod nh;
 pub mod nmi_backtrace;
 pub mod num;
 pub mod objpool;

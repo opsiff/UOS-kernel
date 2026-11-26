@@ -29,6 +29,11 @@
 				 NH_PAIR_STRIDE * 2 * (NH_NUM_PASSES - 1))
 #define NH_KEY_BYTES		(NH_KEY_WORDS * sizeof(u32))
 
+#ifdef CONFIG_RUST
+void nh_rs(const u32 *key, const u8 *message, size_t message_len,
+	   __le64 hash[NH_NUM_PASSES]);
+#endif
+
 /**
  * nh() - NH hash function for Adiantum
  * @key: The key.  @message_len + 48 bytes of it are used.  This is NH_KEY_BYTES
