@@ -103,6 +103,8 @@ pub mod font_rotate;
 pub mod fs;
 #[cfg(CONFIG_RUST_FWCTL_ABSTRACTIONS)]
 pub mod fwctl;
+#[cfg(CONFIG_CRYPTO_LIB_GF128HASH = "y")]
+pub mod gf128hash;
 #[cfg(CONFIG_GPU_BUDDY = "y")]
 pub mod gpu;
 #[cfg(CONFIG_CRYPTO_HASH_INFO)]

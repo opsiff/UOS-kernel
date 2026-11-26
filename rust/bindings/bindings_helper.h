@@ -45,6 +45,7 @@
 #include <crypto/cast6.h>
 #include <crypto/chacha.h>
 #include <crypto/des.h>
+#include <crypto/gf128hash.h>
 #include <crypto/hash.h>
 #include <crypto/internal/aead.h>
 #include <crypto/internal/hash.h>
@@ -196,6 +197,29 @@ spinlock_t *kunit_suppress_warnings_lock(void);
  */
 struct list_head *rs_codec_list(void);
 struct mutex *rs_codec_lock(void);
+
+/*
+ * lib/crypto/gf128hash.c keeps the arch-optimized dispatch (static keys,
+ * kernel_fpu_begin()/end() and the per-arch headers) in C; when
+ * CONFIG_RUST=y and CONFIG_CRYPTO_LIB_GF128HASH_ARCH=y,
+ * rust/kernel/gf128hash.rs reaches it through these trampolines. The
+ * declarations are unconditional so bindgen always sees them; the
+ * definitions exist only with the arch layer on.
+ */
+void gf128hash_ghash_preparekey(struct ghash_key *key,
+				const u8 raw_key[GHASH_BLOCK_SIZE]);
+void gf128hash_ghash_mul(struct polyval_elem *acc,
+			 const struct ghash_key *key);
+void gf128hash_ghash_blocks(struct polyval_elem *acc,
+			    const struct ghash_key *key,
+			    const u8 *data, size_t nblocks);
+void gf128hash_polyval_preparekey(struct polyval_key *key,
+				  const u8 raw_key[POLYVAL_BLOCK_SIZE]);
+void gf128hash_polyval_mul(struct polyval_elem *acc,
+			   const struct polyval_key *key);
+void gf128hash_polyval_blocks(struct polyval_elem *acc,
+			      const struct polyval_key *key,
+			      const u8 *data, size_t nblocks);
 
 /*
  * lib/kunit/string-stream.h lives outside the include paths visible to

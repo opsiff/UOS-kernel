@@ -252,7 +252,7 @@ static void __maybe_unused ghash_key_to_polyval(const u8 in[GHASH_BLOCK_SIZE],
 }
 
 /* Convert the accumulator from POLYVAL format to GHASH format. */
-static void polyval_acc_to_ghash(const struct polyval_elem *in,
+static void __maybe_unused polyval_acc_to_ghash(const struct polyval_elem *in,
 				 u8 out[GHASH_BLOCK_SIZE])
 {
 	put_unaligned_be64(le64_to_cpu(in->hi), &out[0]);
@@ -269,6 +269,104 @@ static void __maybe_unused ghash_acc_to_polyval(const u8 in[GHASH_BLOCK_SIZE],
 
 #ifdef CONFIG_CRYPTO_LIB_GF128HASH_ARCH
 #include "gf128hash.h" /* $(SRCARCH)/gf128hash.h */
+
+#if defined(CONFIG_RUST)
+/*
+ * Trampolines for the Rust side, compiled only with the arch layer on.
+ * They mirror the six dispatch points of the C implementation (preparekey,
+ * mul and blocks for each hash). The static inline arch helpers use
+ * C-only machinery (static keys, kernel_fpu_begin()/end()) and fall back
+ * to the C generic helpers below. Declared in
+ * rust/bindings/bindings_helper.h for bindgen.
+ */
+void gf128hash_ghash_preparekey(struct ghash_key *key,
+				const u8 raw_key[GHASH_BLOCK_SIZE]);
+void gf128hash_ghash_mul(struct polyval_elem *acc,
+			 const struct ghash_key *key);
+void gf128hash_ghash_blocks(struct polyval_elem *acc,
+			    const struct ghash_key *key,
+			    const u8 *data, size_t nblocks);
+void gf128hash_polyval_preparekey(struct polyval_key *key,
+				  const u8 raw_key[POLYVAL_BLOCK_SIZE]);
+void gf128hash_polyval_mul(struct polyval_elem *acc,
+			   const struct polyval_key *key);
+void gf128hash_polyval_blocks(struct polyval_elem *acc,
+			      const struct polyval_key *key,
+			      const u8 *data, size_t nblocks);
+
+void gf128hash_ghash_preparekey(struct ghash_key *key,
+				const u8 raw_key[GHASH_BLOCK_SIZE])
+{
+#ifdef ghash_preparekey_arch
+	ghash_preparekey_arch(key, raw_key);
+#else
+	ghash_key_to_polyval(raw_key, &key->h);
+#endif
+}
+
+void gf128hash_ghash_mul(struct polyval_elem *acc,
+			 const struct ghash_key *key)
+{
+#ifdef ghash_mul_arch
+	ghash_mul_arch(acc, key);
+#elif defined(ghash_blocks_arch)
+	static const u8 zeroes[GHASH_BLOCK_SIZE];
+
+	ghash_blocks_arch(acc, key, zeroes, 1);
+#else
+	polyval_mul_generic(acc, &key->h);
+#endif
+}
+
+/* nblocks is always >= 1. */
+void gf128hash_ghash_blocks(struct polyval_elem *acc,
+			    const struct ghash_key *key,
+			    const u8 *data, size_t nblocks)
+{
+#ifdef ghash_blocks_arch
+	ghash_blocks_arch(acc, key, data, nblocks);
+#else
+	ghash_blocks_generic(acc, &key->h, data, nblocks);
+#endif
+}
+
+void gf128hash_polyval_preparekey(struct polyval_key *key,
+				  const u8 raw_key[POLYVAL_BLOCK_SIZE])
+{
+#ifdef polyval_preparekey_arch
+	polyval_preparekey_arch(key, raw_key);
+#else
+	memcpy(key->h.bytes, raw_key, POLYVAL_BLOCK_SIZE);
+#endif
+}
+
+void gf128hash_polyval_mul(struct polyval_elem *acc,
+			   const struct polyval_key *key)
+{
+#ifdef polyval_mul_arch
+	polyval_mul_arch(acc, key);
+#elif defined(polyval_blocks_arch)
+	static const u8 zeroes[POLYVAL_BLOCK_SIZE];
+
+	polyval_blocks_arch(acc, key, zeroes, 1);
+#else
+	polyval_mul_generic(acc, &key->h);
+#endif
+}
+
+/* nblocks is always >= 1. */
+void gf128hash_polyval_blocks(struct polyval_elem *acc,
+			      const struct polyval_key *key,
+			      const u8 *data, size_t nblocks)
+{
+#ifdef polyval_blocks_arch
+	polyval_blocks_arch(acc, key, data, nblocks);
+#else
+	polyval_blocks_generic(acc, &key->h, data, nblocks);
+#endif
+}
+
+#endif /* CONFIG_RUST */
 #endif
 
 void ghash_preparekey(struct ghash_key *key, const u8 raw_key[GHASH_BLOCK_SIZE])
