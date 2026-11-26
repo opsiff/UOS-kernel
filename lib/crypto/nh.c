@@ -9,6 +9,16 @@
  *
  * Reference: section 6.3 of "Adiantum: length-preserving encryption for
  * entry-level processors" (https://eprint.iacr.org/2018/720.pdf).
+ *
+ * With CONFIG_RUST=y the implementation lives in rust/kernel/nh.rs; this
+ * file keeps the C ABI and the EXPORT_SYMBOL_GPL().  The in-tree consumers
+ * (crypto/adiantum.c and lib/crypto/tests/nh_kunit.c) are not gated on
+ * CONFIG_RUST, so a CONFIG_RUST=n kernel still needs the original C
+ * implementation kept under the #else below.  The only export here is
+ * GPL-only, so the end state is whole-file deletion once the consumers are
+ * migrated; the executable removal path lives in the module docs of
+ * rust/kernel/nh.rs.  This is the A2 shape of the project's lib harvest
+ * candidates scheme (its section 1).
  */
 
 #include <crypto/nh.h>
@@ -16,6 +26,17 @@
 #include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/unaligned.h>
+
+#ifdef CONFIG_RUST
+
+void nh(const u32 *key, const u8 *message, size_t message_len,
+	__le64 hash[NH_NUM_PASSES])
+{
+	nh_rs(key, message, message_len, hash);
+}
+EXPORT_SYMBOL_GPL(nh);
+
+#else /* !CONFIG_RUST */
 
 #ifdef CONFIG_CRYPTO_LIB_NH_ARCH
 #include "nh.h" /* $(SRCARCH)/nh.h */
@@ -77,6 +98,8 @@ static void __exit nh_mod_exit(void)
 }
 module_exit(nh_mod_exit);
 #endif
+
+#endif /* !CONFIG_RUST */
 
 MODULE_DESCRIPTION("NH almost-universal hash function");
 MODULE_LICENSE("GPL");
