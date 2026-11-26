@@ -46,6 +46,7 @@ pub use ffi;
 pub mod acpi;
 pub mod algo;
 pub mod alloc;
+pub mod asn1_encoder;
 #[cfg(CONFIG_AUXILIARY_BUS)]
 pub mod auxiliary;
 pub mod base64;

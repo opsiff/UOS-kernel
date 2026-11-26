@@ -10,6 +10,72 @@
 #include <linux/string.h>
 #include <linux/module.h>
 
+/*
+ * The implementation lives in rust/kernel/asn1_encoder.rs. This file is its
+ * C ABI: all six entry points are EXPORT_SYMBOL_GPL, which is what
+ * rust/exports.c emits, so the exports stay here while the encoding runs in
+ * Rust. The one in-tree consumer (security/keys/trusted-keys/trusted_tpm2.c,
+ * seven call sites) is not gated on CONFIG_RUST, so a CONFIG_RUST=n kernel
+ * still needs the C implementation kept under the #else below. All six
+ * exports are GPL-only, so the end state is whole-file deletion; the
+ * executable removal path lives in the module docs of
+ * rust/kernel/asn1_encoder.rs. This is the A2 shape of the project's lib
+ * harvest candidates scheme (its section 1).
+ */
+
+#ifdef CONFIG_RUST
+
+unsigned char *
+asn1_encode_integer(unsigned char *data, const unsigned char *end_data,
+		    s64 integer)
+{
+	return asn1_encode_integer_rs(data, end_data, integer);
+}
+EXPORT_SYMBOL_GPL(asn1_encode_integer);
+
+unsigned char *
+asn1_encode_oid(unsigned char *data, const unsigned char *end_data,
+		u32 oid[], int oid_len)
+{
+	return asn1_encode_oid_rs(data, end_data, oid, oid_len);
+}
+EXPORT_SYMBOL_GPL(asn1_encode_oid);
+
+unsigned char *
+asn1_encode_tag(unsigned char *data, const unsigned char *end_data,
+		u32 tag, const unsigned char *string, int len)
+{
+	return asn1_encode_tag_rs(data, end_data, tag, string, len);
+}
+EXPORT_SYMBOL_GPL(asn1_encode_tag);
+
+unsigned char *
+asn1_encode_octet_string(unsigned char *data,
+			 const unsigned char *end_data,
+			 const unsigned char *string, u32 len)
+{
+	return asn1_encode_octet_string_rs(data, end_data, string, len);
+}
+EXPORT_SYMBOL_GPL(asn1_encode_octet_string);
+
+unsigned char *
+asn1_encode_sequence(unsigned char *data, const unsigned char *end_data,
+		     const unsigned char *seq, int len)
+{
+	return asn1_encode_sequence_rs(data, end_data, seq, len);
+}
+EXPORT_SYMBOL_GPL(asn1_encode_sequence);
+
+unsigned char *
+asn1_encode_boolean(unsigned char *data, const unsigned char *end_data,
+		    bool val)
+{
+	return asn1_encode_boolean_rs(data, end_data, val);
+}
+EXPORT_SYMBOL_GPL(asn1_encode_boolean);
+
+#else /* !CONFIG_RUST */
+
 /**
  * asn1_encode_integer() - encode positive integer to ASN.1
  * @data:	pointer to the pointer to the data
@@ -448,6 +514,8 @@ asn1_encode_boolean(unsigned char *data, const unsigned char *end_data,
 	return data;
 }
 EXPORT_SYMBOL_GPL(asn1_encode_boolean);
+
+#endif /* CONFIG_RUST */
 
 MODULE_DESCRIPTION("Simple encoder primitives for ASN.1 BER/DER/CER");
 MODULE_LICENSE("GPL");
