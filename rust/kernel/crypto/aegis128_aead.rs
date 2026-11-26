@@ -38,7 +38,8 @@
 //!    (skcipher_walk_aead_encrypt, skcipher_walk_aead_decrypt,
 //!    skcipher_walk_done, the scatterwalk helpers), called through the
 //!    generated bindings with the same arguments and the same loop shape
-//!    as C, so there is no behavioral divergence in this file.
+//!    as C, so there is no behavioral divergence in the walk logic
+//!    itself.
 //! 2. The AES round function is reimplemented here and reads the same
 //!    aes_enc_tab table the C inline uses, so the round output is
 //!    identical.
@@ -55,6 +56,12 @@
 //! the RUST=n configuration no longer needs it; the Rust module only
 //! exists under RUST=y and behind the CRYPTO_AEGIS128_RUST symbol.
 
+use core::ffi::c_int;
+use core::ffi::c_uint;
+
+use kernel::alloc::KBox;
+use kernel::bindings;
+use kernel::error::Error;
 use kernel::prelude::*;
 use kernel::ThisModule;
 
@@ -72,10 +79,134 @@ module! {
     ],
 }
 
-struct Aegis128;
+/// AEGIS128_NONCE_SIZE (crypto/aegis128-core.c:24).
+const NONCE_SIZE: usize = 16;
+/// AEGIS128_KEY_SIZE (crypto/aegis128-core.c:26).
+const KEY_SIZE: usize = 16;
+/// AEGIS128_MIN_AUTH_SIZE (crypto/aegis128-core.c:27).
+const MIN_AUTH_SIZE: usize = 8;
+/// AEGIS128_MAX_AUTH_SIZE (crypto/aegis128-core.c:28).
+const MAX_AUTH_SIZE: usize = 16;
+/// AEGIS_BLOCK_SIZE (crypto/aegis.h:16).
+const BLOCK_SIZE: usize = 16;
+
+/// union aegis_block (crypto/aegis.h:18-22), kept as its byte view.
+#[derive(Clone, Copy)]
+struct AegisBlock([u8; BLOCK_SIZE]);
+
+/// struct aegis_ctx (crypto/aegis128-core.c:35-37). This handwritten
+/// #[repr(C)] mirror exists because the C type is defined in the .c
+/// file and appears in no header, so bindgen can never see it; the
+/// layout is only the 16-byte key, matching cra_ctxsize below.
+#[repr(C)]
+struct AegisCtx {
+    key: AegisBlock,
+}
+
+/// crypto_aegis128_setkey (crypto/aegis128-core.c:364-374): reject a key
+/// that is not AEGIS128_KEY_SIZE bytes, then store it in the per-tfm
+/// context. The length check is what keeps a direct call with a short
+/// key from reading out of bounds; there is no panic path in the
+/// callback.
+unsafe extern "C" fn aegis128_setkey(
+    tfm: *mut bindings::crypto_aead,
+    key: *const u8,
+    keylen: c_uint,
+) -> c_int {
+    if keylen as usize != KEY_SIZE {
+        return EINVAL.to_errno();
+    }
+    // SAFETY: tfm owns an AegisCtx (cra_ctxsize below); the core
+    // serializes setkey against use of the tfm.
+    let ctx = unsafe { bindings::crypto_aead_ctx(tfm) }.cast::<AegisCtx>();
+    // SAFETY: key holds KEY_SIZE readable bytes per the check above.
+    unsafe {
+        core::ptr::copy_nonoverlapping(key, (*ctx).key.0.as_mut_ptr(), KEY_SIZE);
+    }
+    0
+}
+
+/// crypto_aegis128_setauthsize (crypto/aegis128-core.c:376-384): only tag
+/// sizes between AEGIS128_MIN_AUTH_SIZE and AEGIS128_MAX_AUTH_SIZE are
+/// supported.
+unsafe extern "C" fn aegis128_setauthsize(
+    _tfm: *mut bindings::crypto_aead,
+    authsize: c_uint,
+) -> c_int {
+    if authsize > MAX_AUTH_SIZE as c_uint {
+        return EINVAL.to_errno();
+    }
+    if authsize < MIN_AUTH_SIZE as c_uint {
+        return EINVAL.to_errno();
+    }
+    0
+}
+
+/// crypto_aegis128_encrypt_generic (crypto/aegis128-core.c:386-406). The
+/// round function body lands in the next commit (RFC-008 section 9 commit
+/// 3); until then every request fails with EOPNOTSUPP, so no path can
+/// fake a successful result before the algorithm exists.
+unsafe extern "C" fn aegis128_encrypt(_req: *mut bindings::aead_request) -> c_int {
+    EOPNOTSUPP.to_errno()
+}
+
+/// crypto_aegis128_decrypt_generic (crypto/aegis128-core.c:408-437). Same
+/// temporary EOPNOTSUPP as aegis128_encrypt.
+unsafe extern "C" fn aegis128_decrypt(_req: *mut bindings::aead_request) -> c_int {
+    EOPNOTSUPP.to_errno()
+}
+
+struct Aegis128(KBox<bindings::aead_alg>);
+
+// SAFETY: the boxed alg has a stable heap address and never moves after
+// registration; the crypto core holds the pointer; only drop unregisters
+// it.
+unsafe impl Send for Aegis128 {}
+// SAFETY: after registration only the crypto core mutates the alg; drop
+// is the sole unregister path.
+unsafe impl Sync for Aegis128 {}
 
 impl kernel::Module for Aegis128 {
-    fn init(_module: &'static ThisModule) -> Result<Self> {
-        Ok(Aegis128)
+    fn init(module: &'static ThisModule) -> Result<Self> {
+        // SAFETY: zeroing yields a valid aead_alg; every field the crypto
+        // core reads is set below.
+        let mut alg = unsafe { core::mem::zeroed::<bindings::aead_alg>() };
+        alg.setkey = Some(aegis128_setkey);
+        alg.setauthsize = Some(aegis128_setauthsize);
+        alg.encrypt = Some(aegis128_encrypt);
+        alg.decrypt = Some(aegis128_decrypt);
+        alg.ivsize = NONCE_SIZE as c_uint;
+        alg.maxauthsize = MAX_AUTH_SIZE as c_uint;
+        alg.chunksize = BLOCK_SIZE as c_uint;
+        alg.base.cra_blocksize = 1;
+        alg.base.cra_ctxsize = core::mem::size_of::<AegisCtx>() as c_uint;
+        alg.base.cra_priority = 100;
+        // SAFETY: strscpy into the CRYPTO_MAX_ALG_NAME-sized arrays; both
+        // literals fit.
+        unsafe {
+            bindings::shash_set_name(&mut alg.base, c"aegis128".to_bytes_with_nul().as_ptr());
+            bindings::shash_set_driver_name(
+                &mut alg.base,
+                c"aegis128-generic".to_bytes_with_nul().as_ptr(),
+            );
+        }
+        let mut alg = KBox::new(alg, GFP_KERNEL)?;
+        // module.as_ptr() is NULL when builtin (macros/module.rs); the
+        // crypto core tolerates a NULL owner and a builtin module cannot
+        // unload.
+        alg.base.cra_module = module.as_ptr();
+        // SAFETY: the boxed alg has a stable heap address; register and
+        // unregister use the same address.
+        match unsafe { bindings::crypto_register_aead(&mut *alg) } {
+            0 => Ok(Self(alg)),
+            ret => Err(Error::from_errno(ret)),
+        }
+    }
+}
+
+impl Drop for Aegis128 {
+    fn drop(&mut self) {
+        // SAFETY: registered by init, still valid at module exit.
+        unsafe { bindings::crypto_unregister_aead(&mut *self.0) };
     }
 }
