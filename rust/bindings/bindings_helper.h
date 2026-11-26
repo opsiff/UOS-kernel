@@ -100,6 +100,7 @@
 #include <linux/dma-resv.h>
 #include <linux/errname.h>
 #include <linux/ethtool.h>
+#include <linux/fault-inject.h>
 #include <linux/fdtable.h>
 #include <linux/file.h>
 #include <linux/firmware.h>
@@ -155,6 +156,7 @@
 #include <linux/serdev.h>
 #include <linux/shrinker.h>
 #include <linux/slab.h>
+#include <linux/stacktrace.h>
 #include <linux/sys_soc.h>
 #include <linux/sysctl.h>
 #include <linux/task_work.h>
@@ -257,6 +259,7 @@ const vm_flags_t RUST_CONST_HELPER_VM_WIPEONFORK = VM_WIPEONFORK;
 /* bindgen evaluates a macro only when a real C expression references it, so
  * these keep SHRINKER_* (plain BIT() expansions) in the generated bindings.
  */
+const unsigned int RUST_CONST_HELPER_FAULT_NOWARN = FAULT_NOWARN;
 const unsigned int RUST_CONST_HELPER_SHRINKER_REGISTERED = SHRINKER_REGISTERED;
 const unsigned int RUST_CONST_HELPER_SHRINKER_ALLOCATED = SHRINKER_ALLOCATED;
 const unsigned int RUST_CONST_HELPER_SHRINKER_NUMA_AWARE = SHRINKER_NUMA_AWARE;

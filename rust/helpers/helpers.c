@@ -67,6 +67,9 @@
 #include "drm.c"
 #include "drm_gpuvm.c"
 #include "err.c"
+#ifdef CONFIG_FAULT_INJECTION
+#include "fault_inject.c"
+#endif
 #ifdef CONFIG_FAULT_INJECTION_USERCOPY
 #include "fault_inject_usercopy.c"
 #endif

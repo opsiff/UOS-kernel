@@ -92,6 +92,8 @@ pub mod driver;
 pub mod drm;
 pub mod efi_guid;
 pub mod error;
+#[cfg(CONFIG_FAULT_INJECTION)]
+pub mod fault_inject;
 #[cfg(CONFIG_FAULT_INJECTION_USERCOPY)]
 pub mod fault_inject_usercopy;
 pub mod faux;

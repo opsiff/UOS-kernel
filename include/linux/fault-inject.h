@@ -61,6 +61,22 @@ int setup_fault_attr(struct fault_attr *attr, char *str);
 bool should_fail_ex(struct fault_attr *attr, ssize_t size, int flags);
 bool should_fail(struct fault_attr *attr, ssize_t size);
 
+#ifdef CONFIG_RUST
+/*
+ * Transitional: with CONFIG_RUST the implementations live in
+ * rust/kernel/fault_inject.rs; the declarations stay here so
+ * lib/fault-inject.c keeps the C ABI in one place (crypto/md5.h does
+ * the same).
+ */
+int setup_fault_attr_rs(struct fault_attr *attr, char *str);
+bool should_fail_ex_rs(struct fault_attr *attr, ssize_t size, int flags);
+bool should_fail_rs(struct fault_attr *attr, ssize_t size);
+#ifdef CONFIG_FAULT_INJECTION_DEBUG_FS
+struct dentry *fault_create_debugfs_attr_rs(const char *name,
+			struct dentry *parent, struct fault_attr *attr);
+#endif
+#endif /* CONFIG_RUST */
+
 #else /* CONFIG_FAULT_INJECTION */
 
 struct fault_attr {
@@ -106,6 +122,9 @@ struct fault_config {
 };
 
 void fault_config_init(struct fault_config *config, const char *name);
+#ifdef CONFIG_RUST
+void fault_config_init_rs(struct fault_config *config, const char *name);
+#endif
 
 #else /* CONFIG_FAULT_INJECTION_CONFIGFS */
 
