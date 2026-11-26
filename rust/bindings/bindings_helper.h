@@ -127,6 +127,7 @@
 #include <linux/mpi.h>
 #include <linux/nmi.h>
 #include <linux/nvme.h>
+#include <linux/objpool.h>
 #include <linux/of.h>
 #include <linux/of_device.h>
 #include <linux/pci.h>

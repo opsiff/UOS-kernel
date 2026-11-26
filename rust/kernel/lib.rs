@@ -150,6 +150,7 @@ pub mod mpi;
 pub mod net;
 pub mod nmi_backtrace;
 pub mod num;
+pub mod objpool;
 pub mod of;
 pub mod oid_registry;
 #[cfg(CONFIG_PM_OPP)]

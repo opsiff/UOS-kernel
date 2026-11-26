@@ -274,4 +274,18 @@ void objpool_free(struct objpool_head *pool);
  */
 void objpool_fini(struct objpool_head *pool);
 
+#ifdef CONFIG_RUST
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/objpool.rs; the declarations stay here so lib/objpool.c keeps
+ * the C ABI in one place (include/linux/lwq.h:71-79 does the same).
+ */
+int objpool_init_rs(struct objpool_head *pool, int nr_objs, int object_size,
+		    gfp_t gfp, void *context, objpool_init_obj_cb objinit,
+		    objpool_fini_cb release);
+void objpool_free_rs(struct objpool_head *pool);
+int objpool_drop_rs(void *obj, struct objpool_head *pool);
+void objpool_fini_rs(struct objpool_head *pool);
+#endif
+
 #endif /* _LINUX_OBJPOOL_H */

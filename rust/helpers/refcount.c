@@ -26,3 +26,8 @@ __rust_helper bool rust_helper_refcount_dec_and_test(refcount_t *r)
 {
 	return refcount_dec_and_test(r);
 }
+
+__rust_helper bool rust_helper_refcount_sub_and_test(unsigned int i, refcount_t *r)
+{
+	return refcount_sub_and_test(i, r);
+}
