@@ -12,7 +12,64 @@
 
 #include "842.h"
 #include "842_debugfs.h"
+#include <linux/kconfig.h>
 
+#if defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_842_DECOMPRESS)
+/*
+ * Transitional: with CONFIG_RUST=y and CONFIG_842_DECOMPRESS built-in the
+ * implementation lives in rust/kernel/sw842.rs, and this file keeps the C
+ * ABI, the EXPORT_SYMBOL_GPL() and the debugfs template counters. The
+ * template_counts module parameter and the counters stay here, so the Rust
+ * side fetches the parameter once per call and bumps the C-side atomics
+ * through the helpers below, keeping the debugfs observability identical in
+ * both states. With CONFIG_RUST=n or CONFIG_842_DECOMPRESS=m (where the Rust
+ * module is cfg-gated off) the original C implementation under the #else
+ * below is used instead.
+ */
+int sw842_decompress(const u8 *in, unsigned int ilen,
+		     u8 *out, unsigned int *olen)
+{
+	return sw842_decompress_rs(in, ilen, out, olen);
+}
+
+bool sw842_decompress_counts_enabled(void);
+void sw842_decompress_template_count(int op);
+void sw842_decompress_repeat_count(void);
+void sw842_decompress_zeros_count(void);
+void sw842_decompress_short_data_count(void);
+void sw842_decompress_end_count(void);
+
+bool sw842_decompress_counts_enabled(void)
+{
+	return sw842_template_counts;
+}
+
+void sw842_decompress_template_count(int op)
+{
+	atomic_inc(&template_count[op]);
+}
+
+void sw842_decompress_repeat_count(void)
+{
+	atomic_inc(&template_repeat_count);
+}
+
+void sw842_decompress_zeros_count(void)
+{
+	atomic_inc(&template_zeros_count);
+}
+
+void sw842_decompress_short_data_count(void)
+{
+	atomic_inc(&template_short_data_count);
+}
+
+void sw842_decompress_end_count(void)
+{
+	atomic_inc(&template_end_count);
+}
+
+#else /* !CONFIG_RUST || !IS_BUILTIN(CONFIG_842_DECOMPRESS) */
 /* rolling fifo sizes */
 #define I2_FIFO_SIZE	(2 * (1 << I2_BITS))
 #define I4_FIFO_SIZE	(4 * (1 << I4_BITS))
@@ -399,6 +456,8 @@ int sw842_decompress(const u8 *in, unsigned int ilen,
 
 	return 0;
 }
+#endif /* CONFIG_RUST && IS_BUILTIN(CONFIG_842_DECOMPRESS) */
+
 EXPORT_SYMBOL_GPL(sw842_decompress);
 
 static int __init sw842_init(void)

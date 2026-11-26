@@ -202,6 +202,8 @@ pub mod sort;
 #[doc(hidden)]
 pub mod std_vendor;
 pub mod str;
+#[cfg(CONFIG_842_DECOMPRESS = "y")]
+pub mod sw842;
 pub mod sync;
 pub mod task;
 pub mod time;
