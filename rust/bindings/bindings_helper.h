@@ -61,6 +61,7 @@
 #include <crypto/sm4.h>
 #include <crypto/twofish.h>
 #include <linux/acpi.h>
+#include <linux/asn1_ber_bytecode.h>
 #include <linux/gpu_buddy.h>
 #include <drm/drm_device.h>
 #include <drm/drm_drv.h>
