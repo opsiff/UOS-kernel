@@ -12,6 +12,14 @@
  *	 The GNU MP Library itself is published under the LGPL;
  *	 however I decided to publish this code under the plain GPL.
  */
+/*
+ * With CONFIG_RUST and CONFIG_MPILIB=y the implementation lives in
+ * rust/kernel/mpi/mpi_pow.rs and this file keeps the C ABI and the
+ * EXPORT_SYMBOL_GPL().  With CONFIG_RUST=n, or with CONFIG_MPILIB=m
+ * (where the Rust side cannot link against the non-exported mpih-*
+ * internals), the original C implementation below is used instead, so
+ * those kernels still build and link.
+ */
 
 #include <linux/export.h>
 #include <linux/sched.h>
@@ -19,6 +27,16 @@
 
 #include "mpi-internal.h"
 #include "longlong.h"
+
+#if defined(CONFIG_RUST) && IS_BUILTIN(CONFIG_MPILIB)
+
+int mpi_powm(MPI res, MPI base, MPI exp, MPI mod)
+{
+	return mpi_powm_rs(res, base, exp, mod);
+}
+EXPORT_SYMBOL_GPL(mpi_powm);
+
+#else /* !CONFIG_RUST || CONFIG_MPILIB != y */
 
 /****************
  * RES = BASE ^ EXP mod MOD
@@ -309,3 +327,4 @@ enomem:
 	return rc;
 }
 EXPORT_SYMBOL_GPL(mpi_powm);
+#endif /* !CONFIG_RUST || CONFIG_MPILIB != y */

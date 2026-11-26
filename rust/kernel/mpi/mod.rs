@@ -3,8 +3,8 @@
 //! Multiprecision integers, the Rust side of the GnuPG MPI library
 //! (lib/crypto/mpi/).
 //!
-//! The six files of the D16 window share this module: each adds one
-//! `pub mod` line here and one `_rs` declaration block in
+//! The seven files of the D16 and D17 windows share this module: each
+//! adds one `pub mod` line here and one `_rs` declaration block in
 //! include/linux/mpi.h, named after its C source file (mpiutil.rs for
 //! mpiutil.c).  The C files keep the ABI and the
 //! `EXPORT_SYMBOL_GPL()`s and forward to the `_rs` entry points when
@@ -21,7 +21,10 @@
 //! to the C bodies by design: the `= "y"` gate in lib.rs keeps the
 //! Rust side to the built-in state, and the C shell switches on
 //! IS_BUILTIN() the same way, so a modular MPILIB never references
-//! the vmlinux `_rs` symbols.
+//! the vmlinux `_rs` symbols.  A third gate covers the bridge side:
+//! rust/helpers/helpers.c wraps its #include "mpi.c" in
+//! IS_BUILTIN(CONFIG_MPILIB), so a modular MPILIB cannot link the
+//! helper objects either.
 
 use core::ffi::{c_int, c_uint};
 
@@ -31,6 +34,7 @@ pub mod mpi_add;
 pub mod mpi_bit;
 pub mod mpi_cmp;
 pub mod mpi_mul;
+pub mod mpi_pow;
 pub mod mpi_sub_ui;
 pub mod mpiutil;
 
@@ -247,6 +251,92 @@ pub unsafe fn mpihelp_sub_n(
         if j == 0 {
             break;
         }
+    }
+    cy
+}
+
+/// mpihelp_add (lib/crypto/mpi/mpi-inline.h): the `s2_size`-limb
+/// operand at `s2_ptr` plus the `s1_size`-limb operand at
+/// `s1_ptr`, into `res_ptr`.
+///
+/// Returns the carry out.  The static inline is invisible to bindgen,
+/// so this module composes it from the shared limb loops above
+/// exactly like the C body does: mpihelp_add_n() over the shorter
+/// operand, then mpihelp_add_1() with that carry over the remaining
+/// tail.  Lifted from mpi_add.rs when mpi_pow.rs became the second
+/// consumer, so the group shares one copy.
+///
+/// # Safety
+///
+/// `res_ptr`, `s1_ptr` and `s2_ptr` must point to `s1_size`,
+/// `s1_size` and `s2_size` limbs; they may alias, like the C.
+#[inline]
+pub unsafe fn mpihelp_add(
+    res_ptr: *mut bindings::mpi_limb_t,
+    s1_ptr: *mut bindings::mpi_limb_t,
+    s1_size: c_int,
+    s2_ptr: *mut bindings::mpi_limb_t,
+    s2_size: c_int,
+) -> bindings::mpi_limb_t {
+    // SAFETY: caller contract, passed through.
+    let mut cy = 0;
+    if s2_size != 0 {
+        // SAFETY: the three windows hold their declared limb counts.
+        cy = unsafe { mpihelp_add_n(res_ptr, s1_ptr, s2_ptr, s2_size) };
+    }
+    if s1_size - s2_size != 0 {
+        // SAFETY: both pointers move into their declared windows.
+        cy = unsafe {
+            mpihelp_add_1(
+                res_ptr.add(s2_size as usize),
+                s1_ptr.add(s2_size as usize),
+                s1_size - s2_size,
+                cy,
+            )
+        };
+    }
+    cy
+}
+
+/// mpihelp_sub (lib/crypto/mpi/mpi-inline.h): the `s2_size`-limb
+/// operand at `s2_ptr` subtracted from the `s1_size`-limb operand
+/// at `s1_ptr`, into `res_ptr`.
+///
+/// Returns the borrow out.  The static inline is invisible to bindgen,
+/// so this module composes it from the shared limb loops above
+/// exactly like the C body does: mpihelp_sub_n() over the shorter
+/// operand, then mpihelp_sub_1() with that borrow over the remaining
+/// tail.  Lifted from mpi_add.rs when mpi_pow.rs became the second
+/// consumer, so the group shares one copy.
+///
+/// # Safety
+///
+/// `res_ptr`, `s1_ptr` and `s2_ptr` must point to `s1_size`,
+/// `s1_size` and `s2_size` limbs; they may alias, like the C.
+#[inline]
+pub unsafe fn mpihelp_sub(
+    res_ptr: *mut bindings::mpi_limb_t,
+    s1_ptr: *mut bindings::mpi_limb_t,
+    s1_size: c_int,
+    s2_ptr: *mut bindings::mpi_limb_t,
+    s2_size: c_int,
+) -> bindings::mpi_limb_t {
+    // SAFETY: caller contract, passed through.
+    let mut cy = 0;
+    if s2_size != 0 {
+        // SAFETY: the three windows hold their declared limb counts.
+        cy = unsafe { mpihelp_sub_n(res_ptr, s1_ptr, s2_ptr, s2_size) };
+    }
+    if s1_size - s2_size != 0 {
+        // SAFETY: both pointers move into their declared windows.
+        cy = unsafe {
+            mpihelp_sub_1(
+                res_ptr.add(s2_size as usize),
+                s1_ptr.add(s2_size as usize),
+                s1_size - s2_size,
+                cy,
+            )
+        };
     }
     cy
 }

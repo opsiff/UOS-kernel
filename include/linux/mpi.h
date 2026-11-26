@@ -82,6 +82,15 @@ int mpi_mod(MPI rem, MPI dividend, MPI divisor);
 /*-- mpi-pow.c --*/
 int mpi_powm(MPI res, MPI base, MPI exp, MPI mod);
 
+/*
+ * Transitional: with CONFIG_RUST the implementation lives in
+ * rust/kernel/mpi/mpi_pow.rs and the C file forwards to this entry
+ * point.  With CONFIG_RUST=n the C implementation is used instead.
+ */
+#ifdef CONFIG_RUST
+int mpi_powm_rs(MPI res, MPI base, MPI exp, MPI mod);
+#endif
+
 /*-- mpi-cmp.c --*/
 int mpi_cmp_ui(MPI u, ulong v);
 int mpi_cmp(MPI u, MPI v);
