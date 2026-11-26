@@ -961,6 +961,18 @@ config CRYPTO_AEGIS128
 	help
 	  AEGIS-128 AEAD algorithm
 
+config CRYPTO_AEGIS128_RUST
+	tristate "AEGIS-128 (Rust)"
+	depends on RUST && CRYPTO_AEGIS128
+	default CRYPTO_AEGIS128
+	help
+	  This option enables the Rust implementation of the AEGIS-128 AEAD
+	  algorithm. It registers the same "aegis128" algorithm with the same
+	  "aegis128-generic" driver name as the C implementation. On ARM and
+	  ARM64 enabling this option disables the NEON aegis128-simd
+	  implementation. With RUST disabled or this symbol set to n the C
+	  implementation in crypto/aegis128-core.c is used instead.
+
 config CRYPTO_AEGIS128_SIMD
 	bool "AEGIS-128 (arm NEON, arm64 NEON)"
 	depends on CRYPTO_AEGIS128 && ((ARM || ARM64) && KERNEL_MODE_NEON)
