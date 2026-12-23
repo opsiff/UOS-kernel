@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Copyright(c) 2008 - 2024 Xel Technology.
-#$(warning XLNID_Makefile:KERNELRELEASE=$(KERNELRELEASE),KBUILD_SRC=$(KBUILD_SRC),SRC= $(srctree)/$(src))
+#$(warning XLNID_Makefile:KERNELRELEASE=$(KERNELRELEASE),KBUILD_SRC=$(KBUILD_SRC),SRC= $(src))
 ifneq ($(KERNELRELEASE),)
 # kbuild part of makefile
 #
@@ -8,7 +8,7 @@ ifneq ($(KERNELRELEASE),)
 #
 
 obj-$(CONFIG_XLNID) += xlnid.o
-SOURCE = $(srctree)/$(src)
+SOURCE = $(src)
 ccflags-y += -I$(SOURCE)/../include
 #$(warning XLNID_Makefile:KBUILD_SRC=$(KBUILD_SRC),SOURCE= $(SOURCE))
 

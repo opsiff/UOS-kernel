@@ -1,8 +1,4 @@
-# $(src) is relative to the object tree for both in-tree and out-of-tree
-# (make O=...) builds, and absolute for external module builds.  Resolve it
-# against $(srctree) so that the source paths below remain valid no matter
-# which way the kernel is built.
-dinghai_root := $(if $(filter /%,$(src)),$(src),$(srctree)/$(src))
+dinghai_root := $(src)
 
 subdir-ccflags-y += -I$(dinghai_root)
 subdir-ccflags-y += -I$(srctree)/include/linux/dinghai/

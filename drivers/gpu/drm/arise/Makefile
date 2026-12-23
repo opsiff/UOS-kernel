@@ -67,15 +67,7 @@ endif
 
 ccflags-y += -I$(src)
 
-ifeq ("$(M)", "")
-ifeq ("$(O)", "")
 GFGPU_FULL_PATH=$(src)
-else
-GFGPU_FULL_PATH=$(srctree)/$(src)
-endif
-else
-GFGPU_FULL_PATH=$(src)
-endif
 
 include $(GFGPU_FULL_PATH)/core/Makefile
 include $(GFGPU_FULL_PATH)/cbios/cbios.mk

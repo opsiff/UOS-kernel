@@ -18,7 +18,7 @@ obj-y   += $(builtindtb-y).dtb.o
 dtb-y := $(builtindtb-y).dtb
 
 # for CONFIG_OF_ALL_DTBS test
-dtstree := $(srctree)/$(src)
+dtstree := $(src)
 dtb-    := $(patsubst $(dtstree)/%.dts,%.dtb, $(wildcard $(dtstree)/*.dts))
 else
 dtb-y := $(builtindtb-y).dtb
